@@ -1,0 +1,70 @@
+[project]
+name = "agentweather"
+version = "0.1.0"
+description = "24h forecasts of six weather and air-quality metrics for Lahore, with a LangGraph agent layer."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "hopsworks[python]",
+    "numpy",
+    "pandas",
+    "pydantic>=2",
+    "pydantic-settings>=2",
+    "requests",
+]
+
+[project.optional-dependencies]
+ml = [
+    "lightgbm",
+    "scikit-learn",
+    "shap",
+    "statsmodels",
+    "torch",
+]
+agents = [
+    "groq",
+    "langgraph",
+]
+api = [
+    "fastapi",
+    "uvicorn[standard]",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit",
+    "pytest",
+    "ruff",
+]
+
+[tool.uv]
+# Not an installable package: modules are run as `python -m src.<module>` from the repo root.
+package = false
+# Old numba/llvmlite releases have no numpy upper bound, so without these floors uv pairs the
+# newest numpy with numba 0.53 (pulled in by shap), which does not build on Python 3.11.
+constraint-dependencies = ["numba>=0.60", "llvmlite>=0.43"]
+
+# CPU-only torch wheels keep the images small (no CUDA).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks", "web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T20"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

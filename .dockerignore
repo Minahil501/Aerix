@@ -1,0 +1,16 @@
+.git
+.github
+.env
+.env.*
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/node_modules
+web/.next
+notebooks
+artifacts/*.pkl
+artifacts/*.joblib
+artifacts/*.pt
+tests
+.qodo

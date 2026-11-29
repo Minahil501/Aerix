@@ -1,0 +1,11 @@
+# Local stack. `api` is added in Phase 6 and `web` in Phase 7.
+#   docker compose --profile jobs build
+#   docker compose --profile jobs run --rm pipelines src.ingestion.run
+services:
+  pipelines:
+    build: { context: ., dockerfile: docker/pipelines.Dockerfile }
+    env_file:
+      - path: .env
+        required: false
+    volumes: ["./artifacts:/app/artifacts"]
+    profiles: ["jobs"]  # only runs when called explicitly
