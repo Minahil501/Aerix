@@ -19,9 +19,11 @@
 - [x] `scripts/check_keys.py`
 - [x] `docker/pipelines.Dockerfile`, `docker-compose.yml` (pipelines only)
 - [x] `ci.yml` (ruff + pytest + docker build)
-- [ ] Accounts: GitHub ✅ · OpenWeather · AQICN · Hopsworks · Groq · Docker Desktop ✅
-- [ ] `.env` filled locally and GitHub Secrets added
-- [ ] `check_keys.py` all ✅
+- [x] Accounts: GitHub ✅ · OpenWeather ✅ · AQICN ✅ · Hopsworks ✅ (project `aerix`) · Groq ✅ · Docker Desktop ✅
+- [x] `.env` filled locally
+- [ ] GitHub Secrets added (owner to confirm)
+- [ ] Slimmer pipelines image rebuilt and verified
+- [x] `check_keys.py` all ✅ (2026-11-30)
 - [ ] CI green on the Phase 0 PR
 
 ## Final requirements (section 2)

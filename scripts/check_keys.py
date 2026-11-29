@@ -15,6 +15,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src import hopsworks_client  # noqa: E402
 from src.config import CONFIG, Secrets, get_secrets  # noqa: E402
 
 logger = logging.getLogger("check_keys")
@@ -92,12 +93,7 @@ def check_hopsworks(secrets: Secrets) -> list[CheckResult]:
         return [_missing("Hopsworks", "HOPSWORKS_API_KEY")]
     if not secrets.hopsworks_project:
         return [_missing("Hopsworks", "HOPSWORKS_PROJECT")]
-    import hopsworks  # slow import, only when needed
-
-    project = hopsworks.login(
-        api_key_value=secrets.hopsworks_api_key.get_secret_value(),
-        project=secrets.hopsworks_project,
-    )
+    project = hopsworks_client.login(secrets)
     return [CheckResult("Hopsworks", True, f"project: {project.name}")]
 
 

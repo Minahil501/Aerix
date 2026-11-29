@@ -31,3 +31,8 @@ def test_secrets_read_from_env(monkeypatch):
     assert secrets.aqicn_token is not None
     assert secrets.aqicn_token.get_secret_value() == "dummy"
     assert "dummy" not in repr(secrets)
+
+
+def test_empty_secret_counts_as_unset(monkeypatch):
+    monkeypatch.setenv("AQICN_TOKEN", "")
+    assert Secrets(_env_file=None).aqicn_token is None

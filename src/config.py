@@ -159,7 +159,10 @@ CONFIG = Config()
 class Secrets(BaseSettings):
     """API keys and tokens, read from the environment or ``.env``. All optional at load time."""
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # env_ignore_empty: a blank `KEY=` line in .env counts as unset, not as an empty key.
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", env_ignore_empty=True, extra="ignore"
+    )
 
     openweather_api_key: SecretStr | None = None
     aqicn_token: SecretStr | None = None
