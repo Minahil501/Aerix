@@ -1,0 +1,40 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# Node / Next.js
+node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+
+# Model artifacts and local data
+artifacts/*.pkl
+artifacts/*.joblib
+artifacts/*.pt
+artifacts/*.pth
+artifacts/*.txt
+artifacts/models/
+data/
+*.parquet
+
+# Editors / OS
+.vscode/
+.idea/
+.qodo/
+.DS_Store
+Thumbs.db
