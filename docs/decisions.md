@@ -43,6 +43,7 @@ One entry per decision: date, decision, why, alternatives.
 - **Decision:** `uv sync` runs with `--mount=type=cache,target=/root/.cache/uv`; only `artifacts/` is chowned to the app user, and the venv stays root-owned (read-only at runtime).
 - **Why:** The first build was 6.2 GB: 3.9 GB of venv plus uv's download cache, and a 2.1 GB duplicate layer from `chown -R app /app`. Both come from the brief's template.
 - **Alternatives:** `UV_NO_CACHE=1`; a multi-stage build that copies the venv.
+- **Result (2026-12-13):** 2.3 GB. The 2.1 GB dependency layer is now the only large layer.
 
 ### Open question: Groq model choice
 - Chat models available to this key (2026-11-30): `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `allam-2-7b` (plus guard, TTS and speech models, which aren't usable for text).

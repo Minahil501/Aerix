@@ -2,7 +2,7 @@
 
 | Phase | Title | Status | Date |
 |---|---|---|---|
-| 0 | Accounts, repo setup, scaffolding, containers | 🟡 In progress | 2026-11-29 |
+| 0 | Accounts, repo setup, scaffolding, containers | ✅ Done | 2026-12-13 |
 | 1 | Ingestion, backfill, Feature Store, hourly automation | ⬜ Not started | |
 | 2 | EDA and baseline | ⬜ Not started | |
 | 3 | Training pipeline, Model Registry, explainability | ⬜ Not started | |
@@ -21,10 +21,10 @@
 - [x] `ci.yml` (ruff + pytest + docker build)
 - [x] Accounts: GitHub ✅ · OpenWeather ✅ · AQICN ✅ · Hopsworks ✅ (project `aerix`) · Groq ✅ · Docker Desktop ✅
 - [x] `.env` filled locally
-- [ ] GitHub Secrets added (owner to confirm)
-- [ ] Slimmer pipelines image rebuilt and verified
+- [x] GitHub Secrets added (confirmed by owner 2026-11-30)
+- [x] Slimmer pipelines image rebuilt and verified (2.3 GB, down from 6.2 GB; 2026-12-13)
 - [x] `check_keys.py` all ✅ (2026-11-30)
-- [ ] CI green on the Phase 0 PR
+- [x] CI green on the Phase 0 PR (#1, merged)
 
 ## Final requirements (section 2)
 
