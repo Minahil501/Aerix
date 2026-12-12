@@ -132,12 +132,12 @@ class DriftConfig(BaseModel):
 class AgentConfig(BaseModel):
     """Agent layer parameters.
 
-    Groq model IDs stay unset until they are checked against the live Groq model list.
+    Groq model IDs come from the key's live model list (checked 2026-11-30, see decisions.md).
     """
 
     daily_report_hour_pkt: int = 6
-    groq_primary_model: str | None = None
-    groq_fallback_model: str | None = None
+    groq_primary_model: str = "openai/gpt-oss-120b"
+    groq_fallback_model: str = "openai/gpt-oss-20b"
     llm_timeout_s: float = 30
 
 
