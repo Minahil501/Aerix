@@ -45,14 +45,17 @@ One entry per decision: date, decision, why, alternatives.
 - **Alternatives:** `UV_NO_CACHE=1`; a multi-stage build that copies the venv.
 - **Result (2026-12-13):** 2.3 GB. The 2.1 GB dependency layer is now the only large layer.
 
-### Open question: Groq model choice
-- Chat models available to this key (2026-11-30): `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `allam-2-7b` (plus guard, TTS and speech models, which aren't usable for text).
-- Proposed: primary `openai/gpt-oss-120b`, smaller fallback `openai/gpt-oss-20b`. Confirm limits in the console before Phase 4.
+### 2026-12-13: Groq models: `openai/gpt-oss-120b` primary, `openai/gpt-oss-20b` fallback
+- **Decision:** `AgentConfig.groq_primary_model = "openai/gpt-oss-120b"`, `groq_fallback_model = "openai/gpt-oss-20b"`. This supersedes the 2026-11-29 "left unset" entry.
+- **Why:** These are the strongest and the smaller general chat models in the key's live model list (checked 2026-11-30). Same model family, so prompts behave alike across both tiers.
+- **Alternatives:** `qwen/qwen3.8-27b` (a different family, so a useful backup if gpt-oss is retired); `allam-2-7b` (Arabic-focused).
+- **Follow-up:** check rate limits in the Groq console before Phase 4.
 
-### Open question: AQICN has no live station in Lahore (found 2026-11-30)
-- `feed/geo:31.5204;74.3587` returns the nearest *live* station, **Golden Temple, Amritsar, India** (about 50 km away, across the border).
-- `search?keyword=lahore` finds only **Lahore US Embassy (uid 11765)**, whose last reading was **2025-02-18**. It's offline.
-- This conflicts with the brief's "AQICN priority for AQI". To be decided before Phase 1; options are listed in the Phase 0 report.
+### 2026-12-13: Lahore AQI is calculated from OpenWeather pollutants (deviation from the brief)
+- **Finding (2026-11-30):** AQICN has no live station in Lahore. `feed/geo:31.5204;74.3587` returns the nearest *live* station, **Golden Temple, Amritsar, India** (about 50 km away, across the border). `search?keyword=lahore` finds only **Lahore US Embassy (uid 11765)**, whose last reading was **2025-02-18**.
+- **Decision:** The primary AQI is the US EPA AQI calculated from OpenWeather Air Pollution concentrations for Lahore (PM2.5, PM10, O₃, NO₂; the maximum sub-index wins). AQICN's Amritsar reading is kept as an extra regional feature, since smog moves across the border. The exact breakpoints and averaging are documented in Phase 1.
+- **Why:** The brief's "AQICN priority for AQI" would really give Amritsar's air. OpenWeather measures at Lahore's coordinates and also has history for backfill, so the same method works live and historically.
+- **Alternatives:** Open-Meteo `us_aqi` (model-based, ready-made); using AQICN Amritsar as Lahore's AQI (wrong city).
 
 ### Open question: precipitation "heavy amount" for the probability rule
 - The brief says "prob ≥ 80% with heavy amount" without defining the amount. Placeholder: `high_prob_min_3h_mm = 5` (the standalone rule is ≥ 10 mm in 3h). To be tuned after EDA (Phase 2).
