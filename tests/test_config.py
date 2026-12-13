@@ -36,3 +36,13 @@ def test_secrets_read_from_env(monkeypatch):
 def test_empty_secret_counts_as_unset(monkeypatch):
     monkeypatch.setenv("AQICN_TOKEN", "")
     assert Secrets(_env_file=None).aqicn_token is None
+
+
+def test_secret_values_are_stripped(monkeypatch):
+    monkeypatch.setenv("OPENWEATHER_API_KEY", " \nvalid-key\r\n")
+    monkeypatch.setenv("HOPSWORKS_PROJECT", " agentweather \n")
+
+    secrets = Secrets(_env_file=None)
+
+    assert secrets.openweather_api_key.get_secret_value() == "valid-key"
+    assert secrets.hopsworks_project == "agentweather"
