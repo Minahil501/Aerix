@@ -3,7 +3,7 @@
 | Phase | Title | Status | Date |
 |---|---|---|---|
 | 0 | Accounts, repo setup, scaffolding, containers | ✅ Done | 2026-12-13 |
-| 1 | Ingestion, backfill, Feature Store, hourly automation | ⬜ Not started | |
+| 1 | Ingestion, backfill, Feature Store, hourly automation | 🟡 In progress | 2026-12-13 |
 | 2 | EDA and baseline | ⬜ Not started | |
 | 3 | Training pipeline, Model Registry, explainability | ⬜ Not started | |
 | 4 | Logs, LangGraph agents, LLM fallbacks | ⬜ Not started | |
@@ -25,6 +25,18 @@
 - [x] Slimmer pipelines image rebuilt and verified (2.3 GB, down from 6.2 GB; 2026-12-13)
 - [x] `check_keys.py` all ✅ (2026-11-30)
 - [x] CI green on the Phase 0 PR (#1, merged)
+
+## Phase 1 checklist
+
+- [x] Fetchers for Open-Meteo, OpenWeather, AQICN with retries, timeouts, Pydantic response models
+- [x] Fusion into one row per hour; US EPA AQI from OpenWeather pollutants (documented in `aqi.py` + decisions)
+- [x] Imputation (≤3h interpolate → previous day → seasonal mean) with `is_imputed_*` flags
+- [x] Features (time sin/cos, lags 1/3/6/24/48h, change, rolling 3/6/24h mean/std, wind sin/cos) and −24h targets
+- [x] Feature groups `weather_raw`, `weather_features` + feature view `weather_training_view`
+- [x] Tests: AQI, imputation, 24h target shift (alignment, no leakage, newest 24h null), fusion, parsing
+- [x] Spec compliance: other sources kept as separate features, wind sin/cos targets, JSON logs with `run_id`, end-to-end smoke test
+- [ ] Full 2-year backfill rows present in Hopsworks
+- [ ] `ingest.yml` hourly: 3 green runs in a row (after merge to `main`)
 
 ## Final requirements (section 2)
 

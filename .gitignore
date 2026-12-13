@@ -38,3 +38,9 @@ data/
 .qodo/
 .DS_Store
 Thumbs.db
+
+# Dry-run outputs
+artifacts/backfill_*.csv
+
+# Owner's project documents (spec, brief, plan); kept local
+info/
