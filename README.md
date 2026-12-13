@@ -16,12 +16,28 @@ uv run ruff check . && uv run pytest
 uv run pre-commit install
 ```
 
-Containers:
+Containers (Hopsworks writes need Linux, so on Windows run the jobs this way):
 
 ```bash
 docker compose --profile jobs build
-docker compose --profile jobs run --rm pipelines src.ingestion.run
+docker compose --profile jobs run --rm pipelines src.ingestion.backfill            # 2 years
+docker compose --profile jobs run --rm pipelines src.ingestion.backfill --days 7   # quick test
+docker compose --profile jobs run --rm pipelines src.ingestion.run                 # one hourly run
 ```
+
+Without Hopsworks (any OS): `uv run python -m src.ingestion.backfill --days 10 --dry-run` writes CSVs to `artifacts/`.
+
+## Data pipeline (Phase 1)
+
+| Step | Module |
+|---|---|
+| Fetch Open-Meteo (weather, UV), OpenWeather (pollutants, current weather), AQICN | `src/ingestion/fetchers.py` |
+| One row per hour; invalid readings masked | `src/ingestion/fuse.py` |
+| Gap filling with `is_imputed_*` flags | `src/ingestion/impute.py` |
+| US EPA AQI (NowCast) | `src/ingestion/aqi.py` |
+| Features + 24h-ahead targets | `src/ingestion/features.py` |
+| Hopsworks groups + feature view | `src/ingestion/feature_store.py` |
+| Hourly GitHub Action | `.github/workflows/ingest.yml` |
 
 ## Layout
 

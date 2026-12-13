@@ -57,5 +57,64 @@ One entry per decision: date, decision, why, alternatives.
 - **Why:** The brief's "AQICN priority for AQI" would really give Amritsar's air. OpenWeather measures at Lahore's coordinates and also has history for backfill, so the same method works live and historically.
 - **Alternatives:** Open-Meteo `us_aqi` (model-based, ready-made); using AQICN Amritsar as Lahore's AQI (wrong city).
 
+### 2026-12-13: Data source coverage (checked against the live APIs)
+| Source | Free history | Used for |
+|---|---|---|
+| OpenWeather Air Pollution | hourly from 2020-11-27 | PM2.5, PM10, NO₂, O₃ → AQI (backfill + live) |
+| OpenWeather weather | none (One Call 3.0 / history API return 401 without a paid plan) | current weather, stored in `weather_raw` only |
+| Open-Meteo historical-forecast + forecast API | years | temperature, humidity, precipitation, wind |
+| Open-Meteo air quality (CAMS) | UV from 2022-08-04 | UV index |
+| AQICN | live only | nearest live station (Amritsar), `weather_raw` only |
+| Rain probability | no source keeps history | modelled (see below) |
+
+### 2026-12-13: Weather comes from Open-Meteo, not OpenWeather (deviation from the brief)
+- **Decision:** temperature, humidity, precipitation and wind come from Open-Meteo for both backfill (historical-forecast API) and live (forecast API with `past_days`); the historical-forecast API archives the same model output the live API serves. UV comes from the Open-Meteo air-quality API (CAMS) for both.
+- **Why:** OpenWeather weather history is paid. Training on one source and forecasting from another would feed the model inputs from a different distribution than it learned (train/serve skew).
+- **Alternatives:** OpenWeather live + Open-Meteo history (skew); Open-Meteo ERA5 archive for history (lags ~1 day, and differs from the live forecast model).
+- **Approved by owner:** 2026-12-13.
+
+### 2026-12-13: Rain probability target = "rain ≥ 0.1 mm in the hour" (yes/no)
+- **Decision:** `rain = precipitation_mm >= 0.1` (config `rain_threshold_mm`); target `target_rain_24h`. In Phase 3 a classifier's predicted probability becomes the rain %.
+- **Why:** no source keeps a history of precipitation probability; observed rain occurrence is the standard label for a probabilistic rain forecast.
+
+### 2026-12-13: AQI calculation details (`src/ingestion/aqi.py`)
+- **Decision:** US EPA 2024 breakpoints. PM2.5/PM10 via EPA NowCast (12h weighted, weight ≥ 0.5, needs 2 of the last 3 hours); O₃ as 8h mean (needs 6 of 8 hours); NO₂ 1h. µg/m³ → ppb with ×24.45/molar mass (O₃ 48.00, NO₂ 46.01). Concentrations truncated per EPA, sub-index rounded, AQI = max sub-index. 8h O₃ above 200 ppb is capped at 300 instead of switching to the 1h O₃ table.
+- **AQI is NaN unless every sub-index exists:** found in testing, the first hour of a series showed AQI 9 (NO₂ only) while PM2.5 was 318 µg/m³, because NowCast had no history yet.
+- **Alternatives:** 24h mean for PM (lags real changes by a day); OpenWeather's own 1–5 index (not US EPA; kept as `ow_aqi_index` in `weather_raw`).
+
+### 2026-12-13: Imputation (`src/ingestion/impute.py`)
+- **Decision:** after fusion onto a complete hourly index, per column: (1) gaps ≤ 3h with data on both sides → time-linear interpolation; (2) same hour previous day; (3) (month, hour) mean → hour mean → column mean. Wind direction is interpolated and averaged through sin/cos. `is_imputed_<column>` flags every filled value. AQI is computed after imputing the pollutants.
+- **Why:** follows the brief. OpenWeather pollution has real gaps: 16,729 of 17,521 hours (95.5%) present over the 2-year window.
+- **Invalid readings → missing before imputation:** PM2.5 = PM10 = 0 in 5 history rows (impossible in Lahore; the 1st percentile is ~15 µg/m³), so `fuse.mask_invalid` sets PM ≤ 0 to NaN. O₃ = 0 (440 rows) is kept: night-time NO titration in polluted cities is real. PM2.5 up to 1,309 µg/m³ is kept (Lahore's record smog episodes); AQI caps at 500.
+- **API quirk:** one OpenWeather history row has a fractional 1–5 index (4.33); the response model accepts floats. Found because the Pydantic validation stopped the first full backfill.
+
+### 2026-12-13: Features and targets (`src/ingestion/features.py`)
+- **Decision:** time features in PKT (hour, day of week, month + sin/cos); for 12 series (AQI, weather, wind sin/cos, UV, 4 pollutants): lags 1/3/6/24/48h, 1h and 24h change, rolling 3/6/24h mean and std. Targets `target_<column>_24h` = value 24h later for aqi, temperature_c, precipitation_mm, rain, humidity_pct, uv_index, wind_speed_kmh, wind_dir_sin, wind_dir_cos (direction is predicted as sin/cos and converted back to degrees, spec §3). Plus the other sources' live-only values as separate columns (see below).
+- **Note:** the newest 24 rows (null targets) are exactly the inputs for the next 24 hourly forecasts: the row at t−k predicts hour t+24−k.
+
+### 2026-12-13: Hourly job re-fetches 7 days and upserts the newest 96 hours
+- **Decision:** `src/ingestion/run.py` is stateless: it fetches the last 7 days from the APIs (enough for 48h lags and 24h windows), rebuilds features, and upserts the newest 96 rows on the primary key. Rows that just turned 24h old get their targets; up to 72h of missed runs are repaired automatically.
+- **Alternatives:** read history back from Hopsworks each hour (slower, more moving parts).
+
+### 2026-12-13: Hopsworks writes run on Linux (Docker locally, GitHub Actions in production)
+- **Finding:** this cluster stores feature groups as Delta tables; the Python Delta client `hops-deltalake` is only published for Linux and macOS arm64, so `get_or_create_feature_group` fails on Windows ("delta library is not installed").
+- **Decision:** run Hopsworks jobs locally with `docker compose --profile jobs run --rm pipelines ...`; tests and `--dry-run` still work natively on Windows.
+- **Alternatives:** force `time_travel_format="HUDI"`, which routes every insert through a Hopsworks materialization job (slower, uses free-tier compute).
+
+### 2026-12-13: Feature groups are offline-only with statistics off
+- **Decision:** `online_enabled=False`, `statistics_config={"enabled": False}`; inserts don't wait for jobs.
+- **Why:** nothing needs millisecond lookups (the API caches); statistics jobs after every hourly insert would use free-tier compute; EDA is done in the notebook.
+
+### 2026-12-14: Compliance check against the Project Specification and the 10Pearls brief
+- **Checked:** `info/AgentWeather — Project Specification.pdf` and `info/AgentWeather_Project_Brief 4.docx`.
+- **Brief:** "fetch its weather data from any available sources" and fuse by "average them, use a source priority, or keep both as separate features", so the Open-Meteo/OpenWeather source choices comply. Spec §15 itself anticipates "AQICN free API has little history → backfill from Open-Meteo / OpenWeather; keep AQICN as a live feature".
+- **Changes made to match the spec:**
+  1. Spec §5 "the other source's value is kept as a separate feature": `weather_features` now has `aqicn_aqi` and `ow_temperature_c`, `ow_humidity_pct`, `ow_precipitation_mm`, `ow_wind_speed_kmh`, `ow_wind_direction_deg` (live-only, null in backfilled history, not imputed).
+  2. Spec §3 wind direction predicted as sin/cos: targets `target_wind_dir_sin_24h`, `target_wind_dir_cos_24h` replace the degrees target.
+  3. Spec §14 structured logging: JSON lines with a shared `run_id` per UTC hour (`src/logging/setup.py`, e.g. `20261213T0400Z`; backfill uses `backfill-<hour>`).
+  4. Spec §14 smoke test: `tests/test_pipeline_smoke.py` runs fetch-free fusion → imputation → AQI → features on a fixture.
+- **Bug found while doing (1):** the hourly job re-writes 96h of `weather_raw`; the re-fetched OpenWeather rows have no current-weather values for past hours and would have blanked the ones stored by earlier runs. `run.py` now reads stored rows back and merges cell by cell (`fuse.merge_raw`, fresh values win, never blanks). The backfill does the same before building features, so re-running it never wipes values collected by hourly runs.
+- **Consequence:** `weather_features` v1 and `weather_training_view` v1 were deleted and rebuilt by a new backfill (they only held this phase's backfill; raw data kept).
+
 ### Open question: precipitation "heavy amount" for the probability rule
 - The brief says "prob ≥ 80% with heavy amount" without defining the amount. Placeholder: `high_prob_min_3h_mm = 5` (the standalone rule is ≥ 10 mm in 3h). To be tuned after EDA (Phase 2).

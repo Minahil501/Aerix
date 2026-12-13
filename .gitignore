@@ -38,3 +38,6 @@ data/
 .qodo/
 .DS_Store
 Thumbs.db
+
+# Dry-run outputs
+artifacts/backfill_*.csv
