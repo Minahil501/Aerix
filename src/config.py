@@ -27,10 +27,12 @@ class CityConfig(BaseModel):
 TARGET_COLUMNS: dict[str, tuple[str, ...]] = {
     "aqi": ("aqi",),
     "temperature": ("temperature_c",),
-    "precipitation": ("precipitation_mm", "precipitation_prob"),
+    # `rain` is 1 when precipitation_mm >= rain_threshold_mm; a classifier on it gives rain %.
+    "precipitation": ("precipitation_mm", "rain"),
     "humidity": ("humidity_pct",),
     "uv": ("uv_index",),
-    "wind": ("wind_speed_kmh", "wind_direction_deg"),
+    # Direction is predicted as sin/cos components and converted back to degrees (spec §3).
+    "wind": ("wind_speed_kmh", "wind_dir_sin", "wind_dir_cos"),
 }
 METRICS: tuple[str, ...] = tuple(TARGET_COLUMNS)
 
@@ -95,10 +97,54 @@ class AlertThresholds(BaseModel):
 class IngestionConfig(BaseModel):
     """Fetching, backfill and imputation parameters."""
 
-    request_timeout_s: float = 20
+    request_timeout_s: float = 30
     max_retries: int = 3
     backfill_days: int = 730
+    backfill_chunk_days: int = 30
+    # The hourly job re-fetches this many days so lags, rolling windows and imputation have
+    # history, and upserts only the newest `live_upsert_hours` rows of features.
+    live_window_days: int = 7
+    live_upsert_hours: int = 96
     max_interpolation_gap_h: int = 3
+    rain_threshold_mm: float = 0.1
+
+    openmeteo_forecast_url: str = "https://api.open-meteo.com/v1/forecast"
+    openmeteo_history_url: str = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+    openmeteo_air_quality_url: str = "https://air-quality-api.open-meteo.com/v1/air-quality"
+    openweather_base_url: str = "https://api.openweathermap.org/data/2.5"
+    aqicn_base_url: str = "https://api.waqi.info"
+
+
+# Hourly series kept per timestamp after fusion; imputation and features work on these.
+WEATHER_COLUMNS: tuple[str, ...] = (
+    "temperature_c",
+    "humidity_pct",
+    "precipitation_mm",
+    "wind_speed_kmh",
+    "wind_direction_deg",
+)
+POLLUTANT_COLUMNS: tuple[str, ...] = ("pm2_5", "pm10", "no2", "o3")
+BASE_COLUMNS: tuple[str, ...] = (*WEATHER_COLUMNS, "uv_index", *POLLUTANT_COLUMNS)
+# The other sources' values, kept as separate live-only features (spec §5). They have no
+# history, so they are not imputed and stay null in backfilled rows.
+EXTRA_COLUMNS: dict[str, tuple[str, str]] = {
+    "aqicn_aqi": ("aqicn", "aqi"),
+    "ow_temperature_c": ("openweather", "temperature_c"),
+    "ow_humidity_pct": ("openweather", "humidity_pct"),
+    "ow_precipitation_mm": ("openweather", "precipitation_mm"),
+    "ow_wind_speed_kmh": ("openweather", "wind_speed_kmh"),
+    "ow_wind_direction_deg": ("openweather", "wind_direction_deg"),
+}
+
+
+class FeatureStoreConfig(BaseModel):
+    """Hopsworks feature group and feature view names."""
+
+    raw_group: str = "weather_raw"
+    features_group: str = "weather_features"
+    group_version: int = 1
+    training_view: str = "weather_training_view"
+    view_version: int = 1
 
 
 class FeatureConfig(BaseModel):
@@ -147,6 +193,7 @@ class Config(BaseModel):
     city: CityConfig = CityConfig()
     alerts: AlertThresholds = AlertThresholds()
     ingestion: IngestionConfig = IngestionConfig()
+    feature_store: FeatureStoreConfig = FeatureStoreConfig()
     features: FeatureConfig = FeatureConfig()
     training: TrainingConfig = TrainingConfig()
     drift: DriftConfig = DriftConfig()
