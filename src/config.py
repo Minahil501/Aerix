@@ -8,8 +8,9 @@ variables or a local ``.env`` file through :func:`get_secrets` and are never har
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Any
 
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -217,6 +218,13 @@ class Secrets(BaseSettings):
     hopsworks_project: str | None = None
     groq_api_key: SecretStr | None = None
     gh_dispatch_token: SecretStr | None = None
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def strip_whitespace(cls, value: Any) -> Any:
+        if isinstance(value, SecretStr):
+            value = value.get_secret_value()
+        return value.strip() if isinstance(value, str) else value
 
 
 @lru_cache
