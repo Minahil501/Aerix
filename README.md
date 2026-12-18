@@ -39,6 +39,16 @@ Without Hopsworks (any OS): `uv run python -m src.ingestion.backfill --days 10 -
 | Hopsworks groups + feature view | `src/ingestion/feature_store.py` |
 | Hourly GitHub Action | `.github/workflows/ingest.yml` |
 
+## EDA and baseline (Phase 2)
+
+```bash
+uv run python scripts/export_features.py     # Hopsworks -> artifacts/features.parquet (works on Windows)
+uv run python -m src.training.baseline       # naive 24h baseline -> artifacts/baseline_metrics.json
+uv run jupyter nbconvert --to notebook --execute notebooks/eda.ipynb --output eda.ipynb
+```
+
+[`notebooks/eda.ipynb`](notebooks/eda.ipynb) covers data quality, distributions, daily and seasonal cycles, correlations, autocorrelation, the smog season, rain intensity, alert-rule frequency and the baseline. Charts go to `artifacts/eda/*.png`, with the numbers behind each one in `*.json` for the dashboard.
+
 ## Layout
 
 | Path | Contents |

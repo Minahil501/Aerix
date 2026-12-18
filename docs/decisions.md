@@ -125,5 +125,29 @@ One entry per decision: date, decision, why, alternatives.
 - **Impact:** no data loss. Each run re-fetches 7 days and upserts the newest 96h, so gaps up to 72h repair themselves.
 - **Open question:** Phase 4 agents should run every hour. Free option: an external scheduler (e.g. cron-job.org) calling `workflow_dispatch` with a token. Decide in Phase 4.
 
-### Open question: precipitation "heavy amount" for the probability rule
-- The brief says "prob ≥ 80% with heavy amount" without defining the amount. Placeholder: `high_prob_min_3h_mm = 5` (the standalone rule is ≥ 10 mm in 3h). To be tuned after EDA (Phase 2).
+### 2026-12-19: Time split with a 24h gap (`src/training/data.py`)
+- **Decision:** validation = the last 15% of labelled hours in time order (currently 2026-08-29 to 2026-12-17, 2,643 hours). The 24 hours just before it are dropped from training, because their 24h-ahead targets fall inside the validation window.
+- **Why:** a random split would leak the future (neighbouring hours are nearly identical). Without the gap, the last training rows would be trained on validation-period values.
+- **Alternatives:** rolling-origin cross-validation (better for Phase 3 model selection, but more compute; can be added there).
+
+### 2026-12-19: Naive baseline = persistence (`src/training/baseline.py`)
+- **Decision:** the forecast for t+24h is the value at t, scored with RMSE, MAE and R² on the validation window. Wind direction uses the angular error in degrees (359° vs 1° = 2°), so it has no R². Each score also records the share of target hours that were gap-filled (8% for AQI in this window, 0% for the rest).
+- **Result (validation):** temperature R² 0.96 (MAE 0.94 °C) · UV 0.95 · humidity 0.78 · AQI 0.76 (MAE 24.6) · wind speed −0.54 · rain −0.67 · precipitation −0.97 · wind direction MAE 59°. Saved in `artifacts/baseline_metrics.json`.
+
+### 2026-12-19: Key EDA findings (`notebooks/eda.ipynb`)
+1. **The data is complete apart from pollutants.** 17,640 hourly rows, no missing hours. Only pollutants/AQI were gap-filled (4.5% of hours, 29 gaps, longest 120h). The worst months were Feb–Mar 2025, Aug 2026 and Oct 2026 (13–17% of hours each).
+2. **Smog season dominates AQI.** Median AQI is 276 in Nov–Jan vs 133 for the rest of the year, and 44% of smog-season hours are hazardous (> 300). About 7% of all hours sit at the top of the US EPA scale (500), so AQI is capped there. In winter, median PM2.5 falls about 7× from calm air (< 2 km/h, 267 µg/m³) to wind above 14 km/h (37 µg/m³). AQI correlates with temperature at −0.66 and with wind speed at −0.35 (Spearman). AQI builds overnight, peaks at 10:00–11:00 PKT and is lowest around 15:00 PKT, when the air mixes best.
+3. **Daily cycles make persistence strong for temperature, UV and humidity.** Their 24h autocorrelation is 0.97, 0.96 and 0.90, so Phase 3 models must add value on day-to-day changes such as fronts and the monsoon.
+4. **Rain and wind are where models must win.** Their 24h autocorrelation is 0.09 (precipitation) and 0.36 (wind speed), and the baseline R² is below 0 for both. Only 8% of hours are wet, mostly in July–August (about 25% of hours).
+5. **Several alert rules need tuning before Phase 4** (see open questions below). AQI ≥ 101 is met in 79% of hours and AQI ≥ 151 in 54%. Three rules never fired in two years of hourly data: wind ≥ 40 km/h, humidity ≥ 80% with ≥ 35 °C, and UV ≥ 11.
+
+### 2026-12-19: Rain "heavy amount" for the probability rule = 7 mm in 3h
+- **Decision:** `high_prob_min_3h_mm = 7` (was a 5 mm placeholder). The standalone rule stays at 10 mm in 3h.
+- **Why:** wet 3-hour totals in Lahore have a median of 0.8 mm, a 90th percentile of 7.1 mm and a 95th percentile of 10.6 mm. 10 mm is already the "heavy rain" rule (~53 hours a year), so using it here would add nothing. 7 mm (~93 hours a year) is clearly heavier than usual rain, so with ≥ 80% probability it gives an earlier warning.
+- **Caveat:** precipitation is Open-Meteo model output, not rain-gauge data.
+
+### Open question: alert rules that never or always fire (decide before Phase 4)
+- **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
+- **Humidity ≥ 80% with ≥ 35 °C:** never happens in Lahore. When it is ≥ 35 °C, humidity is 25% (median) and at most 64%. Options: (a) replace it with a heat-index rule (NOAA heat index ≥ 41 °C, "danger"), which also covers humid monsoon heat; (b) lower it to ≥ 60% with ≥ 35 °C.
+- **AQI ≥ 101 / ≥ 151:** true for most of the year. These follow US EPA and stay, but in Phase 4 the Alert Agent should publish a *new* alert only when a category starts or worsens, not every hour.
+- **UV ≥ 11:** never reached (max 10.6). It stays, as the WHO "extreme" level.

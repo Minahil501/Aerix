@@ -63,12 +63,14 @@ class TemperatureThresholds(BaseModel):
 
 
 class PrecipitationThresholds(BaseModel):
-    """Starting values; tune after EDA."""
+    """3-hour rain totals. Set from EDA (Phase 2), see decisions.md."""
 
+    # ~95th percentile of wet 3h totals in Lahore (10.6 mm), ~53 hours/year.
     heavy_3h_mm: float = 10
     high_prob_pct: float = 80
-    # Amount that counts as "heavy" for the high-probability rule. Open question, see decisions.md.
-    high_prob_min_3h_mm: float = 5
+    # "Heavy amount" for the high-probability rule: ~90th percentile of wet 3h totals (7.1 mm),
+    # below the 10 mm rule so it adds earlier warnings rather than repeating it.
+    high_prob_min_3h_mm: float = 7
 
 
 class HumidityThresholds(BaseModel):
@@ -160,6 +162,9 @@ class TrainingConfig(BaseModel):
     """Model training parameters."""
 
     validation_fraction: float = 0.15
+    # Rows dropped between train and validation: the last training rows' 24h targets would
+    # otherwise fall inside the validation window.
+    split_gap_h: int = 24
     random_state: int = 42
     lstm_window_h: int = 72
     interval_quantiles: tuple[float, float] = (0.1, 0.9)
