@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 0 | Accounts, repo setup, scaffolding, containers | ✅ Done | 2026-12-13 |
 | 1 | Ingestion, backfill, Feature Store, hourly automation | ✅ Done | 2026-12-19 |
-| 2 | EDA and baseline | ⬜ Not started | |
+| 2 | EDA and baseline | 🟡 In review | 2026-12-19 |
 | 3 | Training pipeline, Model Registry, explainability | ⬜ Not started | |
 | 4 | Logs, LangGraph agents, LLM fallbacks | ⬜ Not started | |
 | 5 | Drift Agent | ⬜ Not started | |
@@ -37,6 +37,17 @@
 - [x] Spec compliance: other sources kept as separate features, wind sin/cos targets, JSON logs with `run_id`, end-to-end smoke test
 - [x] Full 2-year backfill rows present in Hopsworks (raw 34,298 rows; features 17,521 hourly rows, 0 duplicate keys; checked 2026-12-14)
 - [x] `ingest.yml` scheduled: 13 green runs in a row (#2–#14, 2026-12-14 → 2026-12-18) after the secret-whitespace fix (PR #4)
+
+## Phase 2 checklist
+
+- [x] `scripts/export_features.py`: Hopsworks `weather_features` -> `artifacts/features.parquet` (17,640 hourly rows, no missing hours)
+- [x] `src/training/data.py`: chronological split (last 15% validation, 24h gap so no training target falls in validation)
+- [x] `src/training/evaluate.py`: RMSE, MAE, R², angular error for wind direction (reused in Phase 3)
+- [x] `src/training/baseline.py`: naive 24h baseline -> `artifacts/baseline_metrics.json`, with unit tests
+- [x] `notebooks/eda.ipynb` runs top to bottom: data quality, distributions, wind rose, daily and seasonal cycles, AQI month x hour, correlations, autocorrelation, smog season, rain, alert-rule frequency, baseline
+- [x] Charts exported to `artifacts/eda/*.png` + `*.json` for the web app
+- [x] Key EDA findings in `docs/decisions.md`
+- [x] Rain "heavy amount" set from data (7 mm in 3h)
 
 ## Final requirements (section 2)
 
