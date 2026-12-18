@@ -116,5 +116,14 @@ One entry per decision: date, decision, why, alternatives.
 - **Bug found while doing (1):** the hourly job re-writes 96h of `weather_raw`; the re-fetched OpenWeather rows have no current-weather values for past hours and would have blanked the ones stored by earlier runs. `run.py` now reads stored rows back and merges cell by cell (`fuse.merge_raw`, fresh values win, never blanks). The backfill does the same before building features, so re-running it never wipes values collected by hourly runs.
 - **Consequence:** `weather_features` v1 and `weather_training_view` v1 were deleted and rebuilt by a new backfill (they only held this phase's backfill; raw data kept).
 
+### 2026-12-14: Secrets are trimmed of whitespace (first Action run failed)
+- **Issue:** the first manual `ingest.yml` run failed after ~13s, while the same commands passed in a clean Linux container using the local `.env`. Cause: a GitHub Secret had been saved with stray whitespace or a newline.
+- **Decision:** `Secrets` strips whitespace from every value (`field_validator("*", mode="before")`, PR #4). `ingest.yml` also checks that all four secrets are set, printing only names, and copies the last log lines of a failed run into an error annotation, so the cause shows on the public run summary.
+
+### 2026-12-19: GitHub runs the "hourly" schedule every few hours
+- **Finding:** with `cron: "7 * * * *"`, GitHub started runs #2–#14 about every 4–7 hours, not hourly. GitHub delays scheduled workflows when it is under load. All 13 runs passed.
+- **Impact:** no data loss. Each run re-fetches 7 days and upserts the newest 96h, so gaps up to 72h repair themselves.
+- **Open question:** Phase 4 agents should run every hour. Free option: an external scheduler (e.g. cron-job.org) calling `workflow_dispatch` with a token. Decide in Phase 4.
+
 ### Open question: precipitation "heavy amount" for the probability rule
 - The brief says "prob ≥ 80% with heavy amount" without defining the amount. Placeholder: `high_prob_min_3h_mm = 5` (the standalone rule is ≥ 10 mm in 3h). To be tuned after EDA (Phase 2).

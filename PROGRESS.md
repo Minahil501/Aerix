@@ -3,7 +3,7 @@
 | Phase | Title | Status | Date |
 |---|---|---|---|
 | 0 | Accounts, repo setup, scaffolding, containers | ✅ Done | 2026-12-13 |
-| 1 | Ingestion, backfill, Feature Store, hourly automation | 🟡 In progress | 2026-12-13 |
+| 1 | Ingestion, backfill, Feature Store, hourly automation | ✅ Done | 2026-12-19 |
 | 2 | EDA and baseline | ⬜ Not started | |
 | 3 | Training pipeline, Model Registry, explainability | ⬜ Not started | |
 | 4 | Logs, LangGraph agents, LLM fallbacks | ⬜ Not started | |
@@ -35,8 +35,8 @@
 - [x] Feature groups `weather_raw`, `weather_features` + feature view `weather_training_view`
 - [x] Tests: AQI, imputation, 24h target shift (alignment, no leakage, newest 24h null), fusion, parsing
 - [x] Spec compliance: other sources kept as separate features, wind sin/cos targets, JSON logs with `run_id`, end-to-end smoke test
-- [ ] Full 2-year backfill rows present in Hopsworks
-- [ ] `ingest.yml` hourly: 3 green runs in a row (after merge to `main`)
+- [x] Full 2-year backfill rows present in Hopsworks (raw 34,298 rows; features 17,521 hourly rows, 0 duplicate keys; checked 2026-12-14)
+- [x] `ingest.yml` scheduled: 13 green runs in a row (#2–#14, 2026-12-14 → 2026-12-18) after the secret-whitespace fix (PR #4)
 
 ## Final requirements (section 2)
 
