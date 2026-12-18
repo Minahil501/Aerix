@@ -1,0 +1,44 @@
+{
+ "target_aqi_24h": {
+  "aqi": 0.846,
+  "aqi_roll_mean_3h": 0.841,
+  "aqi_lag_1h": 0.839,
+  "pm2_5_roll_mean_3h": 0.839,
+  "pm2_5": 0.836
+ },
+ "target_temperature_c_24h": {
+  "temperature_c": 0.961,
+  "temperature_c_roll_mean_3h": 0.953,
+  "temperature_c_lag_1h": 0.952,
+  "temperature_c_lag_24h": 0.938,
+  "temperature_c_lag_48h": 0.923
+ },
+ "target_precipitation_mm_24h": {
+  "precipitation_mm_roll_mean_3h": 0.292,
+  "precipitation_mm_roll_mean_6h": 0.288,
+  "precipitation_mm_roll_std_6h": 0.286,
+  "precipitation_mm_roll_std_3h": 0.284,
+  "precipitation_mm_roll_mean_24h": 0.281
+ },
+ "target_humidity_pct_24h": {
+  "humidity_pct": 0.892,
+  "humidity_pct_roll_mean_3h": 0.878,
+  "humidity_pct_lag_1h": 0.874,
+  "humidity_pct_lag_24h": 0.834,
+  "humidity_pct_roll_mean_6h": 0.821
+ },
+ "target_uv_index_24h": {
+  "uv_index": 0.991,
+  "uv_index_lag_24h": 0.988,
+  "uv_index_lag_48h": 0.987,
+  "uv_index_roll_mean_3h": 0.932,
+  "uv_index_lag_1h": 0.923
+ },
+ "target_wind_speed_kmh_24h": {
+  "wind_speed_kmh": 0.356,
+  "wind_speed_kmh_roll_mean_3h": 0.354,
+  "wind_speed_kmh_roll_mean_6h": 0.329,
+  "wind_speed_kmh_lag_1h": 0.326,
+  "temperature_c_lag_24h": 0.318
+ }
+}

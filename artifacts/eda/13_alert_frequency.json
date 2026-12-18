@@ -1,0 +1,30 @@
+{
+ "hours_per_year": {
+  "AQI \u2265 101 (sensitive groups)": 6949.1,
+  "AQI \u2265 151 (everyone)": 4761.9,
+  "AQI \u2265 301 (hazardous)": 1204.2,
+  "UV \u2265 6 (sensitive groups)": 477.1,
+  "UV \u2265 8 (everyone)": 82.0,
+  "UV \u2265 11 (extreme)": 0.0,
+  "Temperature \u2265 38 \u00b0C (sensitive)": 310.6,
+  "Temperature \u2265 42 \u00b0C (heat)": 54.7,
+  "Temperature \u2264 4 \u00b0C (cold)": 5.5,
+  "Rain \u2265 10 mm in 3h": 52.7,
+  "Humidity \u2265 80% with \u2265 35 \u00b0C": 0.0,
+  "Wind \u2265 40 km/h": 0.0
+ },
+ "share_of_hours_pct": {
+  "AQI \u2265 101 (sensitive groups)": 79.27,
+  "AQI \u2265 151 (everyone)": 54.32,
+  "AQI \u2265 301 (hazardous)": 13.74,
+  "UV \u2265 6 (sensitive groups)": 5.44,
+  "UV \u2265 8 (everyone)": 0.94,
+  "UV \u2265 11 (extreme)": 0.0,
+  "Temperature \u2265 38 \u00b0C (sensitive)": 3.54,
+  "Temperature \u2265 42 \u00b0C (heat)": 0.62,
+  "Temperature \u2264 4 \u00b0C (cold)": 0.06,
+  "Rain \u2265 10 mm in 3h": 0.6,
+  "Humidity \u2265 80% with \u2265 35 \u00b0C": 0.0,
+  "Wind \u2265 40 km/h": 0.0
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "rain_chance_by_month_pct": [
+  2.76,
+  4.46,
+  4.97,
+  1.94,
+  3.56,
+  8.33,
+  26.08,
+  24.66,
+  10.62,
+  5.24,
+  0.28,
+  3.11
+ ],
+ "stats": {
+  "wet_hour_share_pct": 8.03,
+  "wet_3h_p50_mm": 0.8,
+  "wet_3h_p75_mm": 2.6,
+  "wet_3h_p90_mm": 7.1,
+  "wet_3h_p95_mm": 10.6,
+  "wet_3h_p99_mm": 21.46,
+  "hours_per_year_3h_ge_5mm": 141.6,
+  "hours_per_year_3h_ge_7mm": 93.4,
+  "hours_per_year_3h_ge_10mm": 52.7,
+  "max_3h_mm": 45.7
+ }
+}
