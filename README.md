@@ -49,6 +49,16 @@ uv run jupyter nbconvert --to notebook --execute notebooks/eda.ipynb --output ed
 
 [`notebooks/eda.ipynb`](notebooks/eda.ipynb) covers data quality, distributions, daily and seasonal cycles, correlations, autocorrelation, the smog season, rain intensity, alert-rule frequency and the baseline. Charts go to `artifacts/eda/*.png`, with the numbers behind each one in `*.json` for the dashboard.
 
+## Training, registry and explanations (Phase 3)
+
+```bash
+uv run python -m src.training.run --reason manual                                   # train, compare, register winners
+uv run python -m src.training.run --features artifacts/features.parquet --no-register  # offline, no uploads
+uv run python -m src.training.run --families ridge lightgbm --no-register --features artifacts/features.parquet
+```
+
+Each run trains Ridge, Random Forest, LightGBM, SARIMAX and an LSTM for 8 targets, scores them against the naive baseline on the validation window, adds P10/P90 bands, and registers a new version in Hopsworks (`aerix_<target>`) only when it beats the current one on the same window. Outputs: `artifacts/model_comparison.json`, `artifacts/training_summary.md`, `artifacts/shap/<target>.json|png`, `artifacts/psi_bins.json`. Model registry uploads work from Windows too. GitHub runs it daily (`train.yml`) or on demand with a `reason` input.
+
 ## Layout
 
 | Path | Contents |

@@ -26,11 +26,22 @@
 - **Found alert rules that don't fit Lahore:** strong wind (≥ 40 km/h) and humid heat (≥ 80% humidity at ≥ 35 °C) never happened in 2 years, and the AQI ≥ 101 rule is true 79% of the time. To decide before Phase 4.
 - **Tests added** for the testing split, the scoring and the baseline (73 tests pass).
 
-## Phase 3 (next)
+## Phase 3 (done)
 
-- **Train 5 kinds of models** for every metric: Ridge, Random Forest, LightGBM, SARIMAX and an LSTM neural network.
-- **Compare them all against the baseline** on the same test period, and save the results table.
-- **Add uncertainty ranges:** each forecast gets a likely low and high value (an 80% range).
-- **Keep the best model for each metric** in the Hopsworks Model Registry. A new model replaces the current one only if it scores better on the same test hours.
-- **Explain the forecasts** with SHAP: which inputs matter most overall, and for each forecast.
-- **Retrain automatically every day** on GitHub, and on demand when drift is detected (Phase 5).
+- **Trained 5 kinds of models** (Ridge, Random Forest, LightGBM, SARIMAX and an LSTM neural network) for 8 forecasts: AQI, temperature, rain amount, chance of rain, humidity, UV, wind speed and wind direction.
+- **Every forecast beats the baseline** on the test period. The biggest gains are for rain (+25–28%) and wind speed (+23%); AQI gains least (+7.6%).
+- **Different metrics have different winners:** Random Forest for AQI, UV and wind direction; LightGBM for temperature, humidity and chance of rain; Ridge for wind speed; the LSTM for rain amount.
+- **Uncertainty ranges added:** each forecast has a likely low and high value. They catch the real value 79–95% of the time (aim: 80%).
+- **Best models saved in the Hopsworks Model Registry** (version 1 of all 8). A rerun with no improvement keeps the current model; this is tested and was checked on Hopsworks (third run: nothing replaced).
+- **Explanations saved:** for each metric, which inputs matter most overall and for the latest forecast (`artifacts/shap/`).
+- **Daily retraining set up** on GitHub (`train.yml`); it can also be started by hand or by drift (Phase 5).
+- **Found and fixed a bug:** the LSTM gave slightly different results each run, so one rerun replaced a model by luck. It is now fully repeatable, with a test.
+- **Tests:** 110 pass.
+
+## Phase 4 (next)
+
+- **Forecast agent:** every hour, load the saved models and forecast the next 24 hours, with ranges.
+- **Alert agent:** fixed rules decide when there is a hazard; an AI (Groq) only writes the wording for the public, sensitive groups and outdoor workers.
+- **Report agent:** writes a short news-style weather report.
+- **Safety nets:** if the AI fails or gets a number wrong, a backup AI model and then a ready-made template are used, so an alert and a report are always published.
+- **Everything is logged:** each forecast, each AI call (including failures) is saved in Hopsworks.

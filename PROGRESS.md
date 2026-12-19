@@ -4,8 +4,8 @@
 |---|---|---|---|
 | 0 | Accounts, repo setup, scaffolding, containers | ✅ Done | 2026-12-13 |
 | 1 | Ingestion, backfill, Feature Store, hourly automation | ✅ Done | 2026-12-19 |
-| 2 | EDA and baseline | 🟡 In review | 2026-12-19 |
-| 3 | Training pipeline, Model Registry, explainability | ⬜ Not started | |
+| 2 | EDA and baseline | ✅ Done | 2026-12-19 |
+| 3 | Training pipeline, Model Registry, explainability | 🟡 In review | 2026-12-19 |
 | 4 | Logs, LangGraph agents, LLM fallbacks | ⬜ Not started | |
 | 5 | Drift Agent | ⬜ Not started | |
 | 6 | FastAPI | ⬜ Not started | |
@@ -48,6 +48,19 @@
 - [x] Charts exported to `artifacts/eda/*.png` + `*.json` for the web app
 - [x] Key EDA findings in `docs/decisions.md`
 - [x] Rain "heavy amount" set from data (7 mm in 3h)
+
+## Phase 3 checklist
+
+- [x] Chronological split (last 15% validation, 24h gap) reused from Phase 2
+- [x] Ridge, Random Forest, LightGBM, SARIMAX, LSTM (72h window, multi-output) for 8 targets (6 metrics; rain as mm + probability, wind as speed + direction)
+- [x] RMSE / MAE / R² and skill vs naive baseline per target; angular error for wind direction
+- [x] P10/P90 intervals: conformalized LightGBM quantile models, coverage reported per target
+- [x] `artifacts/model_comparison.json` (all families + baseline) and `artifacts/training_summary.md`
+- [x] Best model per target registered with metrics, `validation_mae` and training PSI bin edges
+- [x] Champion/challenger on the same validation window; a rerun without improvement does not promote (tested + real run)
+- [x] SHAP global + latest-forecast explanations in `artifacts/shap/` (permutation importance for the LSTM)
+- [x] `train.yml`: daily cron + `workflow_dispatch` with `reason`
+- [ ] `train.yml` green on GitHub (after merge)
 
 ## Final requirements (section 2)
 
