@@ -1,0 +1,883 @@
+{
+ "target": "humidity_pct",
+ "family": "lightgbm",
+ "method": "shap_tree",
+ "units": "humidity_pct",
+ "note": null,
+ "global_importance": [
+  {
+   "feature": "humidity_pct",
+   "importance": 9.876563695033223
+  },
+  {
+   "feature": "humidity_pct_lag_48h",
+   "importance": 1.550108712075327
+  },
+  {
+   "feature": "humidity_pct_roll_mean_3h",
+   "importance": 1.2748587229529078
+  },
+  {
+   "feature": "humidity_pct_lag_1h",
+   "importance": 0.695247044641388
+  },
+  {
+   "feature": "o3_roll_mean_24h",
+   "importance": 0.6472814972140726
+  },
+  {
+   "feature": "uv_index_roll_mean_6h",
+   "importance": 0.5288020647914259
+  },
+  {
+   "feature": "uv_index_roll_mean_24h",
+   "importance": 0.491121176333576
+  },
+  {
+   "feature": "wind_dir_cos_roll_mean_6h",
+   "importance": 0.3838786886577006
+  },
+  {
+   "feature": "humidity_pct_roll_mean_24h",
+   "importance": 0.37964818101889525
+  },
+  {
+   "feature": "temperature_c_roll_mean_24h",
+   "importance": 0.36821516729060316
+  },
+  {
+   "feature": "humidity_pct_lag_24h",
+   "importance": 0.3469596939900699
+  },
+  {
+   "feature": "month",
+   "importance": 0.34466264514186895
+  },
+  {
+   "feature": "wind_dir_sin_roll_std_24h",
+   "importance": 0.3118796940656928
+  },
+  {
+   "feature": "humidity_pct_roll_std_6h",
+   "importance": 0.3036075617045519
+  },
+  {
+   "feature": "no2_roll_mean_24h",
+   "importance": 0.29747120941236377
+  },
+  {
+   "feature": "month_sin",
+   "importance": 0.2794835530656082
+  },
+  {
+   "feature": "pm10_roll_mean_24h",
+   "importance": 0.2669244166645784
+  },
+  {
+   "feature": "humidity_pct_roll_std_24h",
+   "importance": 0.2520793396744609
+  },
+  {
+   "feature": "o3_lag_24h",
+   "importance": 0.2357130269349992
+  },
+  {
+   "feature": "pm10_roll_std_24h",
+   "importance": 0.19835951273278432
+  }
+ ],
+ "latest": [
+  {
+   "issued_for": "2026-12-17T20:00:00+00:00",
+   "target_time": "2026-12-18T20:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 81.0,
+     "shap": 11.611200368582786
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 90.0,
+     "shap": 2.6458682368186817
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 78.33333333333333,
+     "shap": 1.4956232237406497
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 15.657916666666667,
+     "shap": 0.9882442296908053
+    },
+    {
+     "feature": "humidity_pct_lag_1h",
+     "value": 78.0,
+     "shap": 0.8143707669841728
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-17T21:00:00+00:00",
+   "target_time": "2026-12-18T21:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 81.0,
+     "shap": 11.588864144789582
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 91.0,
+     "shap": 2.6180368191757277
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 80.0,
+     "shap": 1.4956232237406497
+    },
+    {
+     "feature": "humidity_pct_lag_1h",
+     "value": 81.0,
+     "shap": 0.9871495449294674
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 16.06416666666667,
+     "shap": 0.9605143002229729
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-17T22:00:00+00:00",
+   "target_time": "2026-12-18T22:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 82.0,
+     "shap": 12.842051320824337
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 89.0,
+     "shap": 2.619232708670757
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 81.33333333333333,
+     "shap": 1.6932473979739602
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 16.460416666666667,
+     "shap": 1.030019656435022
+    },
+    {
+     "feature": "humidity_pct_lag_1h",
+     "value": 81.0,
+     "shap": 0.9764538098275987
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-17T23:00:00+00:00",
+   "target_time": "2026-12-18T23:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 82.0,
+     "shap": 12.838264932867357
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 88.0,
+     "shap": 2.6022606019792724
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 81.66666666666667,
+     "shap": 1.651331143931752
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 16.839583333333334,
+     "shap": 1.0212652880685413
+    },
+    {
+     "feature": "humidity_pct_lag_1h",
+     "value": 82.0,
+     "shap": 0.9922029234433448
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T00:00:00+00:00",
+   "target_time": "2026-12-19T00:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 84.0,
+     "shap": 13.915700347897637
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 85.0,
+     "shap": 2.321900132254322
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 82.66666666666667,
+     "shap": 1.7455756809904823
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 8.5,
+     "shap": 1.0235848695341243
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 17.192083333333333,
+     "shap": 1.0044907148465818
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T01:00:00+00:00",
+   "target_time": "2026-12-19T01:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 85.0,
+     "shap": 14.998710519454514
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 86.0,
+     "shap": 2.522493124566551
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 83.66666666666667,
+     "shap": 1.851796207599525
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 17.513749999999998,
+     "shap": 1.0063804536269367
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 8.0,
+     "shap": 0.9929152085370656
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T02:00:00+00:00",
+   "target_time": "2026-12-19T02:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 85.0,
+     "shap": 15.031879517682917
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 87.0,
+     "shap": 2.5821109364171013
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 84.66666666666667,
+     "shap": 1.8846618452079082
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 17.835,
+     "shap": 1.0264991787105238
+    },
+    {
+     "feature": "humidity_pct_lag_1h",
+     "value": 85.0,
+     "shap": 0.9929590422092385
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T03:00:00+00:00",
+   "target_time": "2026-12-19T03:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 82.0,
+     "shap": 12.7720710977274
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 84.0,
+     "shap": 2.391622934167985
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 84.0,
+     "shap": 1.8963294631054302
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.16625,
+     "shap": 1.0053651306599931
+    },
+    {
+     "feature": "humidity_pct_lag_1h",
+     "value": 85.0,
+     "shap": 0.9906846480154086
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T04:00:00+00:00",
+   "target_time": "2026-12-19T04:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 78.0,
+     "shap": 10.13958699958834
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 81.0,
+     "shap": 1.6179776462240933
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 81.66666666666667,
+     "shap": 1.4972261274869336
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.379166666666666,
+     "shap": 1.111352522440994
+    },
+    {
+     "feature": "humidity_pct_lag_1h",
+     "value": 82.0,
+     "shap": 0.9623057687603429
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T05:00:00+00:00",
+   "target_time": "2026-12-19T05:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 70.0,
+     "shap": 5.849024684694414
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.560416666666665,
+     "shap": 1.131388831316562
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 76.0,
+     "shap": 1.0195918308942467
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 76.66666666666667,
+     "shap": 0.9971894491434281
+    },
+    {
+     "feature": "uv_index_diff_24h",
+     "value": 0.1499999999999999,
+     "shap": -0.8127649474136192
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T06:00:00+00:00",
+   "target_time": "2026-12-19T06:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 62.0,
+     "shap": 1.2032586937734109
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.755416666666665,
+     "shap": 1.0121544966501936
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 70.0,
+     "shap": 0.9202410881698664
+    },
+    {
+     "feature": "uv_index_diff_24h",
+     "value": 0.25,
+     "shap": -0.7143675813358538
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 62.01708333333334,
+     "shap": 0.7016523455787074
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T07:00:00+00:00",
+   "target_time": "2026-12-19T07:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 58.0,
+     "shap": -2.360182321728764
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 66.0,
+     "shap": 1.43113096100678
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.699583333333333,
+     "shap": 0.8562848398220352
+    },
+    {
+     "feature": "temperature_c_roll_std_6h",
+     "value": 3.3084235923875815,
+     "shap": -0.7369793089174927
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 62.60041666666667,
+     "shap": 0.722656278158542
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T08:00:00+00:00",
+   "target_time": "2026-12-19T08:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 55.0,
+     "shap": -4.364013337079831
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 66.0,
+     "shap": 1.6707466748479676
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.650833333333335,
+     "shap": 0.8852198880557173
+    },
+    {
+     "feature": "temperature_c_roll_std_6h",
+     "value": 3.1927522087795563,
+     "shap": -0.7348942398643002
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 62.76083333333333,
+     "shap": 0.6987291496925608
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T09:00:00+00:00",
+   "target_time": "2026-12-19T09:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 55.0,
+     "shap": -4.452115526893655
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 63.0,
+     "shap": 1.702688915572384
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 56.0,
+     "shap": -0.9880998172593184
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.615000000000002,
+     "shap": 0.8421058998011574
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 62.605,
+     "shap": 0.7431350366623654
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T10:00:00+00:00",
+   "target_time": "2026-12-19T10:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 54.0,
+     "shap": -5.929216491526508
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 66.0,
+     "shap": 1.7127546871478172
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 54.666666666666664,
+     "shap": -1.1626820927383923
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.582916666666666,
+     "shap": 0.8808428770054889
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 62.48749999999999,
+     "shap": 0.7885963169236925
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T11:00:00+00:00",
+   "target_time": "2026-12-19T11:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 63.0,
+     "shap": 1.9256214521012223
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 76.0,
+     "shap": 1.6608176700587514
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.56416666666667,
+     "shap": 0.899049398598763
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 62.75458333333333,
+     "shap": 0.8362512188165793
+    },
+    {
+     "feature": "uv_index_roll_mean_6h",
+     "value": 1.8250000000000002,
+     "shap": -0.6757935664500231
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T12:00:00+00:00",
+   "target_time": "2026-12-19T12:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 71.0,
+     "shap": 1.7201612239873474
+    },
+    {
+     "feature": "humidity_pct",
+     "value": 60.0,
+     "shap": -1.1864115083803577
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.560833333333335,
+     "shap": 0.8777229082409898
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 63.373749999999994,
+     "shap": 0.7944046320416194
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5958333333333333,
+     "shap": 0.5765291705537412
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T13:00:00+00:00",
+   "target_time": "2026-12-19T13:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 71.0,
+     "shap": 1.3294703459583346
+    },
+    {
+     "feature": "humidity_pct",
+     "value": 61.0,
+     "shap": 0.9768829746320307
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.561666666666667,
+     "shap": 0.8787480694988751
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 64.30875,
+     "shap": 0.8100290766099973
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5958333333333333,
+     "shap": 0.6015825529683548
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T14:00:00+00:00",
+   "target_time": "2026-12-19T14:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 66.0,
+     "shap": 4.311811401762623
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 13.0,
+     "shap": 1.397028313631956
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 76.0,
+     "shap": 1.380156332366839
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.555416666666666,
+     "shap": 0.8992474315847271
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 65.47541666666667,
+     "shap": 0.8406745698340699
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T15:00:00+00:00",
+   "target_time": "2026-12-19T15:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 70.0,
+     "shap": 6.238618055635373
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 81.0,
+     "shap": 1.6462204674730327
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.517500000000002,
+     "shap": 0.9357413404436309
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 12.2,
+     "shap": 0.8592474337057129
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 66.79708333333333,
+     "shap": 0.8116017509231017
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T16:00:00+00:00",
+   "target_time": "2026-12-19T16:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 73.0,
+     "shap": 7.414872135549032
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 85.0,
+     "shap": 2.5078167374146214
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.437083333333334,
+     "shap": 0.7969571399188086
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 68.12416666666667,
+     "shap": 0.774765725214587
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 69.66666666666667,
+     "shap": 0.7333802169235883
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T17:00:00+00:00",
+   "target_time": "2026-12-19T17:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 74.0,
+     "shap": 7.544976365625588
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 87.0,
+     "shap": 2.5994425654438507
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 72.33333333333333,
+     "shap": 0.8989648328001741
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.302083333333332,
+     "shap": 0.843672829198676
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 69.32166666666666,
+     "shap": 0.7881355591798991
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T18:00:00+00:00",
+   "target_time": "2026-12-19T18:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 76.0,
+     "shap": 9.834146234685887
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 88.0,
+     "shap": 2.615773955673361
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 18.109166666666667,
+     "shap": 0.896140050846241
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 74.33333333333333,
+     "shap": 0.8033444239411156
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 70.32708333333333,
+     "shap": 0.7982566724188894
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T19:00:00+00:00",
+   "target_time": "2026-12-19T19:00:00+00:00",
+   "output": "target_humidity_pct_24h",
+   "base_value": 62.49820931728615,
+   "top": [
+    {
+     "feature": "humidity_pct",
+     "value": 76.0,
+     "shap": 9.85046080457334
+    },
+    {
+     "feature": "humidity_pct_lag_48h",
+     "value": 90.0,
+     "shap": 2.6777408451400624
+    },
+    {
+     "feature": "humidity_pct_roll_mean_3h",
+     "value": 75.33333333333333,
+     "shap": 0.9927234533784887
+    },
+    {
+     "feature": "no2_roll_mean_24h",
+     "value": 17.789166666666667,
+     "shap": 0.871079272086846
+    },
+    {
+     "feature": "o3_roll_mean_24h",
+     "value": 70.91541666666667,
+     "shap": 0.8646496730825572
+    }
+   ]
+  }
+ ]
+}

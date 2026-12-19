@@ -16,6 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 ml = [
     "lightgbm",
+    "matplotlib",  # SHAP importance charts written by the training pipeline
     "scikit-learn",
     "shap",
     "statsmodels",

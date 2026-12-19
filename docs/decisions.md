@@ -146,6 +146,61 @@ One entry per decision: date, decision, why, alternatives.
 - **Why:** wet 3-hour totals in Lahore have a median of 0.8 mm, a 90th percentile of 7.1 mm and a 95th percentile of 10.6 mm. 10 mm is already the "heavy rain" rule (~53 hours a year), so using it here would add nothing. 7 mm (~93 hours a year) is clearly heavier than usual rain, so with ≥ 80% probability it gives an earlier warning.
 - **Caveat:** precipitation is Open-Meteo model output, not rain-gauge data.
 
+### 2026-12-19: Eight model targets for six metrics (`src/training/targets.py`)
+- **Decision:** one model per target: AQI, temperature, precipitation (mm), rain (yes/no, classifier, output = probability), humidity, UV, wind speed, and wind direction. Wind direction is predicted as its sin and cos, then turned back into degrees and scored with the angular error. Predictions are clipped to physical ranges (AQI 0–500, humidity 0–100, rain/UV/wind ≥ 0).
+- **Why:** direction wraps around (359° and 1° are 2° apart), so plain regression on degrees would be wrong. Rain probability is a yes/no event, so it needs a classifier.
+- **Inputs:** every numeric feature except targets and target gap flags: 188 columns, the same for every family.
+
+### 2026-12-19: Model families and how each is used (`src/training/models.py`, `sarimax.py`, `lstm.py`)
+- **Ridge:** median imputation, scaling, `RidgeCV` over alphas 0.01–1000 (logistic regression for rain).
+- **Random Forest:** 150 trees, depth ≤ 18, ≥ 5 rows per leaf, 33% of features per split.
+- **LightGBM:** regularised (15 leaves, ≥ 100 rows per leaf, L2 = 5, 80% row/feature sampling, 400 trees at 0.03). On a holdout inside the training window this beat the default settings for 5 of 6 metrics.
+- **SARIMAX:** ARMA(2,0,1) errors with Fourier terms for the daily (3 harmonics) and yearly (2) cycles as exogenous inputs, fitted once on the training window. Forecasts 24h ahead from *every* hour with one vectorised Kalman-filter step (`Z·T²⁴·a_t`), which matches statsmodels' own forecast (tested). No model for rain (it is a classifier target). Chosen over Prophet: Prophet is built for daily business series and needs another heavy dependency.
+- **LSTM (PyTorch, CPU):** one shared network for all regression targets (multi-output), 72h input window of the raw series plus time encodings, 64 hidden units, early stopping on the last 10% of the training window. The first 71 hours of any window have no forecast.
+- **Experiments that were dropped:** (1) predicting the 24h *change* instead of the level: AQI RMSE 38.3 vs 37.5, so models predict the level; (2) blending each model with persistence: no consistent gain once the blend weight was chosen without using the validation window.
+
+### 2026-12-19: Champion/challenger on the same validation window (`src/training/run.py`, `registry.py`)
+- **Decision:** each run trains all families on the training split, picks the best per target by validation RMSE (the challenger), then downloads the registered model (the champion) and scores it on **today's** validation window. A new registry version is created only if the challenger's RMSE is at least 0.1% lower. Otherwise nothing is uploaded and the champion stays.
+- **Why:** comparing against the RMSE stored at registration time would compare different windows as the data moves on. A margin stops a rerun with near-identical scores from creating a new version every day.
+- **Trade-off:** production models are trained on the training split only, not refit on all data, so the score in the registry is the score of the exact model that serves. The newest ~15% of history (Sep–Dec) is not in the fit. Daily retraining moves the window forward.
+- **Registered bundle:** `forecaster.joblib` (compressed), `intervals.joblib`, `psi_bins.json`, `metadata.json` (family, features, windows, scores, `run_id`, reason) and the SHAP JSON + PNG. Registry metrics: `rmse`, `mae`, `validation_mae` (used for model drift in Phase 5), `baseline_rmse`, `r2`, `skill_rmse`, `interval_coverage`. Names: `aerix_<target>`.
+
+### 2026-12-19: Forecast intervals = conformalized quantile regression (`src/training/intervals.py`)
+- **Decision:** LightGBM quantile models (P10, P90) on the 24h change, added to the current value, then widened by a conformal margin measured on the last 10% of the training window (after a 24h gap). The final band also contains the point forecast.
+- **Why:** plain quantile models covered only 58–75% of validation hours (target 80%). With the conformal step, coverage is 79–92% for most targets.
+- **Issue and fix (precipitation):** coverage was 56%. Most validation hours are dry (94% are 0 mm), and the quantile models returned lower bounds like 0.0000006 mm, so a true 0 fell just outside the band. Edges within 0.01 of the physical floor now snap to it (`interval_floor_snap`). Precipitation coverage is now 95%: in the dry season, a band of "0 to a little" is correct most of the time.
+
+### 2026-12-19: Explanations (`src/training/explain.py`)
+- **Decision:** global importance (mean |SHAP| over 300 validation rows) plus the top 5 inputs for the latest forecast. Tree models use SHAP `TreeExplainer`. Ridge uses exact linear SHAP (coefficient × (value − mean)), which is cheaper than KernelSHAP. The LSTM uses permutation importance on validation RMSE (SHAP's deep explainers do not fit a shared sequence network well). SARIMAX has no feature explanation: it uses only its own past and calendar terms.
+- **Units:** SHAP values are in target units, in log-odds for the rain classifier, and in sin/cos components for wind direction. Each JSON states its units. Output: `artifacts/shap/<target>.json` + `.png`.
+- **Speed:** explaining 500 rows of the Random Forest winners took ~7 of the 16 minutes of a full run, so the sample is now 300 rows.
+
+### 2026-12-19: Phase 3 results (production models in the registry)
+Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training rows, 188 features. Every target beats the naive baseline. All models are v1 (run `train-20261218T2334Z`) except precipitation v2 (run `train-20261218T2350Z`, see the LSTM issue below).
+
+| Target | Winner | RMSE | Naive RMSE | Skill | P10–P90 coverage |
+|---|---|---|---|---|---|
+| AQI | Random Forest | 34.96 | 37.85 | +7.6% | 79% |
+| Temperature (°C) | LightGBM | 1.21 | 1.36 | +10.9% | 86% |
+| Precipitation (mm) | LSTM (v2) | 0.314 | 0.437 | +28.3% | 95% |
+| Rain probability | LightGBM | 0.234 (√Brier) | 0.312 | +25.0% | — |
+| Humidity (%) | LightGBM | 6.45 | 7.32 | +11.9% | 86% |
+| UV index | Random Forest | 0.307 | 0.367 | +16.2% | 87% |
+| Wind speed (km/h) | Ridge | 2.40 | 3.12 | +23.1% | 82% |
+| Wind direction (°) | Random Forest | 70.5 | 76.5 | +7.9% | — |
+
+- **Notes:** SARIMAX was the weakest family for most targets (AQI 63.1) and the top precipitation models are close (LSTM 0.314, SARIMAX 0.318, Ridge 0.320), so the winner there can change as data moves. AQI and wind direction gain least, likely because smog episodes and wind shifts are driven by weather 24h ahead that the inputs do not include (no weather forecasts are used as features). Full table with every family: `artifacts/model_comparison.json`.
+- **Run time:** about 16 minutes on a laptop (SARIMAX and Random Forest fitting take the longest); bundles are 0.4–14 MB. A third local run took hours because the background process was slowed or paused on the laptop (the code was unchanged and a parallel timing check ran at normal speed); `train.yml` has a 60-minute limit so a stuck run cannot use GitHub's 6-hour default.
+- **Acceptance "rerun does not promote":** run 3 (`train-20261219T0009Z`, seeded LSTM) kept all 8 champions: "Promoted: none".
+
+### 2026-12-19: Issue and fix: the LSTM was not reproducible
+- **Issue:** the second registry run on identical data promoted precipitation to v2 (LSTM 0.3137 vs the v1 SARIMAX champion 0.3182). Every other family scored the same to the last digit; only the LSTM scores moved (e.g. AQI 42.9 → 41.2). Cause: `torch.manual_seed` ran in `fit()`, but the network's starting weights were created earlier, in `__init__`, from whatever state torch's random generator was in.
+- **Fix:** seed before the weights are created. A new test trains Random Forest, LightGBM and the LSTM twice, with the random generators moved in between, and requires identical predictions. It fails on the old code and passes on the new.
+- **Registry:** precipitation v2 stays. It is a real model that scored better on the same validation hours, so promoting it was correct. Only the reason it existed was luck of initialisation.
+
+### 2026-12-19: Training PSI bins saved for drift (`src/training/psi.py`)
+- **Decision:** decile bin edges (unique, from the training window) for AQI, PM2.5, PM10, NO₂, O₃, temperature, humidity, precipitation, wind speed and UV, saved in `artifacts/psi_bins.json` and in every model bundle. Phase 5 compares the last 7 days against these.
+
 ### Open question: alert rules that never or always fire (decide before Phase 4)
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
 - **Humidity ≥ 80% with ≥ 35 °C:** never happens in Lahore. When it is ≥ 35 °C, humidity is 25% (median) and at most 64%. Options: (a) replace it with a heat-index rule (NOAA heat index ≥ 41 °C, "danger"), which also covers humid monsoon heat; (b) lower it to ≥ 60% with ≥ 35 °C.

@@ -1,0 +1,82 @@
+{
+ "target": "precipitation_mm",
+ "family": "lstm",
+ "method": "permutation",
+ "units": "increase in validation RMSE (precipitation_mm)",
+ "note": "Permutation importance is global only; per-forecast attributions need SHAP.",
+ "global_importance": [
+  {
+   "feature": "wind_speed_kmh",
+   "importance": 0.0019976967351193475
+  },
+  {
+   "feature": "month_cos",
+   "importance": 0.0018746640420985727
+  },
+  {
+   "feature": "hour_sin",
+   "importance": 0.000909852160482727
+  },
+  {
+   "feature": "no2",
+   "importance": 0.000867120149330658
+  },
+  {
+   "feature": "pm2_5",
+   "importance": 0.0008209036649602375
+  },
+  {
+   "feature": "uv_index",
+   "importance": 0.00024193568454189407
+  },
+  {
+   "feature": "hour_cos",
+   "importance": 0.00022048066445617964
+  },
+  {
+   "feature": "precipitation_mm",
+   "importance": -0.00011488869860493134
+  },
+  {
+   "feature": "aqi",
+   "importance": -0.00036213646713151304
+  },
+  {
+   "feature": "pm10",
+   "importance": -0.00039780276042922225
+  },
+  {
+   "feature": "day_of_week_sin",
+   "importance": -0.0006873397147277305
+  },
+  {
+   "feature": "o3",
+   "importance": -0.0008086155860748678
+  },
+  {
+   "feature": "wind_dir_cos",
+   "importance": -0.0016723157512893994
+  },
+  {
+   "feature": "humidity_pct",
+   "importance": -0.0019265074478135302
+  },
+  {
+   "feature": "wind_dir_sin",
+   "importance": -0.0020897872440462373
+  },
+  {
+   "feature": "temperature_c",
+   "importance": -0.002591317875245802
+  },
+  {
+   "feature": "day_of_week_cos",
+   "importance": -0.002877222448572303
+  },
+  {
+   "feature": "month_sin",
+   "importance": -0.00413464005290376
+  }
+ ],
+ "latest": []
+}

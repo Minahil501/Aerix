@@ -40,6 +40,7 @@ api = [
 ]
 ml = [
     { name = "lightgbm" },
+    { name = "matplotlib" },
     { name = "scikit-learn" },
     { name = "shap", version = "0.50.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine == 'x86_64' and sys_platform == 'darwin'" },
     { name = "shap", version = "0.51.0", source = { registry = "https://pypi.org/simple" }, marker = "platform_machine != 'x86_64' or sys_platform != 'darwin'" },
@@ -66,6 +67,7 @@ requires-dist = [
     { name = "hopsworks", extras = ["python"] },
     { name = "langgraph", marker = "extra == 'agents'" },
     { name = "lightgbm", marker = "extra == 'ml'" },
+    { name = "matplotlib", marker = "extra == 'ml'" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "pydantic", specifier = ">=2" },

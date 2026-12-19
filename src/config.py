@@ -166,8 +166,54 @@ class TrainingConfig(BaseModel):
     # otherwise fall inside the validation window.
     split_gap_h: int = 24
     random_state: int = 42
+    families: tuple[str, ...] = ("ridge", "random_forest", "lightgbm", "sarimax", "lstm")
+    # Hopsworks model names are `<registry_prefix><target>`, e.g. `aerix_aqi`.
+    registry_prefix: str = "aerix_"
+    # A challenger replaces the production model only if its validation RMSE is lower by more
+    # than this fraction (0.1%), so run-to-run noise never churns the registry.
+    promotion_min_improvement: float = 0.001
+
+    ridge_alphas: tuple[float, ...] = (0.01, 0.1, 1.0, 10.0, 100.0, 1000.0)
+    logistic_c: float = 1.0
+
+    # Capped depth and leaf size keep the saved forests (and training time) small.
+    rf_n_estimators: int = 150
+    rf_max_depth: int = 18
+    rf_min_samples_leaf: int = 5
+    rf_max_features: float = 0.33
+
+    # Regularised (small leaves, >= 100 rows per leaf, L2) after a holdout comparison in
+    # Phase 3: better than the defaults for 5 of 6 regression targets (see decisions.md).
+    lgbm_n_estimators: int = 400
+    lgbm_learning_rate: float = 0.03
+    lgbm_num_leaves: int = 15
+    lgbm_min_child_samples: int = 100
+    lgbm_reg_lambda: float = 5.0
+    lgbm_subsample: float = 0.8
+    lgbm_colsample_bytree: float = 0.8
+
+    # SARIMAX: ARMA errors around daily and yearly Fourier terms (exogenous, known ahead).
+    sarimax_order: tuple[int, int, int] = (2, 0, 1)
+    sarimax_daily_harmonics: int = 3
+    sarimax_yearly_harmonics: int = 2
+
     lstm_window_h: int = 72
+    lstm_hidden_size: int = 64
+    lstm_epochs: int = 30
+    lstm_batch_size: int = 256
+    lstm_learning_rate: float = 1e-3
+    lstm_patience: int = 4
+    # End of the *training* window held out for LSTM early stopping and interval
+    # calibration; the validation window is never used for either.
+    inner_holdout_fraction: float = 0.1
+
     interval_quantiles: tuple[float, float] = (0.1, 0.9)
+    # Band edges this close to a physical floor (0 mm rain, 0 UV) snap to it. Quantile models
+    # return 1e-7-style noise there, which would put every dry hour just outside the band.
+    interval_floor_snap: float = 0.01
+    # 300 rows give a stable global ranking; Random Forest SHAP time grows with this.
+    shap_sample_rows: int = 300
+    shap_top_features: int = 20
 
 
 class DriftConfig(BaseModel):
@@ -175,6 +221,19 @@ class DriftConfig(BaseModel):
 
     psi_threshold: float = 0.2
     psi_bins: int = 10
+    # Features whose training distribution is saved (decile bin edges) for PSI in Phase 5.
+    psi_features: tuple[str, ...] = (
+        "aqi",
+        "pm2_5",
+        "pm10",
+        "no2",
+        "o3",
+        "temperature_c",
+        "humidity_pct",
+        "precipitation_mm",
+        "wind_speed_kmh",
+        "uv_index",
+    )
     mae_ratio_threshold: float = 1.5
     window_days: int = 7
     min_samples: int = 48
