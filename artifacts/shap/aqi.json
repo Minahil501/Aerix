@@ -1,0 +1,883 @@
+{
+ "target": "aqi",
+ "family": "random_forest",
+ "method": "shap_tree",
+ "units": "aqi",
+ "note": null,
+ "global_importance": [
+  {
+   "feature": "aqi",
+   "importance": 13.113872238723069
+  },
+  {
+   "feature": "aqi_roll_mean_3h",
+   "importance": 9.128895179808215
+  },
+  {
+   "feature": "pm2_5_roll_mean_3h",
+   "importance": 8.292831906224267
+  },
+  {
+   "feature": "temperature_c_roll_mean_24h",
+   "importance": 5.471470251815141
+  },
+  {
+   "feature": "pm2_5_lag_1h",
+   "importance": 3.9947578628093288
+  },
+  {
+   "feature": "pm10",
+   "importance": 3.473477892321986
+  },
+  {
+   "feature": "pm2_5_roll_mean_24h",
+   "importance": 3.4397397078852685
+  },
+  {
+   "feature": "pm2_5",
+   "importance": 3.193208540506554
+  },
+  {
+   "feature": "pm2_5_roll_mean_6h",
+   "importance": 3.0878194864427866
+  },
+  {
+   "feature": "pm10_roll_mean_3h",
+   "importance": 2.7719005976430866
+  },
+  {
+   "feature": "aqi_lag_1h",
+   "importance": 2.6133949082431216
+  },
+  {
+   "feature": "precipitation_mm_roll_std_24h",
+   "importance": 2.564439866911474
+  },
+  {
+   "feature": "precipitation_mm_roll_mean_24h",
+   "importance": 2.2075902619571433
+  },
+  {
+   "feature": "temperature_c_roll_mean_6h",
+   "importance": 2.131545462925823
+  },
+  {
+   "feature": "no2_roll_mean_24h",
+   "importance": 1.9141284330432264
+  },
+  {
+   "feature": "pm10_lag_1h",
+   "importance": 1.9100744411846213
+  },
+  {
+   "feature": "aqi_roll_mean_6h",
+   "importance": 1.4517746401680178
+  },
+  {
+   "feature": "month_cos",
+   "importance": 1.3959551153543723
+  },
+  {
+   "feature": "temperature_c_lag_3h",
+   "importance": 1.1785965909256324
+  },
+  {
+   "feature": "uv_index_roll_mean_24h",
+   "importance": 0.9942909126043016
+  }
+ ],
+ "latest": [
+  {
+   "issued_for": "2026-12-17T20:00:00+00:00",
+   "target_time": "2026-12-18T20:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 286.0,
+     "shap": 34.47952418071714
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 281.6666666666667,
+     "shap": 24.390557760225057
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 218.77666666666667,
+     "shap": 23.37764310000526
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 219.04,
+     "shap": 10.838540153403814
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 12.116666666666667,
+     "shap": 9.640169890850963
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-17T21:00:00+00:00",
+   "target_time": "2026-12-18T21:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 289.0,
+     "shap": 36.25160406126951
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 285.6666666666667,
+     "shap": 24.6616587595254
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 219.64333333333332,
+     "shap": 23.96647496143082
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 219.7,
+     "shap": 11.186108620239558
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 12.091666666666669,
+     "shap": 9.680953979349418
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-17T22:00:00+00:00",
+   "target_time": "2026-12-18T22:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 289.0,
+     "shap": 36.86547908743848
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 288.0,
+     "shap": 25.206853115477294
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 219.47333333333336,
+     "shap": 23.91936242275776
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 220.19,
+     "shap": 11.502507507112748
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 12.049999999999999,
+     "shap": 9.910779146773008
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-17T23:00:00+00:00",
+   "target_time": "2026-12-18T23:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 289.0,
+     "shap": 37.992401670166295
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 289.0,
+     "shap": 25.503334363382205
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 218.48,
+     "shap": 24.416064063698453
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 218.53,
+     "shap": 11.584000782474883
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 12.0,
+     "shap": 10.452672427020673
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T00:00:00+00:00",
+   "target_time": "2026-12-19T00:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 289.0,
+     "shap": 39.99267659353667
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 216.70666666666668,
+     "shap": 26.38392968030616
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 289.0,
+     "shap": 26.18461231690028
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 216.72,
+     "shap": 12.496293544556275
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.975,
+     "shap": 11.176612829658238
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T01:00:00+00:00",
+   "target_time": "2026-12-19T01:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 289.0,
+     "shap": 41.54974918314306
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 289.0,
+     "shap": 28.100060505036055
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 214.72333333333336,
+     "shap": 27.055686112830326
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 214.87,
+     "shap": 13.801929947695243
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.941666666666665,
+     "shap": 11.467537329254398
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T02:00:00+00:00",
+   "target_time": "2026-12-19T02:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 290.0,
+     "shap": 39.820350455357
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 289.3333333333333,
+     "shap": 28.183956153837702
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 214.57666666666668,
+     "shap": 27.623359810476412
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 212.58,
+     "shap": 13.26278148958391
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.912500000000001,
+     "shap": 11.493813608514193
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T03:00:00+00:00",
+   "target_time": "2026-12-19T03:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 292.0,
+     "shap": 40.15487404402896
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 290.3333333333333,
+     "shap": 28.751447301752634
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 217.88,
+     "shap": 28.064655982255516
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 216.28,
+     "shap": 13.595324174371967
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.883333333333333,
+     "shap": 11.577715140260391
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T04:00:00+00:00",
+   "target_time": "2026-12-19T04:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 294.0,
+     "shap": 41.33508226846347
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 292.0,
+     "shap": 28.821727329837476
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 223.3166666666667,
+     "shap": 27.602255012462546
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 224.78,
+     "shap": 13.75432420084741
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.833333333333334,
+     "shap": 11.319083277141367
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T05:00:00+00:00",
+   "target_time": "2026-12-19T05:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 295.0,
+     "shap": 40.40241175626593
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 293.6666666666667,
+     "shap": 29.377501326761486
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 228.08,
+     "shap": 27.79759488130641
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 228.89,
+     "shap": 12.327541337890784
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.770833333333334,
+     "shap": 11.859856387098974
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T06:00:00+00:00",
+   "target_time": "2026-12-19T06:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 298.0,
+     "shap": 39.536813453435855
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 295.6666666666667,
+     "shap": 28.67511258485681
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 232.24,
+     "shap": 27.262249277176906
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 230.57,
+     "shap": 13.091876719234776
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.716666666666667,
+     "shap": 11.961870010021814
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T07:00:00+00:00",
+   "target_time": "2026-12-19T07:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 260.0,
+     "shap": 37.51666256020511
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 284.3333333333333,
+     "shap": 26.096104671796347
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 199.16666666666666,
+     "shap": 25.259442571675034
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.658333333333333,
+     "shap": 13.229273072203169
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 237.26,
+     "shap": 12.873867044358065
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T08:00:00+00:00",
+   "target_time": "2026-12-19T08:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 225.0,
+     "shap": 29.623184581484477
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 261.0,
+     "shap": 23.80061328498317
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 161.69666666666666,
+     "shap": 22.075372338555717
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.604166666666666,
+     "shap": 15.044327588830393
+    },
+    {
+     "feature": "pm10",
+     "value": 177.91,
+     "shap": -10.472387669821483
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T09:00:00+00:00",
+   "target_time": "2026-12-19T09:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 231.0,
+     "shap": 26.647875498197646
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.554166666666667,
+     "shap": 17.154642456153063
+    },
+    {
+     "feature": "aqi_lag_1h",
+     "value": 225.0,
+     "shap": 8.056283235053861
+    },
+    {
+     "feature": "pm2_5_roll_mean_6h",
+     "value": 176.85666666666665,
+     "shap": 8.05183834654847
+    },
+    {
+     "feature": "pm2_5_roll_mean_24h",
+     "value": 195.48333333333335,
+     "shap": 6.310755312779642
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T10:00:00+00:00",
+   "target_time": "2026-12-19T10:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.516666666666667,
+     "shap": 19.803523590632974
+    },
+    {
+     "feature": "pm2_5_roll_mean_6h",
+     "value": 158.94333333333333,
+     "shap": 8.665812616896222
+    },
+    {
+     "feature": "pm2_5_roll_mean_24h",
+     "value": 194.17208333333335,
+     "shap": 8.145134973108414
+    },
+    {
+     "feature": "temperature_c_roll_mean_6h",
+     "value": 15.166666666666666,
+     "shap": 5.65806633263499
+    },
+    {
+     "feature": "aqi_roll_mean_6h",
+     "value": 248.16666666666666,
+     "shap": 4.034762596496768
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T11:00:00+00:00",
+   "target_time": "2026-12-19T11:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.5,
+     "shap": 20.378987599032282
+    },
+    {
+     "feature": "pm2_5_roll_mean_6h",
+     "value": 142.45166666666665,
+     "shap": 7.9343578481853045
+    },
+    {
+     "feature": "pm2_5_roll_mean_24h",
+     "value": 192.95749999999998,
+     "shap": 7.3863050074976915
+    },
+    {
+     "feature": "temperature_c_roll_mean_6h",
+     "value": 15.866666666666665,
+     "shap": 5.348854101236923
+    },
+    {
+     "feature": "aqi_roll_mean_6h",
+     "value": 233.16666666666666,
+     "shap": 4.826440610596874
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T12:00:00+00:00",
+   "target_time": "2026-12-19T12:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.529166666666669,
+     "shap": 19.03049621377355
+    },
+    {
+     "feature": "pm2_5_roll_mean_24h",
+     "value": 191.87416666666664,
+     "shap": 7.387642690596983
+    },
+    {
+     "feature": "aqi",
+     "value": 211.0,
+     "shap": 5.382765497984813
+    },
+    {
+     "feature": "temperature_c_roll_mean_6h",
+     "value": 16.066666666666666,
+     "shap": 5.283501849892034
+    },
+    {
+     "feature": "pm2_5",
+     "value": 141.59,
+     "shap": 4.1992746616167596
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T13:00:00+00:00",
+   "target_time": "2026-12-19T13:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 219.0,
+     "shap": 18.805116476259744
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.558333333333332,
+     "shap": 16.198642069296085
+    },
+    {
+     "feature": "pm2_5",
+     "value": 151.76,
+     "shap": 7.572437438049684
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 141.65666666666667,
+     "shap": 7.08916685258834
+    },
+    {
+     "feature": "pm2_5_roll_mean_24h",
+     "value": 190.93000000000004,
+     "shap": 5.845651395094047
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T14:00:00+00:00",
+   "target_time": "2026-12-19T14:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 229.0,
+     "shap": 31.630413898201898
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 152.56000000000003,
+     "shap": 21.448942097236266
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 219.66666666666666,
+     "shap": 21.130063123008252
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.591666666666667,
+     "shap": 13.118801987717356
+    },
+    {
+     "feature": "pm10",
+     "value": 235.06,
+     "shap": -11.279819290000248
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T15:00:00+00:00",
+   "target_time": "2026-12-19T15:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 241.0,
+     "shap": 31.932009545250096
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 229.66666666666666,
+     "shap": 23.583062127197287
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 164.56333333333333,
+     "shap": 21.940005463700064
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.633333333333333,
+     "shap": 13.289894343307168
+    },
+    {
+     "feature": "pm10",
+     "value": 251.55,
+     "shap": -12.540648403600873
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T16:00:00+00:00",
+   "target_time": "2026-12-19T16:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 251.0,
+     "shap": 32.54316350275568
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 240.33333333333334,
+     "shap": 24.656608142665622
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 175.98666666666668,
+     "shap": 22.44911675629257
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.708333333333334,
+     "shap": 12.296425883328382
+    },
+    {
+     "feature": "pm10",
+     "value": 260.06,
+     "shap": -11.99275499888063
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T17:00:00+00:00",
+   "target_time": "2026-12-19T17:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 260.0,
+     "shap": 33.58020951971066
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 250.66666666666666,
+     "shap": 25.547706071199677
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 185.90666666666667,
+     "shap": 23.526824171809753
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.808333333333332,
+     "shap": 12.746180328327878
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 186.03,
+     "shap": 11.966025295455518
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T18:00:00+00:00",
+   "target_time": "2026-12-19T18:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 264.0,
+     "shap": 34.06543934669267
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 258.3333333333333,
+     "shap": 25.82800565629079
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 193.32666666666668,
+     "shap": 23.849088875606174
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.879166666666665,
+     "shap": 13.356047047822308
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 194.09,
+     "shap": 12.880891553232367
+    }
+   ]
+  },
+  {
+   "issued_for": "2026-12-18T19:00:00+00:00",
+   "target_time": "2026-12-19T19:00:00+00:00",
+   "output": "target_aqi_24h",
+   "base_value": 188.835502486231,
+   "top": [
+    {
+     "feature": "aqi",
+     "value": 268.0,
+     "shap": 35.84313013755398
+    },
+    {
+     "feature": "aqi_roll_mean_3h",
+     "value": 264.0,
+     "shap": 25.30894288652526
+    },
+    {
+     "feature": "pm2_5_roll_mean_3h",
+     "value": 197.8466666666667,
+     "shap": 24.546065615029153
+    },
+    {
+     "feature": "temperature_c_roll_mean_24h",
+     "value": 11.995833333333335,
+     "shap": 13.095709119057089
+    },
+    {
+     "feature": "pm2_5_lag_1h",
+     "value": 199.86,
+     "shap": 12.939843503033192
+    }
+   ]
+  }
+ ]
+}

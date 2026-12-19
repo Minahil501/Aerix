@@ -1,7 +1,7 @@
 {
   "model": "naive_24h",
   "description": "Forecast for t + 24h = observed value at t (persistence).",
-  "generated_at": "2026-12-18T22:14:28.055400Z",
+  "generated_at": "2026-12-19T00:10:15.712834Z",
   "horizon_h": 24,
   "split_gap_h": 24,
   "train": {
