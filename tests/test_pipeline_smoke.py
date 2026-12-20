@@ -65,3 +65,38 @@ def test_merge_raw_keeps_stored_live_only_values():
     newest_ow = merged[merged["source"] == "openweather"].iloc[-1]
     assert newest_ow["temperature_c"] == 18.0  # not blanked by the fresh row
     assert (merged["source"] == "aqicn").sum() == 1
+
+
+def test_live_run_fetches_only_recent_pollution_and_leaves_aqi_warmup_blank(monkeypatch):
+    """OpenWeather's history API fails for hours older than ~3 days, so the hourly job asks
+    for the newest 2 days only; older hours come from stored `weather_raw` rows."""
+    from datetime import UTC, datetime, timedelta
+
+    from src.ingestion import fetchers, pipeline
+
+    end = datetime(2026, 12, 21, 6, tzinfo=UTC)
+    start = end - timedelta(days=7)
+    hours = pd.date_range(start, end, freq="h", name="timestamp")
+    requested = []
+
+    def fake_air(lo, hi, secrets=None):
+        requested.append((lo, hi))
+        idx = pd.date_range(lo, hi, freq="h", name="timestamp")
+        return pd.DataFrame({"pm2_5": 80.0, "pm10": 150.0, "no2": 20.0, "o3": 30.0}, index=idx)
+
+    weather = pd.DataFrame({"temperature_c": 15.0, "uv_index": 1.0}, index=hours)
+    monkeypatch.setattr(
+        fetchers, "fetch_openmeteo_weather", lambda **kw: weather[["temperature_c"]]
+    )
+    monkeypatch.setattr(fetchers, "fetch_openmeteo_uv", lambda **kw: weather[["uv_index"]])
+    monkeypatch.setattr(fetchers, "fetch_openweather_air", fake_air)
+    for name in ("fetch_openweather_air_current", "fetch_openweather_weather_current"):
+        monkeypatch.setattr(fetchers, name, lambda: pd.DataFrame())
+    monkeypatch.setattr(fetchers, "fetch_aqicn_current", lambda: pd.DataFrame())
+
+    raw = pipeline.collect_raw(start, end)
+    assert requested == [(end - timedelta(days=2), end)]
+    ow = raw[raw["source"] == "openweather"].set_index("timestamp").sort_index()
+    warmup = ow.index < ow.index.min() + pd.Timedelta(hours=pipeline.AQI_WARMUP_H)
+    assert ow.loc[warmup, "aqi"].isna().all() and ow.loc[~warmup, "aqi"].notna().all()
+    assert raw.loc[raw["source"] == "openmeteo", "timestamp"].min() == start  # weather: 7 days

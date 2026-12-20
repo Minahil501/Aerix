@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta
 
+import numpy as np
 import pandas as pd
 
 from src.config import BASE_COLUMNS, CONFIG
@@ -15,6 +16,8 @@ from src.ingestion.fuse import combine, fuse, to_raw
 from src.ingestion.impute import impute
 
 logger = logging.getLogger(__name__)
+
+AQI_WARMUP_H = 12  # EPA NowCast window for PM2.5 and PM10
 
 
 def _optional(name: str, fetch) -> pd.DataFrame:
@@ -45,11 +48,20 @@ def collect_raw(start: datetime, end: datetime) -> pd.DataFrame:
         uv = combine(fetchers.fetch_openmeteo_uv(start=start.date(), end=end.date()), uv)
     openmeteo = combine(weather, uv)
 
+    # Live runs fetch only the newest pollutant hours (see `openweather_air_live_days`); the
+    # older ones are already stored in `weather_raw` and merged back in by the caller.
+    air_start = start
+    if recent:
+        air_start = max(start, end - timedelta(days=CONFIG.ingestion.openweather_air_live_days))
     air = combine(
-        fetchers.fetch_openweather_air(start, end),
+        fetchers.fetch_openweather_air(air_start, end),
         _optional("openweather_air_current", fetchers.fetch_openweather_air_current),
     )
-    air["aqi"] = us_epa_aqi(air.reindex(pd.date_range(air.index.min(), air.index.max(), freq="h")))
+    hours = pd.date_range(air.index.min(), air.index.max(), freq="h")
+    air["aqi"] = us_epa_aqi(air.reindex(hours))
+    # The NowCast needs 12h of history: leave the first hours blank rather than store a
+    # value computed from too little data (a blank never overwrites a stored value).
+    air.loc[air.index < air.index.min() + pd.Timedelta(hours=AQI_WARMUP_H), "aqi"] = np.nan
     openweather = combine(
         air, _optional("openweather_weather", fetchers.fetch_openweather_weather_current)
     )
