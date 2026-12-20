@@ -392,12 +392,7 @@ def test_pipeline_registers_once_then_keeps_the_champion(
     registry = _FakeRegistry()
     project = SimpleNamespace(get_model_registry=lambda: registry)
     monkeypatch.setattr(run_module, "load_frame", lambda _path: (frame, project, None))
-    for name in ("ARTIFACTS", "SHAP_DIR", "MODELS_DIR"):
-        monkeypatch.setattr(run_module, name, tmp_path / name.lower())
-    monkeypatch.setattr(run_module, "COMPARISON_PATH", tmp_path / "comparison.json")
-    monkeypatch.setattr(run_module, "SUMMARY_PATH", tmp_path / "summary.md")
-    monkeypatch.setattr(run_module, "BASELINE_PATH", tmp_path / "baseline.json")
-    (tmp_path / "artifacts").mkdir()
+    out = tmp_path / "out"
     downloads: list[Path] = []
     original = ModelRegistry.download
 
@@ -407,8 +402,12 @@ def test_pipeline_registers_once_then_keeps_the_champion(
 
     monkeypatch.setattr(ModelRegistry, "download", download)
 
-    first = run_module.run(None, ["ridge", "lightgbm"], "test", True, "run-1")
+    first = run_module.run(None, ["ridge", "lightgbm"], "test", True, "run-1", out)
     assert all(d.promoted and d.registered_version == 1 for d in first.decisions)
+    # Climatology is a scored reference for every target but never a candidate.
+    assert sum(s.family == "climatology" for s in first.scores) == len(MODEL_TARGETS)
+    assert all(d.climatology_rmse is not None for d in first.decisions)
+    assert not any(d.best_family == "climatology" for d in first.decisions)
     assert len(registry.created) == len(MODEL_TARGETS)
     # Bundles are uploaded from MODELS_DIR/<target>; keep a copy per version for the rerun.
     for models in registry.models.values():
@@ -416,9 +415,22 @@ def test_pipeline_registers_once_then_keeps_the_champion(
         shutil.copytree(models[0].directory, kept)
         models[0].directory = kept
 
-    second = run_module.run(None, ["ridge", "lightgbm"], "test", True, "run-2")
+    second = run_module.run(None, ["ridge", "lightgbm"], "test", True, "run-2", out)
     assert not any(d.promoted for d in second.decisions)
     assert all(d.champion_version == 1 and "kept" in d.decision for d in second.decisions)
     assert len(registry.created) == len(MODEL_TARGETS)  # nothing new registered
     assert len(downloads) == len(MODEL_TARGETS)
-    assert (tmp_path / "summary.md").read_text(encoding="utf-8").count("kept") == len(MODEL_TARGETS)
+    summary = (out / run_module.SUMMARY_FILE).read_text(encoding="utf-8")
+    assert summary.count("kept") == len(MODEL_TARGETS) and "Climatology RMSE" in summary
+    assert (out / run_module.COMPARISON_FILE).exists() and (out / run_module.BASELINE_FILE).exists()
+
+
+def test_climatology_predicts_the_training_mean_for_each_hour(frame: pd.DataFrame) -> None:
+    from src.training.models import ClimatologyForecaster
+
+    train, _ = _rows(frame)
+    reference = ClimatologyForecaster(TARGETS_BY_NAME["temperature_c"], []).fit(frame, train)
+    prediction = reference.predict(frame)[:, 0]
+    target_hour = (frame["timestamp"] + pd.Timedelta(hours=24)).dt.hour
+    expected = frame.loc[train].groupby(target_hour.loc[train])["target_temperature_c_24h"].mean()
+    np.testing.assert_allclose(prediction, expected.loc[target_hour].to_numpy())
