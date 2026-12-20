@@ -118,9 +118,27 @@ def _session() -> requests.Session:
     return session
 
 
+_SECRET_PARAMS = ("appid", "token")
+
+
+class FetchError(RuntimeError):
+    """An HTTP request failed; the message never contains API keys."""
+
+
+def _redact(text: str, params: dict[str, Any]) -> str:
+    for name in _SECRET_PARAMS:
+        if params.get(name):
+            text = text.replace(str(params[name]), "***")
+    return text
+
+
 def _get_json(url: str, params: dict[str, Any]) -> Any:
-    resp = _session().get(url, params=params, timeout=CONFIG.ingestion.request_timeout_s)
-    resp.raise_for_status()
+    try:
+        resp = _session().get(url, params=params, timeout=CONFIG.ingestion.request_timeout_s)
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        # requests puts the full URL (with the key) in its messages: redact, drop the chain.
+        raise FetchError(_redact(f"{type(exc).__name__}: {exc}", params)) from None
     return resp.json()
 
 

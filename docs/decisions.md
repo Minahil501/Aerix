@@ -201,6 +201,12 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 ### 2026-12-19: Training PSI bins saved for drift (`src/training/psi.py`)
 - **Decision:** decile bin edges (unique, from the training window) for AQI, PM2.5, PM10, NO₂, O₃, temperature, humidity, precipitation, wind speed and UV, saved in `artifacts/psi_bins.json` and in every model bundle. Phase 5 compares the last 7 days against these.
 
+### 2026-12-21: Issue and fix: hourly ingest failed from run #15 (OpenWeather history outage)
+- **Issue:** every `ingest.yml` run from #15 on (from about 16 Dec) failed. The OpenWeather pollution *history* API now answers 504 (gateway timeout, after 40s) for any request reaching further back than about 3 days. Single days in 2025, November and early December all fail, while the newest 3 days answer in under 1s. The hourly job asked for 7 days, so it timed out on every retry.
+- **Fix:** the hourly job fetches OpenWeather pollutants for the newest 2 days only (`openweather_air_live_days`). Older hours come from the `weather_raw` rows stored by earlier runs, which the job already merges in. Open-Meteo still re-fetches 7 days. AQI is left blank for the first 12 hours of a fetch (the NowCast needs 12h of history), so a short fetch cannot overwrite a good stored value. The backfill is unchanged and will fail loudly while the outage lasts.
+- **Data impact:** pollutant hours between the last successful run and the new 2-day window could not be fetched. They are gap-filled with `is_imputed_*` flags.
+- **Also fixed:** `requests` error messages contained the full URL with the API key (GitHub masks it as `***`, local runs did not). Fetch errors are now raised as `FetchError` with the key replaced by `***`.
+
 ### Open question: alert rules that never or always fire (decide before Phase 4)
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
 - **Humidity ≥ 80% with ≥ 35 °C:** never happens in Lahore. When it is ≥ 35 °C, humidity is 25% (median) and at most 64%. Options: (a) replace it with a heat-index rule (NOAA heat index ≥ 41 °C, "danger"), which also covers humid monsoon heat; (b) lower it to ≥ 60% with ≥ 35 °C.

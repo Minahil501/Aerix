@@ -109,3 +109,17 @@ def test_zero_particulates_become_missing_but_zero_ozone_is_kept():
 def test_parse_openweather_air_accepts_fractional_index():
     payload = {"list": [{"dt": 1, "main": {"aqi": 4.33}, "components": {"pm2_5": 1.0}}]}
     assert fetchers.parse_openweather_air(payload)["ow_aqi_index"].iloc[0] == pytest.approx(4.33)
+
+
+def test_failed_requests_never_show_the_api_key(monkeypatch):
+    import requests
+
+    class Boom:
+        def get(self, url, params, timeout):
+            raise requests.ConnectionError(f"Max retries exceeded with url: {url}?appid=SECRET123")
+
+    monkeypatch.setattr(fetchers, "_session", lambda: Boom())
+    with pytest.raises(fetchers.FetchError) as info:
+        fetchers._get_json("https://example.org/x", {"appid": "SECRET123", "lat": 1})
+    assert "SECRET123" not in str(info.value) and "***" in str(info.value)
+    assert info.value.__cause__ is None and info.value.__suppress_context__

@@ -107,6 +107,10 @@ class IngestionConfig(BaseModel):
     # The hourly job re-fetches this many days so lags, rolling windows and imputation have
     # history, and upserts only the newest `live_upsert_hours` rows of features.
     live_window_days: int = 7
+    # OpenWeather's pollution history API has returned 504 for every request older than
+    # ~3 days since mid-December 2026, so the hourly job only fetches the newest 2 days of
+    # pollutants; older hours come from the `weather_raw` rows stored by earlier runs.
+    openweather_air_live_days: int = 2
     live_upsert_hours: int = 96
     max_interpolation_gap_h: int = 3
     rain_threshold_mm: float = 0.1
