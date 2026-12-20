@@ -29,6 +29,7 @@ artifacts/*.pt
 artifacts/*.pth
 artifacts/*.txt
 artifacts/models/
+artifacts/offline/
 data/
 *.parquet
 
@@ -44,3 +45,5 @@ artifacts/backfill_*.csv
 
 # Owner's project documents (spec, brief, plan); kept local
 info/
+artifacts/latest.json
+artifacts/agents_summary.md

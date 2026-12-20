@@ -38,10 +38,22 @@
 - **Found and fixed a bug:** the LSTM gave slightly different results each run, so one rerun replaced a model by luck. It is now fully repeatable, with a test.
 - **Tests:** 110 pass.
 
-## Phase 4 (next)
+## Phase 4 (done)
 
-- **Forecast agent:** every hour, load the saved models and forecast the next 24 hours, with ranges.
-- **Alert agent:** fixed rules decide when there is a hazard; an AI (Groq) only writes the wording for the public, sensitive groups and outdoor workers.
-- **Report agent:** writes a short news-style weather report.
-- **Safety nets:** if the AI fails or gets a number wrong, a backup AI model and then a ready-made template are used, so an alert and a report are always published.
-- **Everything is logged:** each forecast, each AI call (including failures) is saved in Hopsworks.
+- **Fixed the hourly data job:** OpenWeather stopped giving out pollution history older than about 3 days, so the job now asks only for the last 2 days.
+- **Made the model scores honest:** besides "same as 24 hours ago", every model is now compared with "a typical day at this hour". Temperature, UV, AQI and humidity beat it by a lot; rain only barely, which the final report will say.
+- **Forecast agent:** every hour it loads the newest data and the best saved models and forecasts all six metrics for the next 24 hours, with likely low and high values.
+- **Alert agent:** fixed rules decide when there is a danger (bad air, UV, heat, cold, humid heat, heavy rain, strong gusts). The AI only writes the message, for the public, sensitive groups and outdoor workers.
+- **Not too many alerts:** an alert goes out when it starts or gets worse, and as a reminder every 6 hours while it lasts.
+- **Report agent:** writes a short news-style weather report when there is a new alert and every morning at 06:00 PKT.
+- **Safety nets:** if the AI fails or writes a wrong number, a backup AI model and then a ready-made template are used, so an alert and a report are always published. Tested with a fake key.
+- **Everything is logged in Hopsworks:** every forecast, every AI call (including failures) and the result of every run.
+- **Snapshot for the website:** each run saves `latest.json` (forecast, alerts, report), which the website can use when Hopsworks is down.
+- **Tests:** 136 pass.
+
+## Phase 5 (next)
+
+- **Data drift:** every hour, compare the last 7 days of data with the training data (PSI) and log big changes.
+- **Model drift:** compare the forecasts that have come true with what actually happened; if errors grow to 1.5 times the normal level, log it.
+- **Automatic retraining:** on drift, start the training workflow on GitHub (at most once a day) and open a GitHub issue as a notification.
+- **New key needed:** a GitHub token so the drift agent can start the training workflow (I'll guide you step by step).

@@ -73,17 +73,21 @@ class PrecipitationThresholds(BaseModel):
     high_prob_min_3h_mm: float = 7
 
 
-class HumidityThresholds(BaseModel):
-    """Humid-heat rule: both conditions must hold. Starting values; tune after EDA."""
+class HeatIndexThresholds(BaseModel):
+    """Humid heat as the NOAA heat index ("feels like" from temperature and humidity).
 
-    humidity_pct: float = 80
-    min_temperature_c: float = 35
+    Replaces the brief's "humidity >= 80% with >= 35 °C" rule, which never occurred in two
+    years of Lahore data (Phase 2). 41 °C is NOAA's "danger" level; applies to everyone.
+    """
+
+    danger_c: float = 41
 
 
 class WindThresholds(BaseModel):
-    """Starting value in km/h; tune after EDA."""
+    """Gusts from Open-Meteo's forecast. Hourly mean wind never reached 40 km/h in two years
+    (max 28.6 km/h, Phase 2); gusts are what damages and endangers people."""
 
-    everyone_kmh: float = 40
+    gust_kmh: float = 40
 
 
 class AlertThresholds(BaseModel):
@@ -93,7 +97,7 @@ class AlertThresholds(BaseModel):
     uv: UvThresholds = UvThresholds()
     temperature: TemperatureThresholds = TemperatureThresholds()
     precipitation: PrecipitationThresholds = PrecipitationThresholds()
-    humidity: HumidityThresholds = HumidityThresholds()
+    heat_index: HeatIndexThresholds = HeatIndexThresholds()
     wind: WindThresholds = WindThresholds()
 
 
@@ -152,6 +156,11 @@ class FeatureStoreConfig(BaseModel):
     group_version: int = 1
     training_view: str = "weather_training_view"
     view_version: int = 1
+    # Agent layer (Phase 4): every forecast, LLM call, drift event and run state is stored.
+    ledger_group: str = "forecast_ledger"
+    call_log_group: str = "agent_call_log"
+    drift_log_group: str = "drift_log"
+    runs_group: str = "agent_runs"
 
 
 class FeatureConfig(BaseModel):
@@ -254,6 +263,23 @@ class AgentConfig(BaseModel):
     groq_primary_model: str = "openai/gpt-oss-120b"
     groq_fallback_model: str = "openai/gpt-oss-20b"
     llm_timeout_s: float = 30
+    llm_temperature: float = 0.3
+    llm_max_tokens: int = 900
+    # gpt-oss models reason before answering; "low" keeps calls fast (checked 2026-12-21).
+    llm_reasoning_effort: str = "low"
+    # A number in LLM text is grounded if it is within this of a number in the facts
+    # (so 41.6 may be written as 42, but 181 for an AQI of 180 is rejected).
+    grounding_tolerance: float = 0.5
+    # An alert is published when it starts or gets worse; while it stays at the same level it
+    # is re-published as a reminder at most this often.
+    reminder_interval_h: int = 6
+    # Past alerts are looked up this far back to decide new / escalated / reminder.
+    alert_history_h: int = 24
+    # Feature rows read for the forecast: the LSTM needs a 72h window before the newest 24.
+    forecast_lookback_h: int = 120
+    # Ingestion writes asynchronously; wait up to this long for the current hour's features.
+    fresh_data_wait_s: int = 300
+    fresh_data_poll_s: int = 30
 
 
 class Config(BaseModel):

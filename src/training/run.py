@@ -14,6 +14,10 @@ Steps:
     version on the same validation rows, and is registered only if it is clearly better.
  6. Explain each target's production model (SHAP / permutation importance).
  7. Write artifacts/model_comparison.json, artifacts/training_summary.md and artifacts/shap/.
+
+An hour-of-day climatology is scored next to the naive baseline as a second, fairer reference
+(it is never registered). ``--no-register`` runs write to ``artifacts/offline/`` so a local
+experiment never overwrites the committed results.
 """
 
 from __future__ import annotations
@@ -33,7 +37,6 @@ from src.config import CONFIG
 from src.ingestion.features import TARGET_NAMES
 from src.logging.setup import configure_logging
 from src.training.baseline import (
-    BASELINE_PATH,
     MODEL_NAME,
     Window,
     add_target_imputed,
@@ -43,7 +46,7 @@ from src.training.data import chronological_split, load_features, prepare
 from src.training.evaluate import TargetScore, score_target
 from src.training.explain import explain, save_explanation
 from src.training.intervals import IntervalModel, coverage
-from src.training.models import Forecaster, train_family
+from src.training.models import ClimatologyForecaster, Forecaster, train_family
 from src.training.psi import PSI_FILE, training_bins
 from src.training.registry import BundleMetadata, ModelRegistry, should_promote, skill, write_bundle
 from src.training.targets import (
@@ -57,10 +60,14 @@ from src.training.targets import (
 logger = logging.getLogger(__name__)
 
 ARTIFACTS = Path("artifacts")
-COMPARISON_PATH = ARTIFACTS / "model_comparison.json"
-SUMMARY_PATH = ARTIFACTS / "training_summary.md"
-SHAP_DIR = ARTIFACTS / "shap"
-MODELS_DIR = ARTIFACTS / "models"
+OFFLINE_DIR = ARTIFACTS / "offline"  # --no-register runs (gitignored)
+# File and folder names inside the output directory.
+COMPARISON_FILE = "model_comparison.json"
+SUMMARY_FILE = "training_summary.md"
+BASELINE_FILE = "baseline_metrics.json"
+SHAP_DIR = "shap"
+MODELS_DIR = "models"
+CLIMATOLOGY = ClimatologyForecaster.family
 
 
 class FamilyScore(TargetScore):
@@ -79,6 +86,8 @@ class TargetDecision(BaseModel):
     best_rmse: float
     baseline_rmse: float
     skill_rmse: float | None
+    climatology_rmse: float | None = None
+    skill_vs_climatology: float | None = None
     interval_coverage: float | None
     interval_mean_width: float | None
     champion_version: int | None
@@ -184,8 +193,12 @@ def run(
     reason: str,
     register: bool,
     run_id: str,
+    output_dir: Path = ARTIFACTS,
 ) -> ModelComparison:
-    """Train, compare, promote and explain. Returns the comparison that is also written."""
+    """Train, compare, promote and explain. Returns the comparison, also written to
+    ``output_dir``."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    shap_dir, models_dir = output_dir / SHAP_DIR, output_dir / MODELS_DIR
     frame, project, feature_view = load_frame(features_path)
     train_rows, validation_rows = split_rows(frame)
     latest_rows = frame.index[-CONFIG.features.horizon_h :]
@@ -198,11 +211,25 @@ def run(
     )
 
     baseline = build_report(frame)
-    BASELINE_PATH.write_text(baseline.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    (output_dir / BASELINE_FILE).write_text(
+        baseline.model_dump_json(indent=2) + "\n", encoding="utf-8"
+    )
     baseline_rmse = {s.target: s.rmse for s in baseline.scores}
     scores = [
         FamilyScore(**s.model_dump(), family=MODEL_NAME, skill_rmse=0.0) for s in baseline.scores
     ]
+    climatology_rmse: dict[str, float] = {}
+    for target in MODEL_TARGETS:
+        reference = ClimatologyForecaster(target, []).fit(frame, train_rows)
+        score = score_forecaster(reference, frame, validation_rows)
+        climatology_rmse[target.name] = score.rmse
+        scores.append(
+            FamilyScore(
+                **score.model_dump(),
+                family=CLIMATOLOGY,
+                skill_rmse=skill(score.rmse, baseline_rmse[target.name]),
+            )
+        )
 
     fitted: dict[str, dict[str, Forecaster]] = {}
     failed: dict[str, str] = {}
@@ -229,7 +256,7 @@ def run(
     psi_bins = training_bins(frame.loc[train_rows])
     registry = ModelRegistry(project, feature_view) if register and project is not None else None
     decisions: list[TargetDecision] = []
-    SHAP_DIR.mkdir(parents=True, exist_ok=True)
+    shap_dir.mkdir(parents=True, exist_ok=True)
 
     for target in MODEL_TARGETS:
         candidates = [s for s in scores if s.target == target.name and s.family in fitted]
@@ -251,7 +278,7 @@ def run(
         production = challenger if promoted or champion is None else champion
 
         explanation = explain(production, frame, validation_rows, latest_rows)
-        explanation_path = save_explanation(explanation, SHAP_DIR)
+        explanation_path = save_explanation(explanation, shap_dir)
 
         registered_version = None
         if promoted and registry is not None:
@@ -274,7 +301,7 @@ def run(
                 p for p in (explanation_path, explanation_path.with_suffix(".png")) if p.exists()
             )
             bundle = write_bundle(
-                MODELS_DIR / target.name, challenger, intervals, psi_bins, meta, extra
+                models_dir / target.name, challenger, intervals, psi_bins, meta, extra
             )
             registered_version = registry.register(meta, bundle)
 
@@ -298,6 +325,8 @@ def run(
                 best_rmse=best.rmse,
                 baseline_rmse=baseline_rmse[target.name],
                 skill_rmse=best.skill_rmse,
+                climatology_rmse=climatology_rmse[target.name],
+                skill_vs_climatology=skill(best.rmse, climatology_rmse[target.name]),
                 interval_coverage=interval_cov,
                 interval_mean_width=interval_width,
                 champion_version=None if champion_model is None else int(champion_model.version),
@@ -310,7 +339,7 @@ def run(
             )
         )
 
-    (ARTIFACTS / PSI_FILE).write_text(json.dumps(psi_bins, indent=1) + "\n", encoding="utf-8")
+    (output_dir / PSI_FILE).write_text(json.dumps(psi_bins, indent=1) + "\n", encoding="utf-8")
     comparison = ModelComparison(
         generated_at=datetime.now(UTC),
         run_id=run_id,
@@ -323,8 +352,10 @@ def run(
         scores=scores,
         decisions=decisions,
     )
-    COMPARISON_PATH.write_text(comparison.model_dump_json(indent=1) + "\n", encoding="utf-8")
-    SUMMARY_PATH.write_text(summary_markdown(comparison), encoding="utf-8")
+    (output_dir / COMPARISON_FILE).write_text(
+        comparison.model_dump_json(indent=1) + "\n", encoding="utf-8"
+    )
+    (output_dir / SUMMARY_FILE).write_text(summary_markdown(comparison), encoding="utf-8")
     return comparison
 
 
@@ -337,19 +368,28 @@ def summary_markdown(comparison: ModelComparison) -> str:
         f"Validation window: {v.start:%Y-%m-%d %H:%M} to {v.end:%Y-%m-%d %H:%M} UTC "
         f"({v.rows} hours).",
         "",
-        "| Target | Best family | RMSE | Naive RMSE | Skill | P10-P90 coverage | Decision |",
-        "|---|---|---|---|---|---|---|",
+        "| Target | Best family | RMSE | Naive RMSE | Skill vs naive | Climatology RMSE "
+        "| Skill vs climatology | P10-P90 coverage | Decision |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
+
+    def pct(value: float | None, fmt: str = "+.1%") -> str:
+        return "" if value is None else format(value, fmt)
+
     for d in comparison.decisions:
-        skill_text = "" if d.skill_rmse is None else f"{d.skill_rmse:+.1%}"
-        cov = "" if d.interval_coverage is None else f"{d.interval_coverage:.0%}"
+        clim = "" if d.climatology_rmse is None else f"{d.climatology_rmse:.3f}"
         lines.append(
             f"| {d.target} | {d.best_family} | {d.best_rmse:.3f} | {d.baseline_rmse:.3f} | "
-            f"{skill_text} | {cov} | {d.decision} |"
+            f"{pct(d.skill_rmse)} | {clim} | {pct(d.skill_vs_climatology)} | "
+            f"{pct(d.interval_coverage, '.0%')} | {d.decision} |"
         )
     if comparison.failed_families:
         lines += ["", "**Failed families:** " + ", ".join(comparison.failed_families)]
-    lines += ["", "RMSE for wind direction is in degrees; rain is a probability (RMSE = √Brier)."]
+    lines += [
+        "",
+        "Naive = the value 24 hours earlier; climatology = the training average for that hour"
+        " of day. RMSE for wind direction is in degrees; rain is a probability (RMSE = √Brier).",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -370,9 +410,10 @@ def main(argv: list[str] | None = None) -> int:
     register = not args.no_register
     if register and args.features is not None:
         parser.error("--features is for offline runs; add --no-register")
-    comparison = run(args.features, args.families, args.reason, register, run_id)
+    output_dir = ARTIFACTS if register else OFFLINE_DIR
+    comparison = run(args.features, args.families, args.reason, register, run_id, output_dir)
     promoted = [d.target for d in comparison.decisions if d.promoted]
-    logger.info("Done. Promoted: %s. Summary: %s", promoted or "none", SUMMARY_PATH)
+    logger.info("Done. Promoted: %s. Summary: %s", promoted or "none", output_dir / SUMMARY_FILE)
     return 0
 
 

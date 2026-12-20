@@ -59,6 +59,15 @@ uv run python -m src.training.run --families ridge lightgbm --no-register --feat
 
 Each run trains Ridge, Random Forest, LightGBM, SARIMAX and an LSTM for 8 targets, scores them against the naive baseline on the validation window, adds P10/P90 bands, and registers a new version in Hopsworks (`aerix_<target>`) only when it beats the current one on the same window. Outputs: `artifacts/model_comparison.json`, `artifacts/training_summary.md`, `artifacts/shap/<target>.json|png`, `artifacts/psi_bins.json`. Model registry uploads work from Windows too. GitHub runs it daily (`train.yml`) or on demand with a `reason` input.
 
+## Agents (Phase 4)
+
+```bash
+uv run python -m src.agents.run --dry-run --no-wait     # live data + Groq, writes only artifacts/latest.json
+docker compose --profile jobs run --rm pipelines src.agents.run   # full run, writes to Hopsworks
+```
+
+Every hour, after ingestion, a LangGraph graph runs: **Forecast** (registered models -> next 24h with P10/P90 bands) -> **Alert** (fixed rules decide hazards; Groq writes wording for the public, sensitive groups and outdoor workers) -> **Report** (news-style, on a new alert or at 06:00 PKT) -> **Drift** (Phase 5). Every LLM call goes through `call_llm()`: `gpt-oss-120b` -> `gpt-oss-20b` -> template, with a grounding check on every number. Hopsworks gets `forecast_ledger`, `agent_call_log` and `agent_runs`; the newest snapshot is published as `latest.json` on the `data` branch.
+
 ## Layout
 
 | Path | Contents |

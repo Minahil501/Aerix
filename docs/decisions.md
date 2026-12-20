@@ -207,7 +207,40 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Data impact:** pollutant hours between the last successful run and the new 2-day window could not be fetched. They are gap-filled with `is_imputed_*` flags.
 - **Also fixed:** `requests` error messages contained the full URL with the API key (GitHub masks it as `***`, local runs did not). Fetch errors are now raised as `FetchError` with the key replaced by `***`.
 
-### Open question: alert rules that never or always fire (decide before Phase 4)
+### 2026-12-21: Alert rules decided (owner, 2026-12-21; resolves the Phase 2 open question)
+- **Wind:** alert on **gusts >= 40 km/h**, read from Open-Meteo's own hourly gust forecast (`wind_gusts_10m`). Our models forecast the hourly mean wind, which never reached 40 km/h in two years; gusts have no stored history to train on, and Open-Meteo is already an allowed source.
+- **Humid heat:** the "humidity >= 80% with >= 35 °C" rule (never met in Lahore) is replaced by the **NOAA heat index >= 41 °C** ("danger"), computed per hour from our temperature and humidity forecasts (Rothfusz regression with NOAA's adjustments; checked against the NOAA table in tests).
+- **Publishing cadence (all hazards, asked for AQI):** an alert is published at once when it is **new** or **gets worse**; while it stays at the same level it is re-published as a **reminder every 6 hours**. In between it stays listed as active (`ongoing`) with its last message and no LLM call. If the level drops, it stays listed with template wording until the next reminder, so the wording never claims a worse level than forecast.
+- **Rules use the point forecast**, not the P90 bound, to avoid constant false alarms. Alerts report the first and last hour at the level and the peak; the level is not necessarily continuous in between, and the wording says "at times between".
+- **Unchanged from the brief:** AQI 101/151/301 (US EPA), UV 6/8/11 (WHO), heat 38/42 °C, cold 4 °C, rain >= 10 mm in 3h or chance >= 80% with >= 7 mm in 3h.
+
+### 2026-12-21: Agent graph and run (`src/agents/`)
+- **Graph (LangGraph):** START -> Forecast -> Alert -> (Report if an alert is new/escalated or it is the 06:00 PKT run) -> Drift -> END. The state is one Pydantic model (`state.py`). Data sources and the LLM are passed in through `AgentContext`, so tests run the same graph on fixtures. A failing node records its error in the state and the run continues, so logs and the run state are always written.
+- **Forecast:** the newest 24 feature rows each predict 24 hours ahead, giving the next 24 hours. Models are the registry's latest version per target (downloaded each run). Ingestion inserts asynchronously, so the agents wait up to 5 minutes for the current hour's features and otherwise forecast from the newest hour available (stated in the run's actions).
+- **Hourly job:** an `agents` job in `ingest.yml` runs only after ingestion succeeds. Its job summary shows the alerts, report and LLM call outcomes.
+
+### 2026-12-21: LLM calls: fallback chain, grounding and logging (`src/agents/llm.py`)
+- **Chain:** Groq `openai/gpt-oss-120b` -> `openai/gpt-oss-20b` -> fixed template. Both models were checked live on 2026-12-21 (0.3–0.6 s per call). Calls use JSON mode and `reasoning_effort="low"`, and the client does no retries of its own: the chain is the retry.
+- **Grounding check:** every number written in digits in the reply must be within 0.5 of a number in the facts given to the model. Rounding (41.6 -> 42) and 12-hour clock times are allowed; pollutant names (PM2.5, NO2) are not counted as numbers. Otherwise the reply is `rejected` and the next tier is tried. Templates are built from the same formatted facts, so they always pass (tested).
+- **Logging:** every attempt becomes an `agent_call_log` row: `ok`, `failed` (error or unparseable reply), `rejected` (grounding) or `fallback` (template used), with prompt, response, latency and error. One LLM call writes all three audiences of an alert, and ongoing alerts make no call, so a run makes only a few calls at most.
+
+### 2026-12-21: Agent logs in Hopsworks (`src/logging/writers.py`)
+- **Groups:** `forecast_ledger` (PK run_id, metric, target_time), `agent_call_log` (PK call_id), `drift_log` (PK event_id; rows from Phase 5) and `agent_runs` (PK run_id). Rows are collected during the run and inserted once per group at the end, all carrying the run's `run_id` (the same hourly id as ingestion, e.g. `20261221T0900Z`).
+- **State persistence:** `agent_runs` stores the whole agent state as JSON, which is the spec's "state persisted after each run". Past alerts (for the 6-hour cadence) and the newest report are read back from it, so no separate alert table is needed.
+- **Ledger extras:** the Open-Meteo gust forecast is logged too, with `model_name=open_meteo_forecast` and `model_version=0` (not from our registry). Rain chance is stored in %, wind direction in degrees.
+
+### 2026-12-21: `latest.json` is published to a `data` branch
+- **Decision:** each hourly run writes `artifacts/latest.json` (current conditions, the 24h forecast, active alerts, the newest report, model versions, errors). The agents job force-pushes it as the only file of a one-commit `data` branch using the workflow's own token.
+- **Why:** the Phase 6 API needs a fallback that does not depend on Hopsworks; `raw.githubusercontent.com/.../data/latest.json` is free and always reachable. Force-pushing one commit keeps the repository from growing every hour. `main` is untouched.
+- **Alternative:** storing it in Hopsworks would fail exactly when Hopsworks is down.
+
+### 2026-12-21: Climatology reference and offline outputs (Phase 3 follow-up)
+- **Decision:** the training run also scores an hour-of-day climatology (training average per hour of day; rain frequency for rain chance; circular mean for wind direction) next to the naive baseline. It is never registered. The summary and `model_comparison.json` show skill against both.
+- **Result (run `train-20261220T2117Z`):** the models beat climatology clearly for temperature (+79.5%), UV (+65.1%), AQI (+53.4%), humidity (+43.0%), wind direction (+17.4%) and wind speed (+15.2%), but only barely for rain amount (+1.6%) and rain chance (+3.3%). Rain therefore has almost no skill beyond "a typical day", which REPORT.md must say. The naive baseline alone made rain look strong (+25–28%).
+- **Also:** `--no-register` runs now write to `artifacts/offline/` (gitignored), so a local experiment can no longer overwrite the committed results.
+
+### Resolved: alert rules that never or always fire
+Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
 - **Humidity ≥ 80% with ≥ 35 °C:** never happens in Lahore. When it is ≥ 35 °C, humidity is 25% (median) and at most 64%. Options: (a) replace it with a heat-index rule (NOAA heat index ≥ 41 °C, "danger"), which also covers humid monsoon heat; (b) lower it to ≥ 60% with ≥ 35 °C.
 - **AQI ≥ 101 / ≥ 151:** true for most of the year. These follow US EPA and stay, but in Phase 4 the Alert Agent should publish a *new* alert only when a category starts or worsens, not every hour.

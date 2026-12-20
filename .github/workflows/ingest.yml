@@ -1,5 +1,7 @@
 name: Ingest
 
+# Hourly: ingestion, then the agent graph (forecast, alerts, report, drift).
+
 on:
   schedule:
     - cron: "7 * * * *" # hourly at :07 UTC; GitHub may start scheduled runs a few minutes late
@@ -50,3 +52,62 @@ jobs:
             echo "::error title=Ingestion failed::$msg"
           fi
           exit "$status"
+
+  agents:
+    # Runs only after ingestion succeeded (spec §5).
+    needs: ingest
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write # publish latest.json to the `data` branch
+    env:
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+      # If this is missing or invalid, alerts and the report come from templates (logged).
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev --extra ml --extra agents
+      - name: Run the agents
+        # On failure, the last log lines become an annotation on the run summary page.
+        run: |
+          set +e
+          uv run --no-sync python -m src.agents.run 2>&1 | tee agents.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            msg=$(tail -n 8 agents.log | tr '\n' ' ' | sed 's/%/%25/g' | cut -c1-1500)
+            echo "::error title=Agents failed::$msg"
+          fi
+          exit "$status"
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f artifacts/agents_summary.md ]; then
+            cat artifacts/agents_summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish latest.json
+        # A one-commit `data` branch holds the newest snapshot; the API reads it when
+        # Hopsworks is slow or down (Phase 6). Force-pushed every hour, so it never grows.
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f artifacts/latest.json ]; then
+            echo "No latest.json to publish."
+            exit 0
+          fi
+          dir="$RUNNER_TEMP/data"
+          mkdir -p "$dir" && cp artifacts/latest.json "$dir/"
+          cd "$dir"
+          git init -q -b data
+          git add latest.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Latest agent run ($GITHUB_RUN_ID)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data

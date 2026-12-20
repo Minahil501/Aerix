@@ -78,6 +78,29 @@ class Forecaster(ABC):
         return joblib.load(Path(directory) / FORECASTER_FILE)
 
 
+class ClimatologyForecaster(Forecaster):
+    """Reference forecast, never registered: the training average for the target's hour of day.
+
+    For rain this is how often it rained at that hour; for wind direction the mean of the
+    sin/cos components (a circular mean). It shows how much a model adds beyond "a typical
+    day", which matters where the naive baseline is weak (rain, wind).
+    """
+
+    family = "climatology"
+
+    def _fit(self, frame: pd.DataFrame, rows: pd.Index) -> None:
+        labels = pd.DataFrame(self.labels(frame, rows), index=rows)
+        hour = (
+            frame.loc[rows, "timestamp"] + pd.Timedelta(hours=CONFIG.features.horizon_h)
+        ).dt.hour
+        self.table = labels.groupby(hour.to_numpy()).mean().reindex(range(24))
+        self.table = self.table.fillna(labels.mean())
+
+    def _predict(self, frame: pd.DataFrame) -> np.ndarray:
+        hour = (frame["timestamp"] + pd.Timedelta(hours=CONFIG.features.horizon_h)).dt.hour
+        return self.table.loc[hour.to_numpy()].to_numpy(float)
+
+
 class TabularForecaster(Forecaster):
     """A scikit-learn style estimator on the engineered features of each row."""
 

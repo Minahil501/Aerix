@@ -210,6 +210,24 @@ def fetch_openmeteo_weather(
     return _openmeteo(url, OPENMETEO_WEATHER_VARS, start, end, past_days)
 
 
+def fetch_openmeteo_gust_forecast(days: int = 3) -> pd.DataFrame:
+    """Open-Meteo's own hourly forecast of 10 m wind gusts (km/h), today onwards, UTC.
+
+    Used only by the Alert Agent's gust rule: our models forecast the hourly mean wind, and
+    gusts have no stored history to train on.
+    """
+    params: dict[str, Any] = {
+        "latitude": CONFIG.city.lat,
+        "longitude": CONFIG.city.lon,
+        "hourly": "wind_gusts_10m",
+        "timezone": "GMT",
+        "wind_speed_unit": "kmh",
+        "forecast_days": days,
+    }
+    payload = _get_json(CONFIG.ingestion.openmeteo_forecast_url, params)
+    return parse_openmeteo(payload, {"wind_gusts_10m": "wind_gust_kmh"})
+
+
 def fetch_openmeteo_uv(
     *, start: date | None = None, end: date | None = None, past_days: int | None = None
 ) -> pd.DataFrame:

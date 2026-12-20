@@ -1,16 +1,16 @@
-## Training run `train-20261219T0009Z` (reason: manual)
+## Training run `train-20261220T2117Z` (reason: manual)
 
-Validation window: 2026-08-29 17:00 to 2026-12-17 19:00 UTC (2643 hours).
+Validation window: 2026-08-31 12:00 to 2026-12-19 21:00 UTC (2650 hours).
 
-| Target | Best family | RMSE | Naive RMSE | Skill | P10-P90 coverage | Decision |
-|---|---|---|---|---|---|---|
-| aqi | random_forest | 34.960 | 37.854 | +7.6% | 79% | champion v1 kept: RMSE 34.9596 vs challenger 34.9596 |
-| temperature_c | lightgbm | 1.207 | 1.355 | +10.9% | 86% | champion v1 kept: RMSE 1.2071 vs challenger 1.2071 |
-| precipitation_mm | lstm | 0.315 | 0.437 | +28.1% | 95% | champion v2 kept: RMSE 0.3137 vs challenger 0.3146 |
-| rain | lightgbm | 0.234 | 0.312 | +25.0% |  | champion v1 kept: RMSE 0.2344 vs challenger 0.2344 |
-| humidity_pct | lightgbm | 6.446 | 7.318 | +11.9% | 86% | champion v1 kept: RMSE 6.4456 vs challenger 6.4456 |
-| uv_index | random_forest | 0.307 | 0.367 | +16.2% | 87% | champion v1 kept: RMSE 0.3074 vs challenger 0.3074 |
-| wind_speed_kmh | ridge | 2.398 | 3.119 | +23.1% | 82% | champion v1 kept: RMSE 2.3978 vs challenger 2.3978 |
-| wind_direction_deg | random_forest | 70.461 | 76.525 | +7.9% |  | champion v1 kept: RMSE 70.4608 vs challenger 70.4608 |
+| Target | Best family | RMSE | Naive RMSE | Skill vs naive | Climatology RMSE | Skill vs climatology | P10-P90 coverage | Decision |
+|---|---|---|---|---|---|---|---|---|
+| aqi | random_forest | 35.386 | 37.883 | +6.6% | 75.979 | +53.4% | 79% | champion v1 kept: RMSE 35.3999 vs challenger 35.3859 |
+| temperature_c | lightgbm | 1.222 | 1.370 | +10.8% | 5.965 | +79.5% | 84% | champion v1 kept: RMSE 1.2197 vs challenger 1.2218 |
+| precipitation_mm | lstm | 0.313 | 0.437 | +28.3% | 0.318 | +1.6% | 95% | champion v2 kept: RMSE 0.3122 vs challenger 0.3130 |
+| rain | lightgbm | 0.233 | 0.310 | +24.8% | 0.241 | +3.3% |  | champion v1 kept: RMSE 0.2328 vs challenger 0.2331 |
+| humidity_pct | lightgbm | 6.503 | 7.317 | +11.1% | 11.412 | +43.0% | 84% | champion v1 kept: RMSE 6.4608 vs challenger 6.5031 |
+| uv_index | random_forest | 0.305 | 0.365 | +16.4% | 0.873 | +65.1% | 87% | promoted: RMSE 0.3047 < champion v1 0.3061 |
+| wind_speed_kmh | ridge | 2.401 | 3.131 | +23.3% | 2.832 | +15.2% | 81% | champion v1 kept: RMSE 2.4017 vs challenger 2.4013 |
+| wind_direction_deg | ridge | 71.612 | 77.566 | +7.7% | 86.662 | +17.4% |  | champion v1 kept: RMSE 71.6419 vs challenger 71.6117 |
 
-RMSE for wind direction is in degrees; rain is a probability (RMSE = √Brier).
+Naive = the value 24 hours earlier; climatology = the training average for that hour of day. RMSE for wind direction is in degrees; rain is a probability (RMSE = √Brier).
