@@ -19,8 +19,9 @@ jobs:
           version: "0.13.10"
           enable-cache: true
       - name: Install dependencies
-        # The ml extra is needed by the training tests (CPU-only torch keeps it small).
-        run: uv sync --frozen --extra ml
+        # Training tests need the ml extra (CPU-only torch keeps it small); agent tests need
+        # the agents extra (LangGraph, Groq).
+        run: uv sync --frozen --extra ml --extra agents
       - name: Ruff lint
         run: uv run ruff check .
       - name: Ruff format
