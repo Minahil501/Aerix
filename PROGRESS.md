@@ -5,8 +5,8 @@
 | 0 | Accounts, repo setup, scaffolding, containers | ✅ Done | 2026-12-13 |
 | 1 | Ingestion, backfill, Feature Store, hourly automation | ✅ Done | 2026-12-19 |
 | 2 | EDA and baseline | ✅ Done | 2026-12-19 |
-| 3 | Training pipeline, Model Registry, explainability | 🟡 In review | 2026-12-19 |
-| 4 | Logs, LangGraph agents, LLM fallbacks | ⬜ Not started | |
+| 3 | Training pipeline, Model Registry, explainability | ✅ Done | 2026-12-21 |
+| 4 | Logs, LangGraph agents, LLM fallbacks | 🟡 In review | 2026-12-21 |
 | 5 | Drift Agent | ⬜ Not started | |
 | 6 | FastAPI | ⬜ Not started | |
 | 7 | Next.js frontend | ⬜ Not started | |
@@ -60,7 +60,24 @@
 - [x] Champion/challenger on the same validation window; a rerun without improvement does not promote (tested + real run)
 - [x] SHAP global + latest-forecast explanations in `artifacts/shap/` (permutation importance for the LSTM)
 - [x] `train.yml`: daily cron + `workflow_dispatch` with `reason`
-- [ ] `train.yml` green on GitHub (after merge)
+- [x] `train.yml` green on GitHub (confirmed by owner 2026-12-21)
+- [x] Follow-up: climatology reference in the comparison; `--no-register` runs write to `artifacts/offline/`
+
+## Phase 4 checklist
+
+- [x] Alert rules decided by the owner: gusts >= 40 km/h (Open-Meteo forecast), heat index >= 41 °C, publish when new/worse + reminder every 6h
+- [x] `src/logging/writers.py`: batch inserts with `run_id` into `forecast_ledger`, `agent_call_log`, `agent_runs` (`drift_log` writer ready; first rows in Phase 5)
+- [x] `state.py` (Pydantic), `graph.py` (LangGraph: Forecast -> Alert -> Report? -> Drift), Forecast, Alert, Report agents
+- [x] `llm.py::call_llm`: gpt-oss-120b -> gpt-oss-20b -> template, grounding check, every attempt logged
+- [x] `templates.py`; state persisted per run (`agent_runs`); `latest.json` each run (published to the `data` branch)
+- [x] Agents job in `ingest.yml` after ingestion succeeds
+- [x] Accept: one full run wrote ledger rows for all six metrics (216 rows: 9 series x 24h, run `20261220T2100Z`, Docker, read back from Hopsworks)
+- [x] Accept: alerts fire correctly on fixture data (rule and cadence tests)
+- [x] Accept: fallback with an invalid `GROQ_API_KEY`: alert and report from templates, 4 `failed` + 2 `fallback` rows in `agent_call_log` (real run + test)
+- [x] Accept: an LLM reply with a wrong number is `rejected` (test)
+- [x] Accept: unit tests for alert rules pass (136 tests in total)
+- [ ] Agents job green on GitHub (after merge)
+- [ ] Hourly external trigger (cron-job.org) set up by the owner
 
 ## Final requirements (section 2)
 
