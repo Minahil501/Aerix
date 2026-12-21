@@ -7,8 +7,8 @@
 | 2 | EDA and baseline | ✅ Done | 2026-12-19 |
 | 3 | Training pipeline, Model Registry, explainability | ✅ Done | 2026-12-21 |
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
-| 5 | Drift Agent | 🟡 Code done, awaiting first GitHub runs | 2026-12-22 |
-| 6 | FastAPI | ⬜ Not started | |
+| 5 | Drift Agent | ✅ Done | 2026-12-22 |
+| 6 | FastAPI | 🟡 Built and tested; Render deploy pending | 2026-12-22 |
 | 7 | Next.js frontend | ⬜ Not started | |
 | 8 | Report, README, polish | ⬜ Not started | |
 
@@ -90,8 +90,24 @@
 - [x] Accept: second trigger within 24h -> `action_taken=logged` (test)
 - [x] Accept: too little data -> checks skipped with a note, no events, no errors (test; also seen live: 22 matured forecasts < 48)
 - [x] Live dry run on Hopsworks (21 Dec, 19:00 UTC): 10 features checked, AQI and pollutants over threshold; model drift skipped (too little data)
-- [ ] First GitHub run after merge: `drift_log` created, `train.yml` dispatched with `reason=drift`, issue opened
+- [x] First GitHub run after merge (Ingest #34, 21 Dec 20:05 UTC, started by cron-job.org): 6 `drift_log` rows (AQI, PM2.5, PM10, NO2, O3, humidity; all `retrain_triggered`), Train #5 dispatched with `reason=drift`, issue #14 opened
 - [x] Tests: 150 pass; ruff clean
+
+## Phase 6 checklist
+
+- [x] `api/`: FastAPI app, typed Pydantic responses (`meta.source` + `fetched_at` on every answer)
+- [x] Endpoints: `/health`, `/forecast/latest`, `/forecast/history`, `/report/latest`, `/alerts`, `/drift`, `/agent-calls`, `/models`, `/explain/{target}`, plus `/eda`, `/eda/{name}` and `/system` for the dashboard (`POST /ask` left for the optional extras)
+- [x] In-memory cache, 10 min TTL, stale-while-revalidate; warmed at startup
+- [x] `latest.json` fallback (data branch, then local file) when Hopsworks is down or not configured; Hopsworks skipped for 60 s after a failed read
+- [x] CORS: `localhost:3000` and any `*.vercel.app` origin
+- [x] `api/Dockerfile` (no torch/LightGBM; 1.58 GB, mostly the Hopsworks client); `api` service in `docker-compose.yml`; CI builds it and runs the API tests
+- [x] Accept: all endpoints return valid typed JSON (17 tests; live run against Hopsworks: every endpoint 200)
+- [x] Accept: `/docs` (OpenAPI) works
+- [x] Accept: cached response < 300 ms (5–14 ms from the container; first Hopsworks reads 3–20 s)
+- [x] Accept: `/forecast/latest` served with Hopsworks credentials removed (container without credentials -> `latest.json`, 200)
+- [x] Accept: `docker compose up api` works locally (healthy, 159 MB RAM)
+- [ ] Accept: deployed URL is live (Render)
+- [x] Tests: 167 pass; ruff clean
 
 ## Final requirements (section 2)
 

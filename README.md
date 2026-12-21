@@ -76,6 +76,29 @@ The last node of the hourly graph checks two kinds of drift:
 
 Each check over its threshold becomes a `drift_log` row. At most once every 24h, the agent then starts `train.yml` with `reason=drift` and opens a GitHub issue. This needs `GH_DISPATCH_TOKEN`; without it, drift is only logged. Dry runs never start training.
 
+## API (Phase 6)
+
+```bash
+uv sync --extra api && uv run uvicorn api.main:app --reload   # http://localhost:8000/docs
+docker compose up --build api                                 # same, in the production image
+```
+
+| Endpoint | Returns |
+|---|---|
+| `GET /health` | liveness (never touches Hopsworks) |
+| `GET /forecast/latest` | current conditions, 24h forecast of every metric with P10/P90 bands, alerts, report |
+| `GET /forecast/history?metric=aqi&days=7` | past forecasts next to the actual values, with MAE |
+| `GET /report/latest` | newest news-style report |
+| `GET /alerts?active=true` | current alerts (`active=false&days=7`: history) |
+| `GET /drift?days=7` | drift events and the newest PSI / MAE-ratio scores |
+| `GET /agent-calls?status=not_ok&days=7` | LLM call log (`not_ok` = the failure log), counts, latency |
+| `GET /models` | production model per target, validation scores, skill vs baselines |
+| `GET /explain/{target}` | SHAP: global importance and the latest forecasts' drivers |
+| `GET /eda`, `GET /eda/{name}` | exploratory-analysis chart data |
+| `GET /system` | pipeline health: data age, runs in 24h, errors, LLM success rate |
+
+Answers are cached for 10 minutes and say where they came from (`meta.source`). Without Hopsworks, the forecast, report and alerts come from the hourly `latest.json`.
+
 ## Layout
 
 | Path | Contents |
