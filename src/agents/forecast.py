@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -52,11 +53,14 @@ SNAPSHOT_COLUMNS: tuple[str, ...] = (
 
 @dataclass
 class LoadedModel:
-    """A registered model ready to predict."""
+    """A registered model ready to predict, plus what the Drift Agent needs from its bundle."""
 
     forecaster: Forecaster
     intervals: IntervalModel | None
     version: int | None
+    # ``metadata.json`` (training window, validation score) and ``psi_bins.json`` of the bundle.
+    meta: dict[str, Any] = field(default_factory=dict)
+    psi_bins: dict[str, list[float]] = field(default_factory=dict)
 
 
 ModelLoader = Callable[[str], LoadedModel | None]

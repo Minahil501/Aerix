@@ -16,7 +16,7 @@ from src.config import CONFIG
 from src.ingestion import feature_store
 from src.logging.writers import state_from_row
 from src.training.data import prepare
-from src.training.registry import ModelRegistry
+from src.training.registry import ModelRegistry, load_bundle, load_psi_bins
 
 logger = logging.getLogger(__name__)
 
@@ -52,28 +52,76 @@ def newest_features(fs: Any, now: datetime, wait: bool = True) -> pd.DataFrame:
 
 
 class RegistryModels:
-    """Loads each target's latest registered version once per run."""
+    """Loads each target's latest registered version once per run (cached for the Drift Agent)."""
 
     def __init__(self, project: Any) -> None:
         self.registry = ModelRegistry(project)
+        self._loaded: dict[str, LoadedModel | None] = {}
 
     def __call__(self, target: str) -> LoadedModel | None:
+        if target not in self._loaded:
+            self._loaded[target] = self._load(target)
+        return self._loaded[target]
+
+    def _load(self, target: str) -> LoadedModel | None:
         model = self.registry.latest(target)
         if model is None:
             return None
-        forecaster, intervals, _meta = self.registry.download(model)
-        return LoadedModel(forecaster, intervals, int(model.version))
+        directory = self.registry.download_dir(model)
+        forecaster, intervals, meta = load_bundle(directory)
+        return LoadedModel(
+            forecaster, intervals, int(model.version), meta, load_psi_bins(directory)
+        )
+
+
+def _optional_group(fs: Any, name: str) -> Any | None:
+    """A feature group, or None if it has not been created yet (before its first write)."""
+    try:
+        return fs.get_feature_group(name, CONFIG.feature_store.group_version)
+    except Exception as error:  # noqa: BLE001 - Hopsworks raises when the group does not exist
+        logger.info("No %s group yet (%s)", name, type(error).__name__)
+        return None
+
+
+def features_between(fs: Any, start: datetime, end: datetime) -> pd.DataFrame:
+    """Feature rows with ``start <= timestamp < end`` (UTC)."""
+    group = feature_store.features_group(fs)
+    frame = group.filter(
+        (group.timestamp >= _naive_utc(start)) & (group.timestamp < _naive_utc(end))
+    ).read()
+    logger.info(
+        "Read %s feature rows for %s to %s",
+        len(frame),
+        f"{start:%Y-%m-%d %H:%M}",
+        f"{end:%Y-%m-%d %H:%M}",
+    )
+    return frame
+
+
+def ledger_since(fs: Any, since: datetime) -> pd.DataFrame:
+    """Forecast ledger rows issued at or after ``since`` (empty before the first run)."""
+    group = _optional_group(fs, CONFIG.feature_store.ledger_group)
+    if group is None:
+        return pd.DataFrame()
+    return group.filter(group.issued_at >= _naive_utc(since)).read()
+
+
+def last_retrain(fs: Any, now: datetime) -> datetime | None:
+    """When drift last triggered retraining, within the cooldown window (None otherwise)."""
+    group = _optional_group(fs, CONFIG.feature_store.drift_log_group)
+    if group is None:
+        return None
+    since = now - timedelta(hours=CONFIG.drift.retrain_cooldown_h)
+    frame = group.filter(group.detected_at >= _naive_utc(since)).read()
+    if frame.empty:
+        return None
+    triggered = frame.loc[frame["action_taken"] == "retrain_triggered", "detected_at"]
+    return None if triggered.empty else pd.to_datetime(triggered, utc=True).max().to_pydatetime()
 
 
 def recent_states(fs: Any, now: datetime) -> list[AgentState]:
     """Agent states of the runs in the last ``alert_history_h`` hours, oldest first."""
-    try:
-        group = fs.get_feature_group(
-            CONFIG.feature_store.runs_group, CONFIG.feature_store.group_version
-        )
-    except Exception as error:  # noqa: BLE001 - the group does not exist before the first run
-        logger.info("No %s group yet (%s)", CONFIG.feature_store.runs_group, type(error).__name__)
-        return []
+    group = _optional_group(fs, CONFIG.feature_store.runs_group)
     if group is None:
         return []
     since = now - timedelta(hours=CONFIG.agents.alert_history_h)

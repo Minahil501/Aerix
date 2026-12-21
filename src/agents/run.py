@@ -1,13 +1,13 @@
 """Hourly agent run (``python -m src.agents.run``), after ingestion.
 
 1. Read the last day's agent runs (past alerts for the publishing cadence, last report).
-2. Run the graph: Forecast -> Alert -> (Report) -> Drift.
+2. Run the graph: Forecast -> Alert -> (Report) -> Drift (which may start retraining).
 3. Write ``artifacts/latest.json`` (forecast, active alerts, newest report) for the API and
    dashboard, and ``artifacts/agents_summary.md`` for the GitHub Actions job summary.
 4. Insert the ledger, LLM call log and run state into Hopsworks, one insert per group.
 
-``--dry-run`` reads from Hopsworks and calls the LLM but writes nothing to Hopsworks (works
-on Windows, where Hopsworks writes do not).
+``--dry-run`` reads from Hopsworks and calls the LLM but writes nothing to Hopsworks and never
+starts retraining or opens issues (works on Windows, where Hopsworks writes do not).
 """
 
 from __future__ import annotations
@@ -21,13 +21,17 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from src import hopsworks_client
+from src.agents.drift import DriftContext, github_from_env
 from src.agents.graph import AgentContext, run_graph
 from src.agents.llm import CallRecord, GroqClient, LlmContext
 from src.agents.state import AgentState, Alert, MetricForecast, Report
 from src.agents.store import (
     RegistryModels,
     alert_history,
+    features_between,
     last_report,
+    last_retrain,
+    ledger_since,
     newest_features,
     recent_states,
 )
@@ -56,6 +60,7 @@ class LatestSnapshot(BaseModel):
     report: Report | None
     report_issued_at: datetime | None
     model_versions: dict[str, str]
+    drift_scores: dict[str, float]
     errors: list[str]
 
 
@@ -75,6 +80,7 @@ def snapshot_of(state: AgentState, previous: tuple[Report, datetime] | None) -> 
         report=report,
         report_issued_at=report_time,
         model_versions=state.model_versions,
+        drift_scores=state.drift_scores,
         errors=state.errors,
     )
 
@@ -96,6 +102,9 @@ def summary_markdown(state: AgentState, calls: list[CallRecord]) -> str:
         lines += ["", f"_Report: {state.report.reason}; wording: {state.report.source}_"]
     counts = Counter(c.status for c in calls)
     lines += ["", "LLM calls: " + (", ".join(f"{k} {v}" for k, v in counts.items()) or "none")]
+    drift = [a.removeprefix("drift: ") for a in state.actions if a.startswith("drift")]
+    if drift:
+        lines += ["", "**Drift:**", *[f"- {a}" for a in drift]]
     if state.errors:
         lines += ["", "**Errors:**", *[f"- {e}" for e in state.errors]]
     return "\n".join(lines) + "\n"
@@ -116,6 +125,15 @@ def main(argv: list[str] | None = None) -> int:
     project = hopsworks_client.login()
     fs = project.get_feature_store()
     states = recent_states(fs, now)
+    drift = DriftContext(
+        run_id=run_id,
+        now=now,
+        load_features=lambda start, end: features_between(fs, start, end),
+        load_ledger=lambda since: ledger_since(fs, since),
+        last_retrain=lambda: last_retrain(fs, now),
+        # A dry run must not start training or open issues.
+        notifier=None if args.dry_run else github_from_env(),
+    )
     ctx = AgentContext(
         run_id=run_id,
         now=now,
@@ -124,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         load_gusts=fetch_openmeteo_gust_forecast,
         llm=LlmContext(run_id=run_id, client=GroqClient()),
         history=alert_history(states),
+        drift=drift,
     )
     state = run_graph(ctx)
 
@@ -137,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         logger.error("error: %s", error)
 
     if not args.dry_run:
-        written = write_run(fs, state, ctx.llm.log)
+        written = write_run(fs, state, ctx.llm.log, drift.events)
         logger.info("Written to Hopsworks: %s", written)
     if not state.forecast:
         logger.error("No forecast was produced")

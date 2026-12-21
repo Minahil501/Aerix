@@ -5,7 +5,7 @@ group, every row carrying the run's ``run_id``:
 
 * ``forecast_ledger``: every forecast value issued (PK run_id, metric, target_time).
 * ``agent_call_log``: every LLM attempt, including failures (PK call_id).
-* ``drift_log``: drift events (PK event_id; rows from Phase 5).
+* ``drift_log``: drift events (PK event_id), one row per check over its threshold.
 * ``agent_runs``: the full agent state of each run (PK run_id), which is also where past
   alerts and reports are read back from.
 """
@@ -16,11 +16,12 @@ import json
 import logging
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any
 
 import pandas as pd
 from pydantic import BaseModel
 
+from src.agents.drift import DriftEvent
 from src.agents.llm import CallRecord
 from src.agents.state import AgentState
 from src.config import CONFIG
@@ -42,19 +43,6 @@ class LedgerRow(BaseModel):
     upper: float | None
     model_name: str
     model_version: int
-
-
-class DriftLogRow(BaseModel):
-    """One drift check result that crossed its threshold (written from Phase 5)."""
-
-    event_id: str
-    run_id: str
-    detected_at: datetime
-    metric_or_feature: str
-    drift_type: Literal["data", "model"]
-    score: float
-    threshold: float
-    action_taken: Literal["logged", "notified", "retrain_triggered"]
 
 
 class AgentRunRow(BaseModel):
@@ -169,7 +157,7 @@ def write_run(
     fs: Any,
     state: AgentState,
     calls: list[CallRecord],
-    drift_events: list[DriftLogRow] | None = None,
+    drift_events: list[DriftEvent] | None = None,
 ) -> dict[str, int]:
     """Insert everything a run produced, one insert per group. Returns rows per group."""
     specs = group_specs()

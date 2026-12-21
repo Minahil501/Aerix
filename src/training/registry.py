@@ -105,6 +105,12 @@ def write_bundle(
     return directory
 
 
+def load_psi_bins(directory: Path) -> dict[str, list[float]]:
+    """The training-time PSI bin edges saved in a bundle ({} if the file is missing)."""
+    path = Path(directory) / PSI_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
 def load_bundle(directory: Path) -> tuple[Forecaster, IntervalModel | None, dict[str, Any]]:
     """Read a bundle written by :func:`write_bundle` (or downloaded from the registry)."""
     directory = Path(directory)
@@ -131,10 +137,13 @@ class ModelRegistry:
             return None
         return max(versions, key=lambda m: m.version) if versions else None
 
+    def download_dir(self, model: Any) -> Path:
+        """Download a registered version's bundle into a new temporary directory."""
+        return Path(model.download(local_path=tempfile.mkdtemp(prefix="aerix-model-")))
+
     def download(self, model: Any) -> tuple[Forecaster, IntervalModel | None, dict[str, Any]]:
         """Download a registered version and load its bundle."""
-        directory = Path(model.download(local_path=tempfile.mkdtemp(prefix="aerix-model-")))
-        return load_bundle(directory)
+        return load_bundle(self.download_dir(model))
 
     def register(self, meta: BundleMetadata, directory: Path) -> int:
         """Upload ``directory`` as a new version; returns the version number."""

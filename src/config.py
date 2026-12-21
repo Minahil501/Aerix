@@ -251,6 +251,17 @@ class DriftConfig(BaseModel):
     window_days: int = 7
     min_samples: int = 48
     retrain_cooldown_h: int = 24
+    # The PSI reference is the training data from the same calendar weeks (window ± this many
+    # days) of earlier years, not the whole year: a winter week never matches a full year of
+    # Lahore weather, so a whole-year reference flags drift every hour (decisions.md).
+    season_margin_days: int = 15
+    # Empty bins get this share so the PSI log term stays finite (standard practice).
+    psi_epsilon: float = 1e-4
+    # Retraining is started with workflow_dispatch; the notification is a GitHub issue.
+    github_repo: str = "Minahil501/Aerix"
+    train_workflow: str = "train.yml"
+    dispatch_ref: str = "main"
+    github_timeout_s: int = 20
 
 
 class AgentConfig(BaseModel):

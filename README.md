@@ -66,7 +66,15 @@ uv run python -m src.agents.run --dry-run --no-wait     # live data + Groq, writ
 docker compose --profile jobs run --rm pipelines src.agents.run   # full run, writes to Hopsworks
 ```
 
-Every hour, after ingestion, a LangGraph graph runs: **Forecast** (registered models -> next 24h with P10/P90 bands) -> **Alert** (fixed rules decide hazards; Groq writes wording for the public, sensitive groups and outdoor workers) -> **Report** (news-style, on a new alert or at 06:00 PKT) -> **Drift** (Phase 5). Every LLM call goes through `call_llm()`: `gpt-oss-120b` -> `gpt-oss-20b` -> template, with a grounding check on every number. Hopsworks gets `forecast_ledger`, `agent_call_log` and `agent_runs`; the newest snapshot is published as `latest.json` on the `data` branch.
+Every hour, after ingestion, a LangGraph graph runs: **Forecast** (registered models -> next 24h with P10/P90 bands) -> **Alert** (fixed rules decide hazards; Groq writes wording for the public, sensitive groups and outdoor workers) -> **Report** (news-style, on a new alert or at 06:00 PKT) -> **Drift** (PSI data drift, MAE-ratio model drift; see below). Every LLM call goes through `call_llm()`: `gpt-oss-120b` -> `gpt-oss-20b` -> template, with a grounding check on every number. Hopsworks gets `forecast_ledger`, `agent_call_log` and `agent_runs`; the newest snapshot is published as `latest.json` on the `data` branch.
+
+## Drift (Phase 5)
+
+The last node of the hourly graph checks two kinds of drift:
+- **Data drift:** PSI of each key feature over the last 7 days against the same weeks of the training years, using the bin edges saved with the model. Threshold 0.2.
+- **Model drift:** the 7-day MAE of forecasts whose time has passed, divided by the model's validation MAE. Threshold 1.5, with at least 48 samples.
+
+Each check over its threshold becomes a `drift_log` row. At most once every 24h, the agent then starts `train.yml` with `reason=drift` and opens a GitHub issue. This needs `GH_DISPATCH_TOKEN`; without it, drift is only logged. Dry runs never start training.
 
 ## Layout
 
