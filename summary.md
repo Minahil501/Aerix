@@ -54,6 +54,11 @@
 - **Running on GitHub:** the agents now run right after the hourly data job (Actions → Ingest → "agents" box), and publish `latest.json` to a small `data` branch.
 - **Truly hourly now:** GitHub only ran the "hourly" job every 4–7 hours, so a free cron-job.org account starts it every hour at :05, in the cloud. It uses a GitHub token that can only start workflows in this repo.
 - **Problems found and fixed:** the OpenWeather outage (hourly job failing since 16 Dec); API keys showing up in error messages; a test run overwriting the official results; alert times sounding continuous when they weren't; the token first being read-only (fixed by choosing "Only select repositories").
+- **Live check on GitHub (21 Dec):** run #32 passed both jobs (data in about 4 minutes, agents in about 3). It produced all 9 forecast series with no errors, and the AI (`gpt-oss-120b`) wrote the 6-hour AQI reminder. The daily training run also passed.
+- **Two hiccups on the hourly trigger, both sorted:**
+  - GitHub left one triggered run (#28) waiting for about 20 hours before running it. Nothing in our code caused it, and the run passed in the end.
+  - The cron-job.org job had been saved as "every day at 1:05" instead of "every hour at :05". It is now set to every hour at minute 5 (cron `5 * * * *`). GitHub's own schedule stays on as a backup.
+- **The cron-job.org token expires on 18 Feb 2027**, which is after the submission date.
 - **Tests:** 136 pass.
 
 ## Phase 5 (next)
