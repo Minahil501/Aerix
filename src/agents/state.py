@@ -15,6 +15,20 @@ AUDIENCES: tuple[str, ...] = ("public", "sensitive_groups", "outdoor_workers")
 AlertStatus = Literal["new", "escalated", "reminder", "ongoing"]
 PUBLISHED_STATUSES: frozenset[str] = frozenset({"new", "escalated", "reminder"})
 
+# Model target -> (forecast series key, label, unit, scale from model units to series units).
+# The series key is the ``metric`` in ``forecast_ledger``; rain chance is a 0-1 probability
+# in the model and a percentage in the forecast.
+SERIES: dict[str, tuple[str, str, str, float]] = {
+    "aqi": ("aqi", "AQI", "US AQI", 1.0),
+    "temperature_c": ("temperature_c", "Temperature", "°C", 1.0),
+    "precipitation_mm": ("precipitation_mm", "Rain amount", "mm", 1.0),
+    "rain": ("rain_probability_pct", "Rain chance", "%", 100.0),
+    "humidity_pct": ("humidity_pct", "Humidity", "%", 1.0),
+    "uv_index": ("uv_index", "UV index", "UV index", 1.0),
+    "wind_speed_kmh": ("wind_speed_kmh", "Wind speed", "km/h", 1.0),
+    "wind_direction_deg": ("wind_direction_deg", "Wind direction", "°", 1.0),
+}
+
 
 class ForecastPoint(BaseModel):
     """One forecast hour. ``lower``/``upper`` are the P10/P90 band where the model has one."""
@@ -98,3 +112,20 @@ class AgentState(BaseModel):
     @property
     def published_alerts(self) -> list[Alert]:
         return [a for a in self.alerts if a.published]
+
+
+class LatestSnapshot(BaseModel):
+    """Contents of ``latest.json``: what the dashboard shows when Hopsworks is unavailable."""
+
+    generated_at: datetime
+    run_id: str
+    issued_at: datetime
+    snapshot_time: datetime | None
+    current: dict[str, float | None]
+    forecast: dict[str, MetricForecast]
+    alerts: list[Alert]
+    report: Report | None
+    report_issued_at: datetime | None
+    model_versions: dict[str, str]
+    drift_scores: dict[str, float]
+    errors: list[str]

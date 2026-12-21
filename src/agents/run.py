@@ -18,13 +18,11 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pydantic import BaseModel
-
 from src import hopsworks_client
 from src.agents.drift import DriftContext, github_from_env
 from src.agents.graph import AgentContext, run_graph
 from src.agents.llm import CallRecord, GroqClient, LlmContext
-from src.agents.state import AgentState, Alert, MetricForecast, Report
+from src.agents.state import AgentState, LatestSnapshot, Report
 from src.agents.store import (
     RegistryModels,
     alert_history,
@@ -45,23 +43,6 @@ logger = logging.getLogger(__name__)
 ARTIFACTS = Path("artifacts")
 LATEST_PATH = ARTIFACTS / "latest.json"
 SUMMARY_PATH = ARTIFACTS / "agents_summary.md"
-
-
-class LatestSnapshot(BaseModel):
-    """Contents of ``latest.json``: what the dashboard shows when Hopsworks is unavailable."""
-
-    generated_at: datetime
-    run_id: str
-    issued_at: datetime
-    snapshot_time: datetime | None
-    current: dict[str, float | None]
-    forecast: dict[str, MetricForecast]
-    alerts: list[Alert]
-    report: Report | None
-    report_issued_at: datetime | None
-    model_versions: dict[str, str]
-    drift_scores: dict[str, float]
-    errors: list[str]
 
 
 def snapshot_of(state: AgentState, previous: tuple[Report, datetime] | None) -> LatestSnapshot:
