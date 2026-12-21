@@ -61,9 +61,23 @@
 - **The cron-job.org token expires on 18 Feb 2027**, which is after the submission date.
 - **Tests:** 136 pass.
 
-## Phase 5 (next)
+## Phase 5 (code done, waiting for the first GitHub runs)
 
-- **Data drift:** every hour, compare the last 7 days of data with the training data (PSI) and log big changes.
-- **Model drift:** compare the forecasts that have come true with what actually happened; if errors grow to 1.5 times the normal level, log it.
-- **Automatic retraining:** on drift, start the training workflow on GitHub (at most once a day) and open a GitHub issue as a notification.
-- **New key needed:** a GitHub token so the drift agent can start the training workflow (I'll guide you step by step).
+- **New token set up:** `GH_DISPATCH_TOKEN` can only start workflows and open issues in this repo. It's saved in GitHub Secrets and `.env`, and the key check shows ✅.
+- **Data drift check:** every hour, the last 7 days of 10 key inputs (AQI, pollutants, temperature, humidity, rain, wind, UV) are compared with the same weeks of earlier years in the training data, using PSI. A score above 0.2 counts as drift.
+- **Why "same weeks" (your choice):** compared with the whole year, every winter week looks like drift. Temperature scored 5.7 against the whole year, but only 0.8 against the same weeks.
+- **Model drift check:** forecasts whose time has passed are compared with what really happened. If the last 7 days' error is more than 1.5 times the error measured in training, that counts as drift. It needs at least 48 checked forecasts per metric; until then it skips with a note.
+- **What happens on drift:**
+  - It's written to the new `drift_log` table in Hopsworks.
+  - Retraining is started on GitHub (`train.yml`, reason "drift").
+  - A GitHub issue is opened, which emails you.
+  - This happens at most once a day; within those 24 hours, drift is only logged.
+- **Safe by design:** retraining only replaces a model if the new one is better. If GitHub can't be reached, the drift is still logged and the run carries on.
+- **First real check (dry run, 21 Dec):** AQI and all pollutants show strong drift: this December is much cleaner than last December (median AQI about 210–285 vs 414). Temperature, wind, UV and rain are normal. Model drift was skipped because only 22 forecasts had matured so far.
+- **Tests:**
+  - A fake 2σ jump in one input is caught, logged, and starts retraining.
+  - Forecasts at twice the normal error are caught.
+  - A second trigger within 24h is only logged.
+  - Too little data skips cleanly.
+  - A missing token or a GitHub failure is handled.
+  - 150 tests pass.

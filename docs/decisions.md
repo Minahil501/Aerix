@@ -245,6 +245,31 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Result (run `train-20261220T2117Z`):** the models beat climatology clearly for temperature (+79.5%), UV (+65.1%), AQI (+53.4%), humidity (+43.0%), wind direction (+17.4%) and wind speed (+15.2%), but only barely for rain amount (+1.6%) and rain chance (+3.3%). Rain therefore has almost no skill beyond "a typical day", which REPORT.md must say. The naive baseline alone made rain look strong (+25–28%).
 - **Also:** `--no-register` runs now write to `artifacts/offline/` (gitignored), so a local experiment can no longer overwrite the committed results.
 
+### 2026-12-22: Data drift is measured against the same season, not the whole year (deviation from the spec)
+- **Decision (owner, 2026-12-22):** PSI compares the last 7 days with the training rows from the same calendar weeks (±15 days) of each earlier year in the training window. The bins are still the decile edges saved at training time (`psi_bins.json` of the production model). Threshold PSI > 0.2, as in the spec.
+- **Why:** against the whole training year, every winter week looks like drift. On the local data (week to 18 Dec 2026), temperature PSI was 5.74 against the whole year but 0.78 against the same weeks; humidity 2.27 vs 0.75, UV 0.75 vs 0.00. A whole-year reference would flag drift every hour, so the log would mean nothing.
+- **Bins are right-closed** (a value equal to an edge goes in the lower bin), so rain's single edge (0 mm) separates dry from wet hours. Empty bins get a share of 0.0001 so the log term stays finite.
+- **Alternatives:** the whole year (the spec as written; always on in winter); a higher threshold (hides real shifts); de-seasonalised features (more code, harder to explain).
+
+### 2026-12-22: Model drift uses matured forecasts of the production version (`src/agents/drift.py`)
+- **Rule:** take the `forecast_ledger` rows whose target time falls in the last 7 days and has passed, and keep the newest forecast of each hour, because every hourly run re-issues the same hours. Join them with the actual values from `weather_features`. MAE ÷ the validation MAE stored with the model (`metadata.json`); drift if > 1.5, with at least 48 samples.
+- **Only forecasts of the current production version count**, because the validation MAE belongs to that version. After a promotion, the new model starts with an empty window and is skipped until it has 48 matured forecasts.
+- **Units:** rain chance is scored as a probability (ledger % ÷ 100) against rained / not, as in training; wind direction uses the angular error. The Open-Meteo gust forecast is not our model and is not checked.
+
+### 2026-12-22: What happens on drift
+- **Rows:** one `drift_log` row per feature or metric over its threshold (event id `<run_id>:<type>:<name>`). Every score, including the ones under threshold, is also kept in the run state (`drift_scores` in `agent_runs` and `latest.json`).
+- **Action:** if no drift-triggered retraining happened in the last 24 hours (read from `drift_log`), the agent POSTs `workflow_dispatch` to `train.yml` with `reason=drift` and opens one GitHub issue listing the drift → `retrain_triggered`. If the dispatch fails but the issue opens → `notified`. In the cooldown, with no token, or in a dry run → `logged`. A failed GitHub call is recorded in `errors`; it never stops the run.
+- **Why an issue:** it notifies the owner by email at no cost and keeps a history next to the code. At most one issue a day, because issues are opened only when retraining is triggered.
+- **Retraining is safe to trigger often:** `train.yml` registers a new version only if it beats the current one on the same validation window.
+
+### 2026-12-22: `GH_DISPATCH_TOKEN` is a fine-grained personal token
+- **Decision (owner):** a fine-grained token (`aerix-drift-dispatch`) for this repository only, with Actions read/write, Issues read/write and Contents read-only. It is stored as a GitHub Secret and in the local `.env`. It is checked by `scripts/check_keys.py`, and a test dispatch of `train.yml` returned HTTP 204.
+- **Alternative considered:** the workflow's built-in `GITHUB_TOKEN`, which can also start `workflow_dispatch` runs and needs no expiry date. The spec's personal token was kept so drift can also be tested from a local run.
+
+### 2026-12-22: First live drift check (dry run, 21 Dec, 19:00 UTC)
+- **Data drift:** AQI (PSI 4.52), PM2.5 (4.38), PM10 (4.84), NO2 (2.77), O3 (2.18) and humidity (0.68) are over 0.2 against December 2024 and 2025. Temperature, wind, UV and rain are not. December 2026 is much cleaner than December 2025: median AQI is about 210–285 against 414. This is a real shift in the data, and probably also reflects the OpenWeather pollution data since its outage. Retraining will therefore be triggered about once a day until the models have learned the new level.
+- **Model drift:** skipped (22 matured forecasts, 48 needed), because hourly runs only became reliable on 21 Dec.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

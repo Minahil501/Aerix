@@ -7,7 +7,7 @@
 | 2 | EDA and baseline | ✅ Done | 2026-12-19 |
 | 3 | Training pipeline, Model Registry, explainability | ✅ Done | 2026-12-21 |
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
-| 5 | Drift Agent | ⬜ Not started | |
+| 5 | Drift Agent | 🟡 Code done, awaiting first GitHub runs | 2026-12-22 |
 | 6 | FastAPI | ⬜ Not started | |
 | 7 | Next.js frontend | ⬜ Not started | |
 | 8 | Report, README, polish | ⬜ Not started | |
@@ -78,6 +78,20 @@
 - [x] Accept: unit tests for alert rules pass (136 tests in total)
 - [x] Agents job green on GitHub (run 50687836476: 9 series, no errors, `latest.json` on the `data` branch)
 - [x] Hourly external trigger: cron-job.org calls `workflow_dispatch` on `ingest.yml` at :05 every hour (test run HTTP 204, 2026-12-21; fine-grained token, Actions read/write on Aerix only)
+
+## Phase 5 checklist
+
+- [x] `GH_DISPATCH_TOKEN` created (fine-grained, Aerix only: Actions RW, Issues RW, Contents R), saved in GitHub Secrets and `.env`; test dispatch of `train.yml` gave HTTP 204; `check_keys.py` ✅
+- [x] `src/agents/drift.py`: PSI data drift against the same season of the training years (saved bin edges); MAE-ratio model drift on matured forecasts of the production version
+- [x] `drift_log` rows (one per check over threshold), 24h cooldown, `workflow_dispatch` of `train.yml` with `reason=drift`, GitHub issue as the notification
+- [x] Drift scores in the run state and `latest.json`; drift section in the job summary; `GH_DISPATCH_TOKEN` passed to the agents job
+- [x] Accept: injected data drift (one feature +2σ) -> PSI > 0.2, `drift_log` row, retrain dispatched (test)
+- [x] Accept: injected model drift (forecasts at 2× validation MAE) -> ratio 2.0 > 1.5 logged (test)
+- [x] Accept: second trigger within 24h -> `action_taken=logged` (test)
+- [x] Accept: too little data -> checks skipped with a note, no events, no errors (test; also seen live: 22 matured forecasts < 48)
+- [x] Live dry run on Hopsworks (21 Dec, 19:00 UTC): 10 features checked, AQI and pollutants over threshold; model drift skipped (too little data)
+- [ ] First GitHub run after merge: `drift_log` created, `train.yml` dispatched with `reason=drift`, issue opened
+- [x] Tests: 150 pass; ruff clean
 
 ## Final requirements (section 2)
 
