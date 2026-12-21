@@ -20,8 +20,8 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         # Training tests need the ml extra (CPU-only torch keeps it small); agent tests need
-        # the agents extra (LangGraph, Groq).
-        run: uv sync --frozen --extra ml --extra agents
+        # the agents extra (LangGraph, Groq); API tests need the api extra (FastAPI).
+        run: uv sync --frozen --extra ml --extra agents --extra api
       - name: Ruff lint
         run: uv run ruff check .
       - name: Ruff format
@@ -37,6 +37,9 @@ jobs:
         include:
           - name: pipelines
             dockerfile: docker/pipelines.Dockerfile
+            context: .
+          - name: api
+            dockerfile: api/Dockerfile
             context: .
     steps:
       - uses: actions/checkout@v4
