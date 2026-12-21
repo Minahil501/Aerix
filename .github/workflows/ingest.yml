@@ -65,6 +65,9 @@ jobs:
       HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
       # If this is missing or invalid, alerts and the report come from templates (logged).
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      # Drift Agent: starts train.yml (reason=drift) and opens a GitHub issue. If missing,
+      # drift is still checked and logged, but retraining is not started.
+      GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
