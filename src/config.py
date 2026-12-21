@@ -293,6 +293,24 @@ class AgentConfig(BaseModel):
     fresh_data_poll_s: int = 30
 
 
+class ApiConfig(BaseModel):
+    """FastAPI service (Phase 6)."""
+
+    # Responses are cached in memory; after this, the next request is served from the cache
+    # while a background refresh runs, so cached answers stay fast.
+    cache_ttl_s: int = 600
+    # A Hopsworks read slower than this falls back to the last good value or ``latest.json``.
+    hopsworks_timeout_s: float = 30.0
+    # Published by every hourly agent run (see ingest.yml); used when Hopsworks is unavailable.
+    latest_json_url: str = "https://raw.githubusercontent.com/Minahil501/Aerix/data/latest.json"
+    latest_json_timeout_s: float = 10.0
+    default_days: int = 7
+    max_days: int = 30
+    # Browser origins allowed to call the API: local dev plus any Vercel deployment of the app.
+    cors_origins: tuple[str, ...] = ("http://localhost:3000",)
+    cors_origin_regex: str = r"https://.*\.vercel\.app"
+
+
 class Config(BaseModel):
     """All non-secret configuration."""
 
@@ -304,6 +322,7 @@ class Config(BaseModel):
     training: TrainingConfig = TrainingConfig()
     drift: DriftConfig = DriftConfig()
     agents: AgentConfig = AgentConfig()
+    api: ApiConfig = ApiConfig()
 
 
 CONFIG = Config()

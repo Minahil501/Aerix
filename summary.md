@@ -61,7 +61,7 @@
 - **The cron-job.org token expires on 18 Feb 2027**, which is after the submission date.
 - **Tests:** 136 pass.
 
-## Phase 5 (code done, waiting for the first GitHub runs)
+## Phase 5 (done)
 
 - **New token set up:** `GH_DISPATCH_TOKEN` can only start workflows and open issues in this repo. It's saved in GitHub Secrets and `.env`, and the key check shows ✅.
 - **Data drift check:** every hour, the last 7 days of 10 key inputs (AQI, pollutants, temperature, humidity, rain, wind, UV) are compared with the same weeks of earlier years in the training data, using PSI. A score above 0.2 counts as drift.
@@ -81,3 +81,27 @@
   - Too little data skips cleanly.
   - A missing token or a GitHub failure is handled.
   - 150 tests pass.
+- **Checked for real on GitHub (21 Dec, 20:05 UTC):** the first hourly run with the drift code found drift in AQI, the four pollutants and humidity. It saved 6 rows to `drift_log`, started retraining (Train #5, reason "drift") and opened issue #14. It also proved the cron-job.org hourly trigger now works.
+- **Your choice:** drift keeps starting retraining by itself (option A), at most once a day.
+- **Why one report used the template:** it was left over from the fake-key test run. Reports are only written on a new alert or at 06:00 PKT, and until 21 Dec no run happened at 06:00 PKT. Nothing was broken.
+
+## Phase 6 (built and tested; Render deploy pending)
+
+- **The API is ready:** a FastAPI service the dashboard will read from, with ready-made docs at `/docs`.
+- **It covers every dashboard panel:**
+  - the 24h forecasts and current conditions
+  - the report
+  - active alerts and alert history
+  - forecast vs what actually happened
+  - drift events and scores
+  - the AI call log, including failures
+  - model scores vs the baselines
+  - SHAP explanations
+  - the EDA charts
+  - pipeline health (data age, runs in the last day, AI success rate)
+- **Fast:** answers are kept in memory for 10 minutes. A repeat answer takes about 0.01 seconds; the first read from Hopsworks takes 3–20 seconds. After 10 minutes, the old answer is still given at once while a fresh one loads in the background.
+- **Keeps working when Hopsworks is down:** the forecast, report and alerts come from the hourly `latest.json` instead. Tested with a container that had no Hopsworks keys at all.
+- **Says where each answer came from:** every answer says whether it came from Hopsworks, `latest.json` or the files bundled with the API, and when.
+- **Container:** `docker compose up api` works locally. It uses about 160 MB of memory, which fits Render's free 512 MB.
+- **Hosting:** on Render (your choice), which redeploys by itself on every push to `main`.
+- **Tests:** 17 API tests, 167 in total.

@@ -270,6 +270,23 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Data drift:** AQI (PSI 4.52), PM2.5 (4.38), PM10 (4.84), NO2 (2.77), O3 (2.18) and humidity (0.68) are over 0.2 against December 2024 and 2025. Temperature, wind, UV and rain are not. December 2026 is much cleaner than December 2025: median AQI is about 210–285 against 414. This is a real shift in the data, and probably also reflects the OpenWeather pollution data since its outage. Retraining will therefore be triggered about once a day until the models have learned the new level.
 - **Model drift:** skipped (22 matured forecasts, 48 needed), because hourly runs only became reliable on 21 Dec.
 
+### 2026-12-22: Drift retraining stays automatic (owner)
+- **Decision (owner, 2026-12-22):** keep "data drift starts retraining" as the spec says (option A), even though the cleaner December 2026 air will trigger it about once a day. The alternative (data drift only notifies; only model drift retrains) was offered and declined.
+- **Verified on GitHub (Ingest #34, 21 Dec 20:05 UTC):** 6 `drift_log` rows (AQI 4.51, PM2.5 4.37, PM10 4.83, NO2 2.77, O3 2.18, humidity 0.68; all `retrain_triggered`), Train #5 started with `reason=drift`, and issue #14 opened. Temperature (0.13), wind (0.06), UV (0.00) and rain (0.00) stayed under 0.2.
+
+### 2026-12-22: The API is hosted on Render, not Hugging Face (owner)
+- **Decision (owner):** Render free web service (Docker runtime, `api/Dockerfile`, build context = repo root, Frankfurt region near Hopsworks' EU cluster).
+- **Consequence:** Render redeploys by itself on every push to `main`, so the spec's "GitHub Action that syncs `api/` to the Space" is not needed (it exists only because a Space is a separate git repo). `api/Dockerfile` still works on Hugging Face Spaces (UID 1000, `PORT`), so switching later is possible.
+- **Free-tier limits:** 512 MB RAM (the API uses about 160 MB) and the service sleeps after about 15 idle minutes; the first request after that waits for a cold start. The dashboard shows `meta.fetched_at`, and the API serves the cache and `latest.json` while Hopsworks warms up.
+
+### 2026-12-22: API design (`api/`)
+- **Sources:** forecast, report, active alerts, drift scores and pipeline health come from the newest `agent_runs` rows in Hopsworks; history, alert history, drift events and LLM calls from their feature groups; models from the registry plus `model_comparison.json`; SHAP and EDA from JSON files bundled into the image. Every answer carries `meta.source` (`hopsworks`, `latest.json` or `bundled`) and `meta.fetched_at`.
+- **Cache:** in memory, 10-minute TTL, stale-while-revalidate: after 10 minutes the old answer is still returned at once while one background thread reloads it. Only the first request for a key waits for Hopsworks (3–20 s per read); cached answers take 5–14 ms. The main pages are loaded in the background at startup.
+- **Fallbacks:** if a Hopsworks read fails or times out (30 s), Hopsworks is skipped for 60 s so requests do not each wait for the timeout. The forecast, report, active alerts, drift scores and health then come from `latest.json` (the `data` branch, then the local file). Models and explanations come from the bundled files. History, alert history and the LLM call log have no fallback and return HTTP 503 with a reason.
+- **Extra endpoints for the dashboard:** `/eda` and `/eda/{name}` (the Phase 2 charts as JSON) and `/system` (data age, runs in the last 24 h, latest errors, LLM success rate, drift activity, model versions). `/agent-calls?status=not_ok` is the spec's failure log (every status except `ok`).
+- **The image stays light:** the API imports only `src.config`, `src.agents.state` and the Hopsworks login, so it needs the core + `api` extra only (no torch, LightGBM or LangGraph). To allow this, `SERIES` and `LatestSnapshot` moved into `src/agents/state.py`.
+- **CORS:** GET only, from `http://localhost:3000` and any `https://*.vercel.app` origin, so Vercel preview deployments work too.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

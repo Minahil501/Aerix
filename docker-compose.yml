@@ -1,4 +1,5 @@
-# Local stack. `api` is added in Phase 6 and `web` in Phase 7.
+# Local stack. `web` is added in Phase 7.
+#   docker compose up --build api      -> API on http://localhost:8000 (docs at /docs)
 #   docker compose --profile jobs build
 #   docker compose --profile jobs run --rm pipelines src.ingestion.run
 services:
@@ -9,3 +10,13 @@ services:
         required: false
     volumes: ["./artifacts:/app/artifacts"]
     profiles: ["jobs"]  # only runs when called explicitly
+
+  api:
+    build: { context: ., dockerfile: api/Dockerfile }
+    env_file:
+      - path: .env
+        required: false
+    environment: [PORT=8000]
+    ports: ["8000:8000"]
+    # Local artifacts (incl. latest.json from a local agent run, the last fallback).
+    volumes: ["./artifacts:/app/artifacts:ro"]

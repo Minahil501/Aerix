@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.agents.state import ForecastPoint, MetricForecast
+from src.agents.state import SERIES, ForecastPoint, MetricForecast
 from src.config import CONFIG
 from src.training.intervals import IntervalModel, band
 from src.training.models import Forecaster
@@ -24,16 +24,6 @@ from src.training.targets import MODEL_TARGETS, to_scoring_units
 logger = logging.getLogger(__name__)
 
 # Model target -> (forecast key, label, unit, scale to display units).
-SERIES: dict[str, tuple[str, str, str, float]] = {
-    "aqi": ("aqi", "AQI", "US AQI", 1.0),
-    "temperature_c": ("temperature_c", "Temperature", "°C", 1.0),
-    "precipitation_mm": ("precipitation_mm", "Rain amount", "mm", 1.0),
-    "rain": ("rain_probability_pct", "Rain chance", "%", 100.0),
-    "humidity_pct": ("humidity_pct", "Humidity", "%", 1.0),
-    "uv_index": ("uv_index", "UV index", "UV index", 1.0),
-    "wind_speed_kmh": ("wind_speed_kmh", "Wind speed", "km/h", 1.0),
-    "wind_direction_deg": ("wind_direction_deg", "Wind direction", "°", 1.0),
-}
 GUST_KEY = "wind_gust_kmh"
 GUST_SOURCE = "open_meteo_forecast"
 SNAPSHOT_COLUMNS: tuple[str, ...] = (
