@@ -234,6 +234,12 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Why:** the Phase 6 API needs a fallback that does not depend on Hopsworks; `raw.githubusercontent.com/.../data/latest.json` is free and always reachable. Force-pushing one commit keeps the repository from growing every hour. `main` is untouched.
 - **Alternative:** storing it in Hopsworks would fail exactly when Hopsworks is down.
 
+### 2026-12-21: Hourly runs are triggered by cron-job.org
+- **Decision:** a free cron-job.org job POSTs to the GitHub `workflow_dispatch` API for `ingest.yml` every hour at :05 (body `{"ref":"main"}`), which runs ingestion and then the agents. GitHub's own `schedule` stays as a backup; an occasional second run in the same hour is harmless, because it sees the alerts the first run published.
+- **Why:** GitHub started the scheduled "hourly" runs only every 4–7 hours. The agents and the 6-hour alert cadence need real hourly runs.
+- **Token:** a separate fine-grained token (`aerix-hourly-trigger`) with only **Actions: read and write** on this repository. It is stored only at cron-job.org, not in `.env` or GitHub Secrets. Setup issue: write permissions only appear after choosing "Only select repositories"; the first, read-only token gave HTTP 403.
+- **Alternatives:** a GitHub schedule alone (too irregular); a paid scheduler (not free).
+
 ### 2026-12-21: Climatology reference and offline outputs (Phase 3 follow-up)
 - **Decision:** the training run also scores an hour-of-day climatology (training average per hour of day; rain frequency for rain chance; circular mean for wind direction) next to the naive baseline. It is never registered. The summary and `model_comparison.json` show skill against both.
 - **Result (run `train-20261220T2117Z`):** the models beat climatology clearly for temperature (+79.5%), UV (+65.1%), AQI (+53.4%), humidity (+43.0%), wind direction (+17.4%) and wind speed (+15.2%), but only barely for rain amount (+1.6%) and rain chance (+3.3%). Rain therefore has almost no skill beyond "a typical day", which REPORT.md must say. The naive baseline alone made rain look strong (+25–28%).

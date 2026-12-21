@@ -49,6 +49,11 @@
 - **Safety nets:** if the AI fails or writes a wrong number, a backup AI model and then a ready-made template are used, so an alert and a report are always published. Tested with a fake key.
 - **Everything is logged in Hopsworks:** every forecast, every AI call (including failures) and the result of every run.
 - **Snapshot for the website:** each run saves `latest.json` (forecast, alerts, report), which the website can use when Hopsworks is down.
+- **New alert rules (your choices):** strong wind now means gusts of 40 km/h or more, and humid heat means a "feels like" temperature (heat index) of 41 °C or more. The old rules never happened in Lahore.
+- **Tested for real:** one run with a fake AI key wrote all 216 forecast values (9 series × 24 hours) to Hopsworks, and the alert and report still came out from templates. A run with the real key had the AI write them, with every number correct.
+- **Running on GitHub:** the agents now run right after the hourly data job (Actions → Ingest → "agents" box), and publish `latest.json` to a small `data` branch.
+- **Truly hourly now:** GitHub only ran the "hourly" job every 4–7 hours, so a free cron-job.org account starts it every hour at :05, in the cloud. It uses a GitHub token that can only start workflows in this repo.
+- **Problems found and fixed:** the OpenWeather outage (hourly job failing since 16 Dec); API keys showing up in error messages; a test run overwriting the official results; alert times sounding continuous when they weren't; the token first being read-only (fixed by choosing "Only select repositories").
 - **Tests:** 136 pass.
 
 ## Phase 5 (next)

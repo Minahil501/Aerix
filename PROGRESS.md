@@ -6,7 +6,7 @@
 | 1 | Ingestion, backfill, Feature Store, hourly automation | ✅ Done | 2026-12-19 |
 | 2 | EDA and baseline | ✅ Done | 2026-12-19 |
 | 3 | Training pipeline, Model Registry, explainability | ✅ Done | 2026-12-21 |
-| 4 | Logs, LangGraph agents, LLM fallbacks | 🟡 In review | 2026-12-21 |
+| 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
 | 5 | Drift Agent | ⬜ Not started | |
 | 6 | FastAPI | ⬜ Not started | |
 | 7 | Next.js frontend | ⬜ Not started | |
@@ -76,8 +76,8 @@
 - [x] Accept: fallback with an invalid `GROQ_API_KEY`: alert and report from templates, 4 `failed` + 2 `fallback` rows in `agent_call_log` (real run + test)
 - [x] Accept: an LLM reply with a wrong number is `rejected` (test)
 - [x] Accept: unit tests for alert rules pass (136 tests in total)
-- [ ] Agents job green on GitHub (after merge)
-- [ ] Hourly external trigger (cron-job.org) set up by the owner
+- [x] Agents job green on GitHub (run 50687836476: 9 series, no errors, `latest.json` on the `data` branch)
+- [x] Hourly external trigger: cron-job.org calls `workflow_dispatch` on `ingest.yml` at :05 every hour (test run HTTP 204, 2026-12-21; fine-grained token, Actions read/write on Aerix only)
 
 ## Final requirements (section 2)
 
