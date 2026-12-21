@@ -1,0 +1,17 @@
+# Render Blueprint for the API (Phase 6). In Render: New -> Blueprint -> pick this repo.
+# Render asks for HOPSWORKS_API_KEY once (sync: false keeps it out of git).
+services:
+  - type: web
+    name: aerix-api
+    runtime: docker
+    plan: free
+    region: frankfurt # close to the Hopsworks EU cluster
+    branch: main
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: HOPSWORKS_API_KEY
+        sync: false
+      - key: HOPSWORKS_PROJECT
+        value: aerix
