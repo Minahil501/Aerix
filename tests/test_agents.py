@@ -400,3 +400,22 @@ def test_stored_state_gives_alert_history_and_last_report(features, models) -> N
         )
     )
     assert next(a for a in later.alerts if a.hazard == "aqi").status == "ongoing"
+
+
+def test_graph_runs_the_drift_agent_last(features, models) -> None:
+    from src.agents.drift import DriftContext
+
+    ctx = _context(features, models, FakeClient(error=RuntimeError("down")))
+    ctx.drift = DriftContext(
+        run_id="test-run",
+        now=NOW,
+        load_features=lambda start, end: features,
+        load_ledger=lambda since: pd.DataFrame(),
+        last_retrain=lambda: None,
+        notifier=None,
+    )
+    state = run_graph(ctx)
+    drift_actions = [a for a in state.actions if a.startswith("drift")]
+    assert drift_actions and state.actions[-1] in drift_actions  # the last node to run
+    assert not [e for e in state.errors if e.startswith("drift")]
+    assert ctx.drift.events == []  # fixture models carry no PSI bins and nothing has matured

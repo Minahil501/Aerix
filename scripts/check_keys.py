@@ -112,12 +112,34 @@ def check_groq(secrets: Secrets) -> list[CheckResult]:
     return [CheckResult("Groq", True, f"{len(models)} models: {', '.join(models)}")]
 
 
+def check_github_dispatch(secrets: Secrets) -> list[CheckResult]:
+    """Confirm the token can see the training workflow (write access is proven by a dispatch)."""
+    if secrets.gh_dispatch_token is None:
+        return [_missing("GitHub dispatch", "GH_DISPATCH_TOKEN")]
+    cfg = CONFIG.drift
+    resp = requests.get(
+        f"https://api.github.com/repos/{cfg.github_repo}/actions/workflows/{cfg.train_workflow}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {secrets.gh_dispatch_token.get_secret_value()}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+        timeout=TIMEOUT_S,
+    )
+    ok = resp.status_code == 200
+    detail = (
+        f"{cfg.train_workflow}: {resp.json().get('state')}" if ok else f"HTTP {resp.status_code}"
+    )
+    return [CheckResult("GitHub dispatch", ok, detail)]
+
+
 CHECKS: tuple[Callable[[Secrets], list[CheckResult]], ...] = (
     check_openweather,
     check_aqicn,
     check_open_meteo,
     check_hopsworks,
     check_groq,
+    check_github_dispatch,
 )
 
 

@@ -20,11 +20,12 @@ import pandas as pd
 from langgraph.graph import END, START, StateGraph
 
 from src.agents.alert import PastAlert, run_alerts
-from src.agents.drift import run_drift
+from src.agents.drift import DriftContext, run_drift
 from src.agents.forecast import ModelLoader, forecast_models, gust_forecast, snapshot
 from src.agents.llm import LlmContext
 from src.agents.report import report_reason, write_report
 from src.agents.state import AgentState
+from src.training.targets import MODEL_TARGETS
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,7 @@ class AgentContext:
     load_gusts: Callable[[], pd.DataFrame]
     llm: LlmContext
     history: dict[str, PastAlert] = field(default_factory=dict)
+    drift: DriftContext | None = None
 
 
 Node = Callable[[AgentState], dict[str, Any]]
@@ -95,8 +97,15 @@ def build_graph(ctx: AgentContext) -> Any:
         return {"report": written, "actions": [*state.actions, action]}
 
     def drift(state: AgentState) -> dict[str, Any]:
-        scores, actions = run_drift(state)
-        return {"drift_scores": scores, "actions": [*state.actions, *actions]}
+        if ctx.drift is None:
+            return {"actions": [*state.actions, "drift: not checked (no drift inputs)"]}
+        loaded = {t.name: ctx.load_model(t.name) for t in MODEL_TARGETS}
+        result = run_drift(ctx.drift, {k: m for k, m in loaded.items() if m is not None})
+        return {
+            "drift_scores": result.scores,
+            "actions": [*state.actions, *result.actions],
+            "errors": [*state.errors, *result.errors],
+        }
 
     def after_alert(state: AgentState) -> str:
         return "report" if state.forecast and report_reason(state) else "drift"
