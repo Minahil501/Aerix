@@ -78,6 +78,8 @@ Each check over its threshold becomes a `drift_log` row. At most once every 24h,
 
 ## API (Phase 6)
 
+**Live:** https://aerix-api-ndng.onrender.com (docs at [`/docs`](https://aerix-api-ndng.onrender.com/docs)). The free instance sleeps when idle, so the first request can take up to a minute.
+
 ```bash
 uv sync --extra api && uv run uvicorn api.main:app --reload   # http://localhost:8000/docs
 docker compose up --build api                                 # same, in the production image

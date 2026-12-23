@@ -287,6 +287,15 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **The image stays light:** the API imports only `src.config`, `src.agents.state` and the Hopsworks login, so it needs the core + `api` extra only (no torch, LightGBM or LangGraph). To allow this, `SERIES` and `LatestSnapshot` moved into `src/agents/state.py`.
 - **CORS:** GET only, from `http://localhost:3000` and any `https://*.vercel.app` origin, so Vercel preview deployments work too.
 
+### 2026-12-24: API live on Render (`https://aerix-api-ndng.onrender.com`)
+- **Deployed** from `render.yaml` (Blueprint): Docker, free plan, Frankfurt, health check `/health`, auto-deploy on every push to `main`. `HOPSWORKS_API_KEY` is entered in Render only (`sync: false`), never in git.
+- **URL:** the name `aerix-api` was already taken on Render, so the service got the suffix `-ndng`. `aerix-api.onrender.com` belongs to another account, and testing it by mistake cost a day: it sat on Render's "Application loading" page because it is someone else's sleeping service. Always copy the URL from the service page.
+- **Measured on 24 Dec:**
+  - Waking from sleep: `/health` answered after 16 s.
+  - First Hopsworks reads: 3–12 s.
+  - Cached answers: 240–280 ms end to end from Lahore, including a new TLS connection. `/health`, which does no work, takes 255 ms, so nearly all of it is the network route; the server's own time is tens of ms.
+  - All 14 endpoints returned 200 with `meta.source=hopsworks`.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

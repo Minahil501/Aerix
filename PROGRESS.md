@@ -8,7 +8,7 @@
 | 3 | Training pipeline, Model Registry, explainability | ✅ Done | 2026-12-21 |
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
 | 5 | Drift Agent | ✅ Done | 2026-12-22 |
-| 6 | FastAPI | 🟡 Built and tested; Render deploy pending | 2026-12-22 |
+| 6 | FastAPI | ✅ Done | 2026-12-24 |
 | 7 | Next.js frontend | ⬜ Not started | |
 | 8 | Report, README, polish | ⬜ Not started | |
 
@@ -106,7 +106,7 @@
 - [x] Accept: cached response < 300 ms (5–14 ms from the container; first Hopsworks reads 3–20 s)
 - [x] Accept: `/forecast/latest` served with Hopsworks credentials removed (container without credentials -> `latest.json`, 200)
 - [x] Accept: `docker compose up api` works locally (healthy, 159 MB RAM)
-- [ ] Accept: deployed URL is live (Render)
+- [x] Accept: deployed URL is live: https://aerix-api-ndng.onrender.com (Render free, Frankfurt; all 14 endpoints 200 with Hopsworks data on 24 Dec; cached answers 240–280 ms end to end from Lahore incl. TLS, `/health` alone 255 ms)
 - [x] Tests: 167 pass; ruff clean
 
 ## Final requirements (section 2)

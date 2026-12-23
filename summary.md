@@ -85,7 +85,7 @@
 - **Your choice:** drift keeps starting retraining by itself (option A), at most once a day.
 - **Why one report used the template:** it was left over from the fake-key test run. Reports are only written on a new alert or at 06:00 PKT, and until 21 Dec no run happened at 06:00 PKT. Nothing was broken.
 
-## Phase 6 (built and tested; Render deploy pending)
+## Phase 6 (done)
 
 - **The API is ready:** a FastAPI service the dashboard will read from, with ready-made docs at `/docs`.
 - **It covers every dashboard panel:**
@@ -105,3 +105,7 @@
 - **Container:** `docker compose up api` works locally. It uses about 160 MB of memory, which fits Render's free 512 MB.
 - **Hosting:** on Render (your choice), which redeploys by itself on every push to `main`.
 - **Tests:** 17 API tests, 167 in total.
+- **Live on the internet:** https://aerix-api-ndng.onrender.com (docs at `/docs`). All 14 endpoints answer with real data from Hopsworks.
+- **Speed online:** a repeat answer reaches Lahore in about a quarter of a second, and most of that is the trip to Frankfurt. After sleeping, the free server takes about 15–60 seconds to wake up.
+- **Problem found and fixed:** the name `aerix-api` was already taken on Render, so our address got `-ndng` at the end. We first kept testing the other person's address, which never answered.
+- **Deploys itself:** every merge to `main` updates the API automatically (`render.yaml`).
