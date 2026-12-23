@@ -351,6 +351,20 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Cost:** about one extra Groq call per hour per ongoing hazard (~24/day for the winter AQI alert), well inside the free tier.
 - **Alternative:** template wording for ongoing alerts. It's cheaper, but the dashboard would show "template" all winter, as if the AI had failed.
 
+### 2026-12-24: Dashboard stack and data loading (`web/`)
+- **Stack:** Next.js 16 App Router, TypeScript, Tailwind 4, shadcn/ui (Base UI flavour), Recharts 3, next-themes. All from the spec; current major versions.
+- **All API calls run on the server** and are cached with `"use cache"` + `cacheLife`. A good answer is kept for 10 minutes, then refreshed in the background, and can be served for up to a week. A failed answer is cached for seconds only, which turns that section into request-time rendering, so it recovers by itself. The browser never calls the API, so CORS and the API's cold start never block a page.
+- **Why:** Render's free API sleeps after 15 idle minutes and takes 15–60 s to wake. With this cache, visitors get the last good page at once.
+- **Every section has its own `<Suspense>` boundary** and returns a `Result` value instead of throwing, so one slow or failed endpoint can't blank the page. The Today page falls back to `latest.json` on the `data` branch.
+- **Fetch timeout is 20 s**, kept below Next's 54 s prerender limit.
+- **Charts follow one palette:** blue for forecasts, orange for actual values and gusts, a translucent blue band for P10–P90 and a blue sequential ramp for the heatmap (reversed in dark mode).
+  - Status colours are used only for state, always with an icon and a label.
+  - EPA/WHO colours appear only on the AQI and UV category chips and the category chart, next to their names.
+  - Charts never use two y-axes, so rain chance and rain amount are separate tabs.
+- **Alternatives:**
+  - Client-side fetching (SWR): this would hit the sleeping API from every browser and need CORS.
+  - ISR with `revalidate`: replaced by Cache Components in Next 16.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

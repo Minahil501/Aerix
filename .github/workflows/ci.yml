@@ -29,6 +29,29 @@ jobs:
       - name: Pytest
         run: uv run pytest
 
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Typecheck
+        run: npx next typegen && npx tsc --noEmit
+      - name: Build
+        # Prerenders the pages against the live API (falls back cleanly if it is asleep).
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
   docker-build:
     runs-on: ubuntu-latest
     strategy:
@@ -41,6 +64,9 @@ jobs:
           - name: api
             dockerfile: api/Dockerfile
             context: .
+          - name: web
+            dockerfile: web/Dockerfile
+            context: web
     steps:
       - uses: actions/checkout@v4
       - name: Build ${{ matrix.name }} image

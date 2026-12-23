@@ -9,7 +9,7 @@
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
 | 5 | Drift Agent | ✅ Done | 2026-12-22 |
 | 6 | FastAPI | ✅ Done | 2026-12-24 |
-| 7 | Next.js frontend | ⬜ Not started | |
+| 7 | Next.js frontend | 🟡 Built, waiting for Vercel deploy | 2026-12-24 |
 | 8 | Report, README, polish | ⬜ Not started | |
 
 ## Phase 0 checklist
@@ -108,6 +108,23 @@
 - [x] Accept: `docker compose up api` works locally (healthy, 159 MB RAM)
 - [x] Accept: deployed URL is live: https://aerix-api-ndng.onrender.com (Render free, Frankfurt; all 14 endpoints 200 with Hopsworks data on 24 Dec; cached answers 240–280 ms end to end from Lahore incl. TLS, `/health` alone 255 ms)
 - [x] Tests: 167 pass; ruff clean
+
+## Phase 7 checklist
+
+- [x] `web/`: Next.js 16 (App Router), TypeScript, Tailwind 4, shadcn/ui, Recharts; light and dark themes
+- [x] `/` Today: current conditions with EPA AQI category, active alert banner, six forecast cards (24h charts with P10–P90 bands; rain chance/amount, wind speed + gusts), news-style report
+- [x] `/alerts` Agent Activity: active alerts by audience (public, sensitive groups, outdoor workers), 7-day history, alert rules
+- [x] `/insights`: model comparison vs naive and climatology, every family's RMSE, SHAP global + one forecast explained per metric, EDA (daily/seasonal cycles, AQI hour×month heatmap, AQI categories by month, smog season, rain)
+- [x] `/system`: pipeline health tiles, forecast vs actual (7 days), PSI and MAE-ratio scores vs thresholds, drift events, failed/rejected/fallback AI calls with details
+- [x] `/about`: how it works, data sources, stack
+- [x] Loading skeletons per section (`Suspense`), friendly error per section, page-level error and 404 pages
+- [x] Server-side data with `"use cache"` (10 min, background refresh; failures cached for seconds); Today falls back to `latest.json`
+- [x] Responsive (checked at 500 px and 1280 px), PKT times throughout
+- [x] `web/Dockerfile` (standalone), `web` service in `docker-compose.yml`, CI: lint + typecheck + build + docker build
+- [x] `npm run lint`, `tsc`, `npm run build` pass; standalone server serves every page (200, 20–70 ms)
+- [ ] Accept: deployed on Vercel, every page renders with live API data
+- [ ] Accept: Lighthouse performance ≥ 80 on `/`
+- [ ] Accept: `docker compose up` runs api + web locally (blocked locally: C: drive full; CI builds the image)
 
 ## Final requirements (section 2)
 

@@ -123,3 +123,34 @@
   - Then each save to Hopsworks took ~10 minutes, because every save also started a copy job on Hopsworks' busy free servers. Four saves didn't fit in the 25-minute limit.
   - Now the saves only send the data, and Hopsworks runs the copy job by itself once an hour (at :35). A run should take about 8–10 minutes again.
 - **Tests:** 5 new tests, 172 in total, all passing.
+
+## Phase 7 (built; going live on Vercel)
+
+- **The dashboard is built:** a website in `web/` that shows everything the system does, in light and dark mode, on phones and computers.
+- **Five pages:**
+  - **Today:**
+    - Lahore right now: the AQI with its colour and category, plus temperature, humidity, wind, UV and the pollutants.
+    - The most serious active alert.
+    - Six forecast cards with 24-hour charts, where the shaded area is where the value should land 8 times out of 10.
+    - The AI-written weather report.
+  - **Alerts:**
+    - Active alerts, worded for the public, sensitive groups and outdoor workers.
+    - The last 7 days of alerts.
+    - The rules that decide them.
+  - **Insights:**
+    - How each model beats the "same as yesterday" baseline.
+    - What drives each forecast (SHAP).
+    - Charts from the data analysis: daily and seasonal cycles, a month × hour AQI heatmap and the winter smog season.
+  - **System:**
+    - Pipeline health: data age, hourly runs and AI success rate.
+    - Forecast vs what actually happened.
+    - Drift scores against their thresholds, and drift events.
+    - AI calls that failed or fell back to templates.
+  - **About:** how it works and where the data comes from.
+- **Fast even when the API sleeps:** the website keeps the last good answer for 10 minutes and refreshes it in the background. If the API is down, the Today page uses the hourly `latest.json` snapshot.
+- **One slow part can't break a page:** each section loads on its own and shows a short "try again in a moment" message if its data didn't arrive.
+- **Container:**
+  - `web/Dockerfile` added.
+  - `docker compose up --build` runs the API and the dashboard together.
+  - CI now lints, type-checks and builds the website and its image.
+- **Checked:** lint, type check and production build pass, and every page loads in 20–70 ms from the built server. Screenshots were checked on desktop, on a phone-sized screen and in dark mode.
