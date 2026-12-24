@@ -297,12 +297,23 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - All 14 endpoints returned 200 with `meta.source=hopsworks`.
 
 ### 2026-12-25: `/forecast/latest` serves the newer of Hopsworks and `latest.json`
-- **Found:** on 24 Dec, the dashboard showed a run 6.4 h old (12:00 UTC), while `latest.json` already held the 17:00 run. Hopsworks reads go through the offline store, which a materialization job updates only every few hours. The API trusted Hopsworks whenever it answered.
+- **Found:** on 24 Dec, the dashboard showed a run 6.4 h old (12:00 UTC), while `latest.json` already held the 17:00 run. Hopsworks reads go through the offline store, which is updated by materialization jobs that were running hours late (see "Agent logs are materialized on an hourly Hopsworks schedule"). The API trusted Hopsworks whenever it answered.
 - **Decision:** `ApiService.latest()` reads both, from cache, and serves the run with the later `issued_at`. Its `meta.note` names the newest run Hopsworks has. Either source alone still works. `/report/latest`, `/alerts?active=true` and `/system` use the same answer.
 - **Not changed:** forecast history, alert history, drift events and the AI call log still come from Hopsworks only, so they can lag a few hours. That is fine for 7-day charts.
 - **Alternatives:**
   - Reading Hopsworks' online store: it holds only the newest row per key, and the agent tables are offline-only.
   - Writing the runs to a second database: the spec allows Hopsworks as the only database.
+
+### 2026-12-25: Agent logs are materialized on an hourly Hopsworks schedule
+- **Found:** from 23 Dec, about 2 of 3 hourly runs ended "cancelled". In the 24 Dec 18:05 run, the four agents finished in ~2 min. Then each Hopsworks insert took ~10 min: 216 ledger rows took 10 min, and 7 drift rows took 9 min. The `agent_runs` insert was then killed by the job's 25-minute limit.
+- **Why:** each insert sends the rows (seconds) and then starts the group's materialization job, which copies them to the offline store. Starting that job on the shared free cluster had become slow. Those queued jobs are also why Hopsworks reads lagged the runs by hours.
+- **Decision:** `write_run` inserts with `start_offline_materialization=False`. Each agent log group's materialization job is scheduled once on Hopsworks' own scheduler: every hour at :35 (`log_materialization_cron`), after the run has written.
+  - If the schedule can't be set, the insert starts the job itself, as before.
+  - The run state is written first, and each insert logs its duration.
+- **Not changed:** the ingestion groups still start the job with each insert, because the agents need the newest hour readable right after ingestion.
+- **Alternatives:**
+  - A longer job timeout: runs would overlap the next hour.
+  - Parallel inserts: still about 10 min.
 
 ### 2026-12-25: Ongoing alerts are re-worded when their facts change
 - **Found:** an alert's wording was written only when it was published (new, escalated, or a 6-hourly reminder). In between, "ongoing" alerts reused the old message, so on 24 Dec the dashboard said "AQI 318 at 11:00" while the forecast peak was 331 at 00:00.
