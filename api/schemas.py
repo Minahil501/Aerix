@@ -114,6 +114,7 @@ class AgentCallsResponse(BaseModel):
     meta: Meta
     days: int
     status: str | None
+    agent: str | None = None
     counts: dict[str, int] = Field(description="Calls per status over the whole window")
     mean_latency_ms: dict[str, float] = Field(description="Mean latency per model (ok calls)")
     calls: list[AgentCall]

@@ -199,7 +199,7 @@ const RULES: [string, string, string][] = [
 
 function Rules() {
   return (
-    <Section title="How alerts are decided" description="Thresholds follow US EPA (AQI), WHO (UV) and NOAA (heat index); the rain, humid-heat and wind rules were set from two years of Lahore data (see docs/decisions.md).">
+    <Section id="rules" title="How alerts are decided" description="Thresholds follow US EPA (AQI), WHO (UV) and NOAA (heat index); the rain, humid-heat and wind rules were set from two years of Lahore data (see docs/decisions.md).">
       <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
         <Table>
           <TableHeader>

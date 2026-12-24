@@ -320,6 +320,19 @@ def test_runs_newest_first_with_actions_and_reports(hops) -> None:
     assert oldest["actions"] == ["forecast: done"]
 
 
+def test_a_rerun_of_the_same_hour_is_listed_once() -> None:
+    class RerunReader(FakeReader):
+        def runs(self, since):
+            first = _state(1)
+            rerun = first.model_copy(update={"issued_at": first.issued_at + timedelta(minutes=30)})
+            return [_state(2), first, rerun]
+
+    client, _ = _client(RerunReader())
+    runs = client.get("/runs").json()["runs"]
+    assert [r["run_id"] for r in runs][-2:] == ["run-1", "run-2"]
+    assert len({r["run_id"] for r in runs}) == len(runs)
+
+
 def test_runs_put_a_newer_latest_json_run_on_top() -> None:
     newer = _state(0).model_copy(update={"run_id": "run-new", "issued_at": NOW + HOUR})
     client, _ = _client(FakeReader(), latest=lambda: ApiService.snapshot_from([newer], NOW))
@@ -374,6 +387,10 @@ def test_agent_calls_failure_log_and_counts(hops) -> None:
     only_failed = client.get("/agent-calls", params={"status": "failed"}).json()
     assert [c["call_id"] for c in only_failed["calls"]] == ["c2"]
     assert client.get("/agent-calls", params={"status": "bad"}).status_code == 422
+    alert = client.get("/agent-calls", params={"agent": "alert"}).json()
+    assert alert["agent"] == "alert" and len(alert["calls"]) == 3
+    report = client.get("/agent-calls", params={"agent": "report"}).json()
+    assert report["calls"] == [] and sum(report["counts"].values()) == 0
 
 
 def test_system_health_summary(hops) -> None:

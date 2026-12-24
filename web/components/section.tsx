@@ -21,7 +21,9 @@ export function Section({
   action,
   children,
   className,
+  id,
 }: {
+  id?: string;
   title: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
@@ -29,7 +31,7 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cn("space-y-3", className)}>
+    <section id={id} className={cn("scroll-mt-24 space-y-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="space-y-0.5">
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>

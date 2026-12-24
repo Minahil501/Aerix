@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { type Area, HOME, NAV, type NavItem } from "@/lib/nav";
+import { type Area, HOME, NAV, type NavItem, navItemFor } from "@/lib/nav";
 import { toggleCollapsed, useCollapsed, useRail } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +67,7 @@ export function SidebarNav({ area, onNavigate, forceFull = false }: { area: Area
               item={item}
               rail={rail}
               onNavigate={onNavigate}
-              active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
+              active={navItemFor(pathname)?.href === item.href}
             />
           ))}
         </div>

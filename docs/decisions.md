@@ -396,6 +396,25 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - A password (Vercel env var): reviewers would need it from the README.
   - A hidden link: easy to miss in grading.
 
+### 2026-12-25: Today shows conditions and advice; each agent gets its own console page
+- **Owner's request:** weather visuals that show the conditions, a dashboard of readings and recommendations, the charts on their own page, a page per agent, and an easy switch to the console.
+- **Weather scene (Today):** an animated sky drawn in CSS/SVG, with no photos or stock art. Every layer follows a reading:
+  - haze: AQI
+  - sun glow: UV
+  - clouds and rain: humidity, rain now and the rain chance in the next 3 h
+  - wind streaks: wind speed and direction
+  - day, night and dusk: the time in Lahore
+  A caption names the readings behind it, and the animations stop under `prefers-reduced-motion`.
+- **Recommendations are fixed rules, not AI**, and the page says so. They cover the best 2-hour daytime window scored by AQI, UV, rain, gusts, heat and cold, plus mask, clothing, sun, umbrella and wind tips. Each one states the numbers it comes from.
+- **Charts:** the 24-hour charts moved to "Next 24 Hours" (`/forecast`). Today keeps the metric cards, each with a 7-day sparkline of measured values, and an hourly strip.
+- **Agent pages:** the console now has Agent Activity (run by run) and Forecast, Alert, Report and Drift Agent pages. Each page shows:
+  - what the agent reads, does and writes; the connectors animate only while GitHub reports the `agents` job in progress
+  - its recent decisions from `/runs`
+  - for Alert and Report, its own AI calls, via the new `agent=` filter on `/agent-calls`
+- **Moved:** System Health keeps the pipeline health and failed AI calls. Forecast vs actual moved to the Forecast Agent page, and drift to the Drift Agent page.
+- **Switch:** a Public / Console switch sits in the top bar on every page.
+- **Found:** some hours have two `agent_runs` rows with the same `run_id` (a re-run of that hour). The API now keeps the newer copy.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

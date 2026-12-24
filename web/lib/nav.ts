@@ -10,6 +10,8 @@ import {
   ShieldAlert,
   Sparkles,
   TrendingUp,
+  TrendingUpDown,
+  Bell,
   Bot,
   Workflow,
 } from "lucide-react";
@@ -44,8 +46,16 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { href: "/admin/system", label: "System Health", icon: Activity, description: "Freshness, run success, AI calls and failures" },
       { href: "/admin/pipeline", label: "Pipeline Monitor", icon: Workflow, description: "Ingestion, agents and training on GitHub Actions" },
-      { href: "/admin/agents", label: "Agent Activity", icon: Bot, description: "What each agent did in every hourly run" },
-      { href: "/admin/drift", label: "Drift Monitoring", icon: TrendingUp, description: "Data drift (PSI) and model drift (error ratio)" },
+    ],
+  },
+  {
+    label: "Agents",
+    items: [
+      { href: "/admin/agents", label: "Agent Activity", icon: Bot, description: "All four agents, run by run" },
+      { href: "/admin/agents/forecast", label: "Forecast Agent", icon: TrendingUp, description: "24-hour forecasts from the registry's best models" },
+      { href: "/admin/agents/alert", label: "Alert Agent", icon: Bell, description: "Rule-based hazard alerts with AI wording" },
+      { href: "/admin/agents/report", label: "Report Agent", icon: FileText, description: "News-style reports, AI-written and number-checked" },
+      { href: "/admin/agents/drift", label: "Drift Agent", icon: TrendingUpDown, description: "Data drift (PSI), model drift (error ratio) and retraining" },
     ],
   },
   {
@@ -65,6 +75,8 @@ export const NAV_ITEMS = (Object.keys(NAV) as Area[]).flatMap((area) =>
 );
 
 export const navItemFor = (pathname: string) =>
-  NAV_ITEMS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  NAV_ITEMS.filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)).sort(
+    (a, b) => b.href.length - a.href.length,
+  )[0];
 
 export const areaOf = (pathname: string): Area => (pathname.startsWith("/admin") ? "admin" : "public");

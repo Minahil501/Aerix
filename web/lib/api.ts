@@ -82,6 +82,8 @@ export const getAlertHistory = (days = 7) =>
   api<AlertsResponse>(`/alerts?active=false&days=${days}`);
 export const getAgentCalls = (days = 7) =>
   api<AgentCallsResponse>(`/agent-calls?status=not_ok&days=${days}`);
+export const getAgentCallsFor = (agent: "alert" | "report", days = 7) =>
+  api<AgentCallsResponse>(`/agent-calls?agent=${agent}&days=${days}`);
 export const getHistory = (metric: string, days = 7) =>
   api<HistoryResponse>(`/forecast/history?metric=${encodeURIComponent(metric)}&days=${days}`);
 export const getExplain = (target: string) =>

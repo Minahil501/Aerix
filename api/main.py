@@ -131,9 +131,12 @@ def create_app(service: ApiService | None = None, warm: bool = True) -> FastAPI:
     def agent_calls(
         status: Literal["ok", "failed", "rejected", "fallback", "not_ok"] | None = None,
         days: Days = cfg.default_days,
+        agent: Annotated[
+            Literal["alert", "report"] | None, Query(description="Only this agent's calls")
+        ] = None,
     ) -> AgentCallsResponse:
         """LLM call log. ``status=not_ok`` is the failure log (everything except ok)."""
-        return svc.calls(status, days)
+        return svc.calls(status, days, agent=agent)
 
     @app.get("/models", tags=["models"])
     def models() -> ModelsResponse:
