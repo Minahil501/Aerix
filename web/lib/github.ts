@@ -45,7 +45,7 @@ export type PipelineRun = {
   started_at: string;
   updated_at: string;
   url: string;
-  /** Only filled for runs that are not finished. */
+  /** Filled for runs that are not finished and for the newest finished run of each workflow. */
   jobs: PipelineJob[] | null;
 };
 
@@ -99,6 +99,16 @@ async function gh<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+const jobsOf = async (runId: number): Promise<PipelineJob[]> =>
+  (await gh<{ jobs: GhJob[] }>(`/runs/${runId}/jobs`)).jobs.map((j) => ({ ...step(j), steps: (j.steps ?? []).map(step) }));
+
+/** Jobs of a finished run never change, so they are kept for days: one call per new finished run. */
+async function finishedJobs(runId: number): Promise<PipelineJob[]> {
+  "use cache";
+  cacheLife("days");
+  return jobsOf(runId);
+}
+
 export async function getPipelineStatus(): Promise<Result<PipelineStatus>> {
   "use cache";
   try {
@@ -111,12 +121,7 @@ export async function getPipelineStatus(): Promise<Result<PipelineStatus>> {
     const recent: PipelineRun[] = await Promise.all(
       runs.map(async (r) => {
         const done = r.status === "completed";
-        const jobs = done
-          ? null
-          : (await gh<{ jobs: GhJob[] }>(`/runs/${r.id}/jobs`)).jobs.map((j) => ({
-              ...step(j),
-              steps: (j.steps ?? []).map(step),
-            }));
+        const jobs = done ? null : await jobsOf(r.id);
         return {
           id: r.id,
           workflow: r.name,
@@ -136,6 +141,12 @@ export async function getPipelineStatus(): Promise<Result<PipelineStatus>> {
     for (const run of recent) {
       if (run.status === "completed" && !last[run.workflow]) last[run.workflow] = run;
     }
+    // The newest finished run of each workflow also gets its jobs, so each stage shows its own result.
+    await Promise.all(
+      Object.values(last).map(async (run) => {
+        run.jobs = await finishedJobs(run.id).catch(() => null);
+      }),
+    );
     cacheLife({ stale: 30, revalidate: 60, expire: 600 });
     return {
       ok: true,

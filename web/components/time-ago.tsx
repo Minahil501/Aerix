@@ -12,7 +12,8 @@ const subscribe = (tick: () => void) => {
 const nowMinute = () => Math.floor(Date.now() / 60_000);
 
 function relative(iso: string, minute: number): string {
-  const mins = Math.round(minute - toDate(iso).getTime() / 60_000);
+  // Both sides are whole minutes, so a time a few seconds old never reads "in 1 min".
+  const mins = minute - Math.floor(toDate(iso).getTime() / 60_000);
   const future = mins < 0;
   const m = Math.abs(mins);
   const text = m < 1 ? "just now" : m < 60 ? `${m} min` : m < 48 * 60 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} days`;
