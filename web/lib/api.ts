@@ -14,6 +14,7 @@ import type {
   LatestResponse,
   ModelsResponse,
   Result,
+  RunsResponse,
   Snapshot,
   SystemResponse,
 } from "./types";
@@ -74,6 +75,7 @@ export async function getLatest(): Promise<Result<LatestResponse>> {
 }
 
 export const getSystem = () => api<SystemResponse>("/system");
+export const getRuns = (days = 7) => api<RunsResponse>(`/runs?days=${days}`);
 export const getModels = () => api<ModelsResponse>("/models");
 export const getDrift = (days = 7) => api<DriftResponse>(`/drift?days=${days}`);
 export const getAlertHistory = (days = 7) =>

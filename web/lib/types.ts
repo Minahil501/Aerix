@@ -67,6 +67,7 @@ export interface Snapshot {
   model_versions: Record<string, string>;
   drift_scores: Record<string, number>;
   errors: string[];
+  actions?: string[];
 }
 
 export interface LatestResponse {
@@ -226,3 +227,34 @@ export interface SystemResponse {
 
 /** A fetch that can fail without throwing (failures are expected: the free API sleeps). */
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export interface RunAlert {
+  hazard: string;
+  level: string;
+  label: string;
+  severity: number;
+  status: "new" | "escalated" | "reminder" | "ongoing";
+  published: boolean;
+  peak_value: number;
+  peak_time: string;
+  unit: string;
+  wording_source: string | null;
+}
+
+export interface RunSummary {
+  run_id: string;
+  issued_at: string;
+  snapshot_time: string | null;
+  model_versions: Record<string, string>;
+  alerts: RunAlert[];
+  report: Report | null;
+  drift_scores: Record<string, number>;
+  actions: string[];
+  errors: string[];
+}
+
+export interface RunsResponse {
+  meta: Meta;
+  days: number;
+  runs: RunSummary[];
+}

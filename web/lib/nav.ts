@@ -24,7 +24,7 @@ export const PUBLIC_NAV: NavGroup[] = [
     label: "Weather",
     items: [
       { href: "/today", label: "Today", icon: LayoutDashboard, description: "Lahore right now and the next 24 hours" },
-      { href: "/forecast", label: "Forecast", icon: CalendarRange, description: "Hour-by-hour forecasts with uncertainty" },
+      { href: "/forecast", label: "Next 24 Hours", icon: CalendarRange, description: "Hour-by-hour forecast charts with likely ranges" },
       { href: "/alerts", label: "Alerts", icon: ShieldAlert, description: "Health and safety alerts for Lahore" },
       { href: "/reports", label: "AI Weather Reports", icon: FileText, description: "News-style weather reports written by AI" },
     ],

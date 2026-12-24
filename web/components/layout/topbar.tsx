@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 import { type Area, navItemFor } from "@/lib/nav";
 
+import { AreaSwitch } from "./area-switch";
 import { MobileNav } from "./mobile-nav";
 import { PipelinePill } from "./pipeline-pill";
 import { PktClock } from "./pkt-clock";
@@ -35,6 +36,7 @@ export function Topbar({ area, status }: { area: Area; status: React.ReactNode }
           <PktClock className="hidden text-xs text-muted-foreground tabular lg:block" />
           {status}
           <PipelinePill area={area} />
+          <AreaSwitch area={area} />
         </div>
       </div>
     </header>

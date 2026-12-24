@@ -81,6 +81,28 @@
 
   --animate-flow: flow 1.6s linear infinite;
   --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  --animate-drift: drift 120s linear infinite;
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  --animate-streak: streak 4s linear infinite;
+  --animate-rain: rain 0.9s linear infinite;
+  @keyframes drift {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.9; }
+  }
+  @keyframes streak {
+    from { transform: translateX(-10rem); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    to { transform: translateX(110vw); opacity: 0; }
+  }
+  @keyframes rain {
+    from { transform: translateY(0); }
+    to { transform: translateY(32rem); }
+  }
   @keyframes flow {
     to { stroke-dashoffset: -20; }
   }
@@ -190,5 +212,6 @@
 .tabular { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-flow, .animate-pulse-ring, .animate-spin, .animate-pulse { animation: none !important; }
+  .animate-flow, .animate-pulse-ring, .animate-spin, .animate-pulse,
+  .animate-drift, .animate-twinkle, .animate-streak, .animate-rain { animation: none !important; }
 }

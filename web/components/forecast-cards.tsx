@@ -31,6 +31,15 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+const ANCHOR: Record<string, [string, string]> = {
+  "Air quality": ["aqi", "var(--m-aqi)"],
+  Temperature: ["temperature", "var(--m-temp)"],
+  Rain: ["rain", "var(--m-rain)"],
+  Humidity: ["humidity", "var(--m-humidity)"],
+  "UV index": ["uv", "var(--m-uv)"],
+  Wind: ["wind", "var(--m-wind)"],
+};
+
 function MetricCard({
   icon: Icon,
   title,
@@ -38,17 +47,18 @@ function MetricCard({
   stats,
   children,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   title: string;
   subtitle: React.ReactNode;
   stats: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const [id, color] = ANCHOR[title] ?? [undefined, undefined];
   return (
-    <Card className="min-w-0">
+    <Card className="min-w-0 scroll-mt-24" id={id}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Icon className="size-4 text-muted-foreground" aria-hidden />
+          <Icon className="size-4" style={{ color }} aria-hidden />
           {title}
         </CardTitle>
         <CardDescription>{subtitle}</CardDescription>
