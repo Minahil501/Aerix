@@ -1,6 +1,7 @@
 """Builds every API answer from Hopsworks (cached), with fallbacks when Hopsworks is down.
 
-* Forecast, report, active alerts and drift scores fall back to ``latest.json``.
+* Forecast, report, active alerts and drift scores come from the newer of Hopsworks and
+  ``latest.json`` (Hopsworks reads lag the runs by hours), or from either alone.
 * Models, SHAP and EDA come from files bundled with the API (registry versions when reachable).
 * History, alert history and LLM calls need Hopsworks and answer 503 without it.
 
@@ -155,19 +156,38 @@ class ApiService:
         )
 
     def latest(self) -> LatestResponse:
-        """Newest run from Hopsworks, else the published ``latest.json``."""
+        """The newer of Hopsworks' newest run and the published ``latest.json``.
+
+        Hopsworks reads lag the agent runs by hours (rows reach the offline store through a
+        periodic materialization job), while ``latest.json`` is pushed at the end of every
+        run. So both are read and the newer run wins; either one alone is enough.
+        """
+        hops: LatestResponse | None = None
         try:
             runs, fetched = self._runs(RECENT_DAYS)
             if not runs:
                 raise UnavailableError(f"no agent runs in the last {RECENT_DAYS} days")
             data = self.snapshot_from(runs, self.now())
-            return LatestResponse(meta=Meta(source="hopsworks", fetched_at=fetched), data=data)
+            hops = LatestResponse(meta=Meta(source="hopsworks", fetched_at=fetched), data=data)
         except UnavailableError as error:
-            data, fetched = self._latest_json()
-            note = f"Hopsworks unavailable ({error}); serving latest.json"
-            return LatestResponse(
-                meta=Meta(source="latest.json", fetched_at=fetched, note=note), data=data
+            hops_error = error
+        try:
+            snapshot, fetched = self._latest_json()
+        except UnavailableError:
+            if hops is None:
+                raise
+            return hops
+        if hops is not None and hops.data.issued_at >= snapshot.issued_at:
+            return hops
+        if hops is not None:
+            note = (
+                f"Hopsworks is behind (newest run there: {hops.data.run_id}); serving latest.json"
             )
+        else:
+            note = f"Hopsworks unavailable ({hops_error}); serving latest.json"
+        return LatestResponse(
+            meta=Meta(source="latest.json", fetched_at=fetched, note=note), data=snapshot
+        )
 
     def report(self) -> ReportResponse:
         latest = self.latest()

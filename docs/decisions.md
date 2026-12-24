@@ -296,6 +296,24 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - Cached answers: 240–280 ms end to end from Lahore, including a new TLS connection. `/health`, which does no work, takes 255 ms, so nearly all of it is the network route; the server's own time is tens of ms.
   - All 14 endpoints returned 200 with `meta.source=hopsworks`.
 
+### 2026-12-25: `/forecast/latest` serves the newer of Hopsworks and `latest.json`
+- **Found:** on 24 Dec, the dashboard showed a run 6.4 h old (12:00 UTC), while `latest.json` already held the 17:00 run. Hopsworks reads go through the offline store, which a materialization job updates only every few hours. The API trusted Hopsworks whenever it answered.
+- **Decision:** `ApiService.latest()` reads both, from cache, and serves the run with the later `issued_at`. Its `meta.note` names the newest run Hopsworks has. Either source alone still works. `/report/latest`, `/alerts?active=true` and `/system` use the same answer.
+- **Not changed:** forecast history, alert history, drift events and the AI call log still come from Hopsworks only, so they can lag a few hours. That is fine for 7-day charts.
+- **Alternatives:**
+  - Reading Hopsworks' online store: it holds only the newest row per key, and the agent tables are offline-only.
+  - Writing the runs to a second database: the spec allows Hopsworks as the only database.
+
+### 2026-12-25: Ongoing alerts are re-worded when their facts change
+- **Found:** an alert's wording was written only when it was published (new, escalated, or a 6-hourly reminder). In between, "ongoing" alerts reused the old message, so on 24 Dec the dashboard said "AQI 318 at 11:00" while the forecast peak was 331 at 00:00.
+- **Decision:**
+  - An ongoing alert keeps its stored wording only while the facts it states (level, peak value and time, first and last hour) are unchanged.
+  - When they change, the Alert Agent re-words it through `call_llm`, with the same fallback chain and grounding check.
+  - It is **not** re-published: the status stays `ongoing`, no report is triggered, and the 6-hour reminder rule is unchanged.
+  - `alert_history` now keeps the publication time from the last published alert and the wording (with its facts) from the newest run.
+- **Cost:** about one extra Groq call per hour per ongoing hazard (~24/day for the winter AQI alert), well inside the free tier.
+- **Alternative:** template wording for ongoing alerts. It's cheaper, but the dashboard would show "template" all winter, as if the AI had failed.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
