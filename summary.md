@@ -118,4 +118,8 @@
 - **Ongoing alerts showed old numbers** (e.g. "AQI 318" when the forecast said 331).
   - Now an ongoing alert gets new AI wording whenever its peak, timing or level changes.
   - It is still not re-published: no new notification and no extra report.
-- **Tests:** 4 new tests, 171 in total, all passing.
+- **Most hourly runs were being cancelled** (about 2 in 3 since 23 Dec).
+  - The agents themselves took 2 minutes.
+  - Then each save to Hopsworks took ~10 minutes, because every save also started a copy job on Hopsworks' busy free servers. Four saves didn't fit in the 25-minute limit.
+  - Now the saves only send the data, and Hopsworks runs the copy job by itself once an hour (at :35). A run should take about 8–10 minutes again.
+- **Tests:** 5 new tests, 172 in total, all passing.

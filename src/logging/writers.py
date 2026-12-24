@@ -8,14 +8,19 @@ group, every row carrying the run's ``run_id``:
 * ``drift_log``: drift events (PK event_id), one row per check over its threshold.
 * ``agent_runs``: the full agent state of each run (PK run_id), which is also where past
   alerts and reports are read back from.
+
+Inserts only send the rows. Copying them to the offline store (Hopsworks' materialization
+job) runs hourly on Hopsworks' scheduler, because starting the job on every insert took ~10
+minutes each on the free cluster and pushed the hourly run past its time limit.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import pandas as pd
@@ -153,28 +158,54 @@ def run_row(state: AgentState) -> AgentRunRow:
     )
 
 
+def ensure_materialization_schedule(group: Any, cron: str) -> bool:
+    """Make Hopsworks materialize ``group`` on ``cron``. False if that could not be set up."""
+    try:
+        job = group.materialization_job
+        current = job.job_schedule
+        if current is None or current.cron_expression != cron or not current.enabled:
+            job.schedule(cron_expression=cron, start_time=datetime.now(UTC))
+            logger.info("Scheduled the materialization of %s: %s", group.name, cron)
+        return True
+    except Exception as error:  # noqa: BLE001 - fall back to materializing with the insert
+        logger.warning("Could not schedule the materialization of %s (%s)", group.name, error)
+        return False
+
+
 def write_run(
     fs: Any,
     state: AgentState,
     calls: list[CallRecord],
     drift_events: list[DriftEvent] | None = None,
 ) -> dict[str, int]:
-    """Insert everything a run produced, one insert per group. Returns rows per group."""
+    """Insert everything a run produced, one insert per group. Returns rows per group.
+
+    The run state goes first: it is what the API and the next run read back.
+    """
     specs = group_specs()
+    cron = CONFIG.feature_store.log_materialization_cron
     batches: dict[str, list[BaseModel]] = {
+        "runs": [run_row(state)],
         "ledger": list(ledger_rows(state)),
         "calls": list(calls),
         "drift": list(drift_events or []),
-        "runs": [run_row(state)],
     }
     written = {}
     for key, rows in batches.items():
         if not rows:
             continue
         group = feature_group(fs, specs[key])
-        group.insert(to_frame(rows), write_options={"wait_for_job": False})
+        scheduled = ensure_materialization_schedule(group, cron)
+        options = {"wait_for_job": False, "start_offline_materialization": not scheduled}
+        started = time.perf_counter()
+        group.insert(to_frame(rows), write_options=options)
         written[specs[key].name] = len(rows)
-        logger.info("Inserted %s rows into %s", len(rows), specs[key].name)
+        logger.info(
+            "Inserted %s rows into %s in %.1fs",
+            len(rows),
+            specs[key].name,
+            time.perf_counter() - started,
+        )
     return written
 
 
