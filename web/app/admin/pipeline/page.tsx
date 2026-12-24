@@ -5,5 +5,5 @@ import { ComingNext } from "@/components/empty-state";
 export const metadata: Metadata = { title: "Pipeline Monitor" };
 
 export default function Page() {
-  return <ComingNext href="/pipeline" now={[{ href: "/system", label: "System Health" }]} />;
+  return <ComingNext href="/admin/pipeline" now={[{ href: "/admin/system", label: "System Health" }]} />;
 }

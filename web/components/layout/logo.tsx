@@ -19,11 +19,14 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+/** "AERIX" with its subtitle; the operations console says so in teal instead. */
+export function Wordmark({ console = false, className }: { console?: boolean; className?: string }) {
   return (
     <span className={cn("flex min-w-0 flex-col leading-none", className)}>
       <span className="text-[15px] font-semibold tracking-[0.18em]">AERIX</span>
-      <span className="mt-1 truncate text-[11px] text-muted-foreground">Weather Intelligence</span>
+      <span className={cn("mt-1 truncate text-[11px]", console ? "font-semibold tracking-wide text-brand-2" : "text-muted-foreground")}>
+        {console ? "Operations Console" : "Weather Intelligence"}
+      </span>
     </span>
   );
 }

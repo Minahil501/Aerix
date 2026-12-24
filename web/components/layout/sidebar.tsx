@@ -1,11 +1,11 @@
 "use client";
 
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ArrowLeft, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { NAV, type NavItem } from "@/lib/nav";
+import { type Area, HOME, NAV, type NavItem } from "@/lib/nav";
 import { toggleCollapsed, useCollapsed, useRail } from "@/lib/sidebar-state";
 import { cn } from "@/lib/utils";
 
@@ -50,12 +50,12 @@ function NavLink({ item, active, rail, onNavigate }: { item: NavItem; active: bo
 }
 
 /** Navigation groups; shared by the desktop sidebar and the mobile drawer. */
-export function SidebarNav({ onNavigate, forceFull = false }: { onNavigate?: () => void; forceFull?: boolean }) {
+export function SidebarNav({ area, onNavigate, forceFull = false }: { area: Area; onNavigate?: () => void; forceFull?: boolean }) {
   const pathname = usePathname();
   const rail = useRail() && !forceFull;
   return (
     <nav aria-label="Main" className="flex flex-col gap-5">
-      {NAV.map((group) => (
+      {NAV[area].map((group) => (
         <div key={group.label} className="flex flex-col gap-0.5">
           <p className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground/70 uppercase rail:hidden">
             {group.label}
@@ -76,8 +76,9 @@ export function SidebarNav({ onNavigate, forceFull = false }: { onNavigate?: () 
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ area }: { area: Area }) {
   const collapsed = useCollapsed();
+  const rail = useRail();
   return (
     <aside
       className={cn(
@@ -85,20 +86,31 @@ export function Sidebar() {
         "transition-[width] duration-200 ease-out rail:w-[4.25rem]",
       )}
     >
-      <Link href="/today" className="flex h-16 shrink-0 items-center gap-3 px-4 rail:justify-center rail:px-0" aria-label="Aerix, go to Today">
+      <Link
+        href={HOME[area]}
+        className="flex h-16 shrink-0 items-center gap-3 px-4 rail:justify-center rail:px-0"
+        aria-label={area === "admin" ? "Aerix operations console home" : "Aerix, go to Today"}
+      >
         <LogoMark />
-        <Wordmark className="rail:hidden" />
+        <Wordmark console={area === "admin"} className="rail:hidden" />
       </Link>
       <div className="flex-1 overflow-y-auto px-3 py-3 rail:px-2.5 [scrollbar-width:thin]">
-        <SidebarNav />
+        <SidebarNav area={area} />
       </div>
-      <div className="hidden shrink-0 border-t border-sidebar-border p-3 lg:block">
+      <div className={cn("flex shrink-0 flex-col gap-1 border-t border-sidebar-border p-3", area === "public" && "max-lg:hidden")}>
+        {area === "admin" ? (
+          <NavLink
+            item={{ href: "/today", label: "Back to public site", icon: ArrowLeft, description: "" }}
+            active={false}
+            rail={rail}
+          />
+        ) : null}
         <button
           type="button"
           onClick={toggleCollapsed}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="flex h-9 w-full items-center gap-3 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground rail:justify-center rail:px-0"
+          className="hidden h-9 w-full items-center gap-3 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground lg:flex rail:justify-center rail:px-0"
         >
           {collapsed ? <PanelLeftOpen className="size-[18px]" aria-hidden /> : <PanelLeftClose className="size-[18px]" aria-hidden />}
           <span className="rail:sr-only">Collapse</span>

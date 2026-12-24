@@ -5,7 +5,18 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    return [{ source: "/", destination: "/today", permanent: false }];
+    const moved = [
+      ["/", "/today"],
+      ["/admin", "/admin/system"],
+      ["/system", "/admin/system"],
+      ["/insights", "/admin/models"],
+      ["/analytics", "/patterns"],
+      ["/drift", "/admin/drift"],
+      ["/pipeline", "/admin/pipeline"],
+      ["/agents", "/admin/agents"],
+      ["/data", "/admin/data"],
+    ];
+    return moved.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   turbopack: {
     rules: {

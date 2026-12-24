@@ -383,6 +383,19 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - The shadcn `sidebar` block: heavier, and it needs a cookie, which would make every page render at request time.
   - Polling GitHub from the browser: every visitor would use up the unauthenticated limit.
 
+### 2026-12-25: Public site and operations console are separate
+- **Decision (owner):** the dashboard has two areas, each with its own sidebar.
+  - **Public:** Today, Forecast, Alerts, AI Weather Reports, Lahore Patterns (the EDA charts) and About.
+  - **Operations console** under `/admin`: System Health, Pipeline Monitor, Agent Activity, Drift Monitoring, Model Insights (models, SHAP) and Data & Feature Store. Its subtitle reads "Operations Console" in teal.
+- **Open, not locked:** the brief requires the public dashboard URL to show drift events, failed agent calls and SHAP, so reviewers must reach the console without a password.
+  - It is linked only from the public footer.
+  - It is kept out of search engines (`robots: noindex`).
+- **Public pipeline indicator:** the public top bar shows "Updating forecast" only while the hourly Ingest run really runs. The console shows the full status (run, job, last result).
+- **Old addresses redirect:** `/system`, `/insights`, `/analytics`, `/drift`, `/pipeline`, `/agents` and `/data` go to their new pages.
+- **Alternatives:**
+  - A password (Vercel env var): reviewers would need it from the README.
+  - A hidden link: easy to miss in grading.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

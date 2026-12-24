@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { SIDEBAR_INIT_SCRIPT } from "@/lib/sidebar-script";
 
 import "./globals.css";
@@ -25,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: SIDEBAR_INIT_SCRIPT }} />
       </head>
       <body>
-        <DashboardShell>{children}</DashboardShell>
+        {children}
       </body>
     </html>
   );

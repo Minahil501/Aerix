@@ -5,5 +5,5 @@ import { ComingNext } from "@/components/empty-state";
 export const metadata: Metadata = { title: "Agent Activity" };
 
 export default function Page() {
-  return <ComingNext href="/agents" now={[{ href: "/alerts", label: "Alerts" }, { href: "/system", label: "System Health" }]} />;
+  return <ComingNext href="/admin/agents" now={[{ href: "/admin/system", label: "System Health" }, { href: "/alerts", label: "Alerts" }]} />;
 }

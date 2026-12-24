@@ -14,13 +14,13 @@ import { getAgentCalls, getDrift, getHistory, getSystem } from "@/lib/api";
 import { fmtDayHour, fmtNumber, fmtPct, labelOf } from "@/lib/format";
 import type { CallStatus, DriftEvent } from "@/lib/types";
 
-export const metadata: Metadata = { title: "System" };
+export const metadata: Metadata = { title: "System Health" };
 
 export default function SystemPage() {
   return (
     <>
       <PageHeader
-        title="System"
+        title="System Health"
         description="Is the pipeline healthy, are the models still accurate, and what did the agents do? Everything here is read from the Hopsworks logs."
       />
       <div className="space-y-12">

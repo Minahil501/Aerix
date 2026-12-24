@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { TimeAgo } from "@/components/time-ago";
 import type { PipelineRun } from "@/lib/github";
+import type { Area } from "@/lib/nav";
 import { usePipelineStatus } from "@/lib/use-pipeline";
 import { cn } from "@/lib/utils";
 
@@ -21,9 +22,23 @@ export function RunningDot({ className }: { className?: string }) {
 const currentJob = (run: PipelineRun) =>
   run.jobs?.find((j) => j.status === "in_progress")?.name ?? (run.status === "queued" ? "queued" : null);
 
-/** Top bar pill: what the pipeline is doing right now, from the GitHub Actions API. */
-export function PipelinePill() {
+/** Top bar pill: what the pipeline is doing right now, from the GitHub Actions API.
+ *  Public visitors only see it while the hourly update really runs; the console sees it all. */
+export function PipelinePill({ area }: { area: Area }) {
   const status = usePipelineStatus();
+  if (area === "public") {
+    const updating = status?.ok && status.data.active.some((r) => r.workflow === "Ingest");
+    if (!updating) return null;
+    return (
+      <span
+        className="inline-flex h-8 items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-3 text-xs font-medium whitespace-nowrap"
+        title="The hourly update is running: new data, forecasts and alerts arrive in a few minutes"
+      >
+        <RunningDot />
+        <span className="max-sm:sr-only">Updating forecast</span>
+      </span>
+    );
+  }
   const base =
     "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors hover:bg-elevated";
   if (status === null) {
@@ -31,9 +46,11 @@ export function PipelinePill() {
   }
   if (!status.ok) {
     return (
-      <Link href="/pipeline" className={cn(base, "text-muted-foreground")} title={status.error}>
+      <Link href="/admin/pipeline" className={cn(base, "text-muted-foreground")} title={status.error}>
         <CircleDashed className="size-3.5" aria-hidden />
-        <span className="max-sm:sr-only">Pipeline status unavailable</span>
+        <span className="max-sm:sr-only">
+          {status.error.includes("rate limit") ? "GitHub limit reached, retrying" : "Pipeline status unavailable"}
+        </span>
       </Link>
     );
   }
@@ -42,7 +59,7 @@ export function PipelinePill() {
     const job = currentJob(active);
     return (
       <Link
-        href="/pipeline"
+        href="/admin/pipeline"
         className={cn(base, "border-brand/40 bg-brand/10 text-foreground")}
         title={`${active.workflow} run #${active.number} started`}
       >
@@ -57,7 +74,7 @@ export function PipelinePill() {
   const last = status.data.last.Ingest;
   if (!last) {
     return (
-      <Link href="/pipeline" className={cn(base, "text-muted-foreground")}>
+      <Link href="/admin/pipeline" className={cn(base, "text-muted-foreground")}>
         <CircleDashed className="size-3.5" aria-hidden />
         <span className="max-sm:sr-only">No recent runs</span>
       </Link>
@@ -66,7 +83,7 @@ export function PipelinePill() {
   const good = last.conclusion === "success";
   const Icon = good ? CircleCheck : last.conclusion === "failure" ? OctagonAlert : TriangleAlert;
   return (
-    <Link href="/pipeline" className={cn(base, "text-muted-foreground")} title={`Ingest run #${last.number}: ${last.conclusion}`}>
+    <Link href="/admin/pipeline" className={cn(base, "text-muted-foreground")} title={`Ingest run #${last.number}: ${last.conclusion}`}>
       <Icon className={cn("size-3.5", good ? "text-good" : last.conclusion === "failure" ? "text-critical" : "text-warning")} aria-hidden />
       <span className="max-sm:sr-only">
         <span className="text-foreground">{good ? "Pipeline idle" : `Last run ${last.conclusion}`}</span> ·{" "}
