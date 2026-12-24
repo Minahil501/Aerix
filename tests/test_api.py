@@ -263,6 +263,26 @@ def test_without_hopsworks_credentials_latest_json_is_served() -> None:
     assert client.get("/alerts").json()["alerts"][0]["alert"]["hazard"] == "aqi"
 
 
+def test_newer_latest_json_wins_over_lagging_hopsworks() -> None:
+    """Hopsworks reads lag the runs by hours; the hourly latest.json is then newer."""
+    newer = _state(0).model_copy(update={"run_id": "run-new", "issued_at": NOW + HOUR})
+    reader = FakeReader()
+    client, _ = _client(reader, latest=lambda: ApiService.snapshot_from([newer], NOW))
+    body = client.get("/forecast/latest").json()
+    assert body["meta"]["source"] == "latest.json" and body["data"]["run_id"] == "run-new"
+    assert "behind" in body["meta"]["note"] and "run-0" in body["meta"]["note"]
+    assert client.get("/system").json()["latest_run_id"] == "run-new"
+
+
+def test_hopsworks_answer_is_kept_when_latest_json_is_missing(hops) -> None:
+    def missing():
+        raise RuntimeError("no latest.json")
+
+    client, _ = _client(FakeReader(), latest=missing)
+    body = client.get("/forecast/latest").json()
+    assert body["meta"]["source"] == "hopsworks" and body["data"]["run_id"] == "run-0"
+
+
 def test_hopsworks_failure_falls_back_and_is_not_retried_at_once() -> None:
     reader = FakeReader(fail=True)
     client, _ = _client(reader)

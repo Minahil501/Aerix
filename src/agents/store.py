@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -12,6 +13,7 @@ import pandas as pd
 from src.agents.alert import PastAlert
 from src.agents.forecast import LoadedModel
 from src.agents.state import AgentState, Report
+from src.agents.templates import alert_facts
 from src.config import CONFIG
 from src.ingestion import feature_store
 from src.logging.writers import state_from_row
@@ -133,17 +135,24 @@ def recent_states(fs: Any, now: datetime) -> list[AgentState]:
 
 
 def alert_history(states: list[AgentState]) -> dict[str, PastAlert]:
-    """The last published alert of each hazard."""
+    """The last published alert of each hazard, with the newest wording of that hazard."""
     history: dict[str, PastAlert] = {}
     for state in states:
-        for alert in state.published_alerts:
-            history[alert.hazard] = PastAlert(
-                severity=alert.severity,
-                issued_at=state.issued_at,
-                first_issued_at=alert.first_issued_at or state.issued_at,
-                messages=alert.messages,
-                wording_source=alert.wording_source,
-            )
+        for alert in state.alerts:
+            wording = {
+                "messages": alert.messages,
+                "wording_source": alert.wording_source,
+                "wording_facts": alert_facts(alert) if alert.messages is not None else None,
+            }
+            if alert.published:
+                history[alert.hazard] = PastAlert(
+                    severity=alert.severity,
+                    issued_at=state.issued_at,
+                    first_issued_at=alert.first_issued_at or state.issued_at,
+                    **wording,
+                )
+            elif alert.hazard in history and alert.messages is not None:
+                history[alert.hazard] = replace(history[alert.hazard], **wording)
     return history
 
 

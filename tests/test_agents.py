@@ -10,7 +10,13 @@ import pandas as pd
 import pytest
 
 from src.agents import alert as alert_module
-from src.agents.alert import PastAlert, decide_status, find_hazards, heat_index_c
+from src.agents.alert import (
+    PastAlert,
+    decide_status,
+    find_hazards,
+    heat_index_c,
+    run_alerts,
+)
 from src.agents.forecast import LoadedModel
 from src.agents.graph import AgentContext, run_graph
 from src.agents.llm import LlmContext, allowed_numbers, call_llm, numbers_in, ungrounded
@@ -204,10 +210,23 @@ def _aqi_alert(value: float = 180.0):
     return next(a for a in find_hazards(forecast) if a.hazard == "aqi")
 
 
-def _past(severity: int, hours_ago: float) -> PastAlert:
+def _calm_with_aqi(value: float) -> dict[str, MetricForecast]:
+    forecast = _calm()
+    forecast["aqi"] = _series("aqi", "US AQI", [value] * 24)
+    return forecast
+
+
+def _past(severity: int, hours_ago: float, alert=None) -> PastAlert:
+    """The last published alert; its wording states the facts of ``alert`` (default 180)."""
     issued = NOW - timedelta(hours=hours_ago)
+    worded = alert or _aqi_alert()
     return PastAlert(
-        severity, issued, issued - timedelta(hours=10), alert_template(_aqi_alert()), "x"
+        severity,
+        issued,
+        issued - timedelta(hours=10),
+        alert_template(worded),
+        "x",
+        alert_facts(worded),
     )
 
 
@@ -224,9 +243,46 @@ def _past(severity: int, hours_ago: float) -> PastAlert:
 def test_alerts_publish_when_new_or_worse_and_remind_every_six_hours(previous, status, published):
     alert = decide_status(_aqi_alert(), previous, NOW)
     assert (alert.status, alert.published) == (status, published)
-    assert alert.messages is not None or published  # ongoing alerts keep a message
+    if status == "ongoing":
+        # The newest wording already states these facts, so it is kept (no LLM call).
+        assert alert.messages is not None and alert.wording_source == "x"
     if previous is not None:
         assert alert.first_issued_at == previous.first_issued_at
+
+
+def test_ongoing_alert_is_reworded_when_the_forecast_moves() -> None:
+    """An ongoing alert must not keep stating an old peak (seen live: 318 vs 331)."""
+    llm = LlmContext(run_id="r", client=FakeClient(_alert_reply("AQI peaks at 190.")))
+    moved = _past(2, 2, alert=_aqi_alert(185.0))  # last wording said 185
+    alerts, actions = run_alerts(_calm_with_aqi(190.0), {"aqi": moved}, NOW, llm)
+    alert = alerts[0]
+    assert (alert.status, alert.published) == ("ongoing", False)  # not re-published
+    assert alert.wording_source == CONFIG.agents.groq_primary_model
+    assert alert.messages.public == "AQI peaks at 190." and "re-worded" in actions[0]
+    # Unchanged facts: the stored wording is reused without an LLM call.
+    llm.client.calls.clear()
+    same = _past(2, 2, alert=_aqi_alert(190.0))
+    alerts, _ = run_alerts(_calm_with_aqi(190.0), {"aqi": same}, NOW, llm)
+    assert alerts[0].wording_source == "x" and llm.client.calls == []
+
+
+def test_history_keeps_the_newest_wording_of_an_ongoing_alert() -> None:
+    from src.agents.state import AgentState
+    from src.agents.store import alert_history
+
+    first = decide_status(_aqi_alert(185.0), None, NOW - timedelta(hours=2))
+    first = first.model_copy(update={"messages": alert_template(first), "wording_source": "m1"})
+    later = _aqi_alert(190.0).model_copy(
+        update={"status": "ongoing", "published": False, "wording_source": "m2"}
+    )
+    later = later.model_copy(update={"messages": alert_template(later)})
+    states = [
+        AgentState(run_id="a", issued_at=NOW - timedelta(hours=2), alerts=[first]),
+        AgentState(run_id="b", issued_at=NOW - timedelta(hours=1), alerts=[later]),
+    ]
+    past = alert_history(states)["aqi"]
+    assert past.issued_at == NOW - timedelta(hours=2)  # publication time is kept
+    assert past.wording_source == "m2" and past.wording_facts == alert_facts(later)
 
 
 # --- LLM: fallback chain and grounding -----------------------------------------------------------
@@ -323,7 +379,8 @@ def test_no_report_without_new_alert_outside_six_am(features, models, monkeypatc
     monkeypatch.setattr(alert_module, "find_hazards", lambda forecast: [_aqi_alert()])
     state = run_graph(_context(features, models, calm, history=history))
     assert [a.status for a in state.alerts] == ["ongoing"]
-    assert state.report is None and calm.calls == []
+    # The level went down since the last message, so only the alert is re-worded: no report.
+    assert state.report is None and calm.calls == [CONFIG.agents.groq_primary_model]
     six_am = run_graph(
         _context(features, models, calm, history=history, now=NOW - timedelta(hours=8))
     )

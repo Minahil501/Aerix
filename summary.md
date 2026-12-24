@@ -109,3 +109,13 @@
 - **Speed online:** a repeat answer reaches Lahore in about a quarter of a second, and most of that is the trip to Frankfurt. After sleeping, the free server takes about 15–60 seconds to wake up.
 - **Problem found and fixed:** the name `aerix-api` was already taken on Render, so our address got `-ndng` at the end. We first kept testing the other person's address, which never answered.
 - **Deploys itself:** every merge to `main` updates the API automatically (`render.yaml`).
+
+## Fixes after the lessons (25 Dec)
+
+- **The Today page showed old forecasts (up to 6 hours old).**
+  - Hopsworks makes new rows readable only every few hours, but the API trusted it anyway.
+  - Now the API compares Hopsworks with the hourly `latest.json` and shows whichever is newer.
+- **Ongoing alerts showed old numbers** (e.g. "AQI 318" when the forecast said 331).
+  - Now an ongoing alert gets new AI wording whenever its peak, timing or level changes.
+  - It is still not re-published: no new notification and no extra report.
+- **Tests:** 4 new tests, 171 in total, all passing.

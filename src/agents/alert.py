@@ -11,7 +11,9 @@ Rules (thresholds in ``CONFIG.alerts``) run on the 24h forecast:
 
 Publishing cadence: an alert is published when it is new or gets worse; while it stays at
 the same level it is re-published as a reminder every ``reminder_interval_h`` hours. In
-between it stays listed as an active, ``ongoing`` alert without a new message.
+between it stays listed as an active, ``ongoing`` alert. An ongoing alert keeps its last
+wording only while the facts behind it (level, peak, time window) are unchanged; when the
+forecast moves, it is re-worded (not re-published), so its message never shows old numbers.
 """
 
 from __future__ import annotations
@@ -42,13 +44,19 @@ class Level:
 
 @dataclass
 class PastAlert:
-    """The last *published* alert of a hazard (from earlier runs)."""
+    """The last *published* alert of a hazard (from earlier runs), with its newest wording.
+
+    ``severity``, ``issued_at`` and ``first_issued_at`` come from the last publication; the
+    wording fields come from the newest run that worded the hazard (ongoing alerts are
+    re-worded when their facts change). ``wording_facts`` are the facts that wording states.
+    """
 
     severity: int
     issued_at: datetime
     first_issued_at: datetime
     messages: AlertMessages | None
     wording_source: str | None
+    wording_facts: dict[str, str] | None = None
 
 
 def _levels() -> dict[str, list[Level]]:
@@ -256,11 +264,15 @@ def decide_status(alert: Alert, previous: PastAlert | None, now: datetime) -> Al
         status, first = "ongoing", previous.first_issued_at
     update = {"status": status, "published": status != "ongoing", "first_issued_at": first}
     if status == "ongoing":
-        same = previous is not None and previous.severity == alert.severity
-        if same and previous.messages is not None:
+        unchanged = (
+            previous is not None
+            and previous.messages is not None
+            and previous.wording_facts == alert_facts(alert)
+        )
+        if unchanged:
             update |= {"messages": previous.messages, "wording_source": previous.wording_source}
-        else:  # the level went down since the last message: fixed wording, no LLM call
-            update |= {"messages": alert_template(alert), "wording_source": "template"}
+        else:  # the peak, window or level moved: re-worded by run_alerts
+            update |= {"messages": None, "wording_source": None}
     return alert.model_copy(update=update)
 
 
@@ -276,7 +288,7 @@ audience: what is expected, when, and what to do."""
 
 
 def word_alert(alert: Alert, llm: LlmContext) -> Alert:
-    """LLM wording for one published alert (template if every model tier fails)."""
+    """LLM wording for one alert (template if every model tier fails)."""
     facts = facts_text(alert_facts(alert))
     result = call_llm(
         llm,
@@ -301,13 +313,16 @@ def run_alerts(
     alerts, actions = [], []
     for found in find_hazards(forecast):
         alert = decide_status(found, history.get(found.hazard), now)
-        if alert.published:
+        reworded = not alert.published and alert.messages is None
+        if alert.published or reworded:
             alert = word_alert(alert, llm)
         alerts.append(alert)
-        actions.append(
-            f"alert {alert.hazard} {alert.level}: {alert.status}"
-            + (f" (wording: {alert.wording_source})" if alert.published else "")
-        )
+        note = ""
+        if alert.published:
+            note = f" (wording: {alert.wording_source})"
+        elif reworded:
+            note = f" (forecast changed, re-worded: {alert.wording_source})"
+        actions.append(f"alert {alert.hazard} {alert.level}: {alert.status}{note}")
     if not alerts:
         actions.append("alerts: no hazard in the next 24h")
     return alerts, actions
