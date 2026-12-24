@@ -39,9 +39,12 @@ from api.schemas import (
     ModelInfo,
     ModelsResponse,
     ReportResponse,
+    RunAlert,
+    RunsResponse,
+    RunSummary,
     SystemResponse,
 )
-from src.agents.state import SERIES, AgentState, LatestSnapshot
+from src.agents.state import SERIES, AgentState, LatestSnapshot, Report
 from src.config import CONFIG
 
 logger = logging.getLogger(__name__)
@@ -153,6 +156,7 @@ class ApiService:
             model_versions=state.model_versions,
             drift_scores=state.drift_scores,
             errors=state.errors,
+            actions=state.actions,
         )
 
     def latest(self) -> LatestResponse:
@@ -214,6 +218,52 @@ class ApiService:
         return AlertsResponse(
             meta=Meta(source="hopsworks", fetched_at=fetched), active=False, days=days, alerts=items
         )
+
+    # --- agent runs --------------------------------------------------------------------------
+
+    @staticmethod
+    def run_summary(
+        state: AgentState | LatestSnapshot, report: Report | None, actions: list[str]
+    ) -> RunSummary:
+        return RunSummary(
+            run_id=state.run_id,
+            issued_at=state.issued_at,
+            snapshot_time=state.snapshot_time,
+            model_versions=state.model_versions,
+            alerts=[
+                RunAlert(**a.model_dump(include=set(RunAlert.model_fields))) for a in state.alerts
+            ],
+            report=report,
+            drift_scores=state.drift_scores,
+            actions=actions,
+            errors=state.errors,
+        )
+
+    def runs(self, days: int) -> RunsResponse:
+        """Agent runs, newest first. A newer run from ``latest.json`` is put on top."""
+        items: list[RunSummary] = []
+        meta: Meta | None = None
+        try:
+            stored, fetched = self._runs(days)
+            items = [self.run_summary(r, r.report, r.actions) for r in reversed(stored)]
+            meta = Meta(source="hopsworks", fetched_at=fetched)
+        except UnavailableError as error:
+            hops_error = error
+        try:
+            snap, fetched = self._latest_json()
+        except UnavailableError:
+            if meta is None:
+                raise
+            return RunsResponse(meta=meta, days=days, runs=items)
+        if not items or snap.issued_at > items[0].issued_at:
+            report = snap.report if snap.report_issued_at == snap.issued_at else None
+            items.insert(0, self.run_summary(snap, report, snap.actions))
+            if meta is None:
+                note = f"Hopsworks unavailable ({hops_error}); only the newest run is shown"
+                meta = Meta(source="latest.json", fetched_at=fetched, note=note)
+            else:
+                meta.note = "newest run from latest.json (Hopsworks is behind)"
+        return RunsResponse(meta=meta, days=days, runs=items)
 
     # --- forecast vs actual ------------------------------------------------------------------
 

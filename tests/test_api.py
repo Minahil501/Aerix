@@ -80,6 +80,7 @@ def _state(hours_ago: int, report: bool = False, alert: bool = True) -> AgentSta
         if report
         else None,
         drift_scores={"psi_aqi": 4.5, "psi_temperature_c": 0.1},
+        actions=["forecast: done"],
     )
 
 
@@ -306,6 +307,28 @@ def test_report_and_alerts(hops) -> None:
     history = client.get("/alerts", params={"active": False, "days": 3}).json()
     # Only published alerts, newest first.
     assert [a["run_id"] for a in history["alerts"]] == ["run-1", "run-2"]
+
+
+def test_runs_newest_first_with_actions_and_reports(hops) -> None:
+    client, _ = hops
+    body = client.get("/runs", params={"days": 3}).json()
+    assert body["meta"]["source"] == "hopsworks"
+    assert [r["run_id"] for r in body["runs"]] == ["run-0", "run-1", "run-2"]
+    oldest = body["runs"][-1]
+    assert oldest["report"]["headline"] == "Smog stays" and body["runs"][0]["report"] is None
+    assert oldest["alerts"][0]["status"] == "new" and "messages" not in oldest["alerts"][0]
+    assert oldest["actions"] == ["forecast: done"]
+
+
+def test_runs_put_a_newer_latest_json_run_on_top() -> None:
+    newer = _state(0).model_copy(update={"run_id": "run-new", "issued_at": NOW + HOUR})
+    client, _ = _client(FakeReader(), latest=lambda: ApiService.snapshot_from([newer], NOW))
+    body = client.get("/runs").json()
+    assert [r["run_id"] for r in body["runs"]][:2] == ["run-new", "run-0"]
+    assert body["runs"][0]["actions"] == ["forecast: done"] and "behind" in body["meta"]["note"]
+    without_hops, _ = _client(reader=None)
+    only = without_hops.get("/runs").json()
+    assert only["meta"]["source"] == "latest.json" and len(only["runs"]) == 1
 
 
 # --- forecast vs actual -----------------------------------------------------------------------

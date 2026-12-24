@@ -30,7 +30,7 @@ artifacts/*.pth
 artifacts/*.txt
 artifacts/models/
 artifacts/offline/
-data/
+/data/
 *.parquet
 
 # Editors / OS

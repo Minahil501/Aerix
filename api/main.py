@@ -29,6 +29,7 @@ from api.schemas import (
     LatestResponse,
     ModelsResponse,
     ReportResponse,
+    RunsResponse,
     SystemResponse,
 )
 from api.service import ApiService, NotFoundError, UnavailableError
@@ -115,6 +116,11 @@ def create_app(service: ApiService | None = None, warm: bool = True) -> FastAPI:
     ) -> AlertsResponse:
         """Hazard alerts, each worded for the public, sensitive groups and outdoor workers."""
         return svc.alerts(active, days)
+
+    @app.get("/runs", tags=["agents"])
+    def runs(days: Days = cfg.default_days) -> RunsResponse:
+        """Hourly agent runs, newest first: actions, alert decisions, reports, drift scores."""
+        return svc.runs(days)
 
     @app.get("/drift", tags=["agents"])
     def drift(days: Days = cfg.default_days) -> DriftResponse:

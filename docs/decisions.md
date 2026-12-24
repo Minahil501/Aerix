@@ -365,6 +365,24 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - Client-side fetching (SWR): this would hit the sleeping API from every browser and need CORS.
   - ISR with `revalidate`: replaced by Cache Components in Next 16.
 
+### 2026-12-25: Dashboard revamp: dark design system, sidebar shell, live pipeline status
+- **Look:** the Aerix spec's dark palette (background `#0B1120`, cards `#151F30`, cyan `#36C5D8` for navigation and focus). Dark only, as chosen on 25 Dec; the light/dark toggle and `next-themes` were removed.
+- **Metric colours:** one identity colour per metric: AQI cyan `#26A9BC`, temperature `#E5603F`, rain `#4F8EF7`, humidity `#2A9E85`, UV `#C78F1C`, wind `#9B7BF0`.
+  - The spec's hues were too bright for a dark surface (lightness above 0.70). They were stepped down until the dataviz validator passed every check against `#151F30` for neighbouring colours.
+  - Temperature moved towards red so it does not look like UV amber.
+  - Not every pair can be told apart under colour blindness (cyan/teal, blue/violet). That is acceptable because two metrics never share a chart (their units differ, and dual axes are not used), and each colour always sits next to the metric's name or icon.
+- **Shell:** a sidebar with the four groups from the spec. It is full on desktop and can be collapsed to icons with tooltips (remembered in the browser and restored before paint, so it does not flash). It is always icons on tablets, and a slide-out drawer on phones. The top bar shows the breadcrumb, Lahore, the PKT clock, data freshness and pipeline activity. `/` now redirects to `/today`.
+- **Freshness is real:** taken from the newest run's `issued_at`. Up to 75 min old is "fresh" (runs start at :05 and finish by about :20), up to 3 h is "delayed", and older is "stale".
+- **Pipeline activity is real:** a server route reads the GitHub Actions API for this public repo (the newest Ingest/Train runs, plus the jobs of a run in progress). It is cached for 60 s and shared by every visitor; the browser polls it once a minute while the tab is visible.
+  - The running animation appears only while GitHub reports a run as queued or in progress.
+  - `GH_STATUS_TOKEN` (read-only, optional, server-only) lifts GitHub's limit of 60 unauthenticated calls per hour.
+- **New API endpoint `/runs?days=`:** hourly agent runs without their forecasts (actions, alert decisions, reports, drift scores, errors), newest first.
+  - It feeds the report archive, agent activity and drift trends.
+  - A newer run from `latest.json` is put on top, because Hopsworks lags. `latest.json` now also carries the run's `actions`.
+- **Alternatives:**
+  - The shadcn `sidebar` block: heavier, and it needs a cookie, which would make every page render at request time.
+  - Polling GitHub from the browser: every visitor would use up the unauthenticated limit.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
