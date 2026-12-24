@@ -1,224 +1,228 @@
-import { Bot, HardHat, HeartPulse, Users } from "lucide-react";
+import { Bell, Bot, HardHat, HeartPulse, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ApiError, PageHeader, Section, SourceNote } from "@/components/section";
+import { AgentIntro } from "@/components/public/agent-intro";
+import { ApiError, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton } from "@/components/skeletons";
 import { StatusPill, severityKind } from "@/components/status";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAlertHistory, getLatest } from "@/lib/api";
-import { AUDIENCE_LABEL, fmtDayHour, fmtHour, fmtNumber, hazardName } from "@/lib/format";
+import { fmtDay, fmtDayHour, fmtNumber, hazardName, toDate } from "@/lib/format";
 import type { Alert, Audience } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Agent activity" };
+export const metadata: Metadata = { title: "Health Alerts" };
 
-const AUDIENCES: { id: Audience; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "public", icon: Users },
-  { id: "sensitive_groups", icon: HeartPulse },
-  { id: "outdoor_workers", icon: HardHat },
+const AUDIENCES: { id: Audience; label: string; who: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "public", label: "Everyone", who: "General advice for all residents", icon: Users },
+  { id: "sensitive_groups", label: "Sensitive groups", who: "Children, older adults, pregnant women, and people with asthma, heart or lung conditions", icon: HeartPulse },
+  { id: "outdoor_workers", label: "Outdoor workers", who: "Labourers, riders, traffic police, vendors and anyone working outside", icon: HardHat },
 ];
 
 const STATUS_TEXT: Record<Alert["status"], string> = {
-  new: "New",
-  escalated: "Escalated",
+  new: "New warning",
+  escalated: "Got worse",
   reminder: "Reminder",
-  ongoing: "Ongoing",
+  ongoing: "Still in effect",
 };
-
-const wordingText = (src: string | null) =>
-  !src ? "not yet worded" : src === "template" ? "template (AI unavailable)" : `AI (${src})`;
 
 export default function AlertsPage() {
   return (
     <>
-      <PageHeader
-        title="Agent activity"
-        description="Fixed rules in code decide when a hazard is coming. The Alert Agent's AI writer only words the warning, once for each group of people. New and escalated alerts are published straight away; ongoing ones are repeated every 6 hours."
-      />
-      <div className="space-y-10">
-        <Suspense fallback={<BlockSkeleton height="h-72" />}>
+      <Suspense fallback={<BlockSkeleton height="h-72" />}>
+        <Intro />
+      </Suspense>
+      <div className="space-y-12">
+        <Suspense fallback={<BlockSkeleton height="h-96" />}>
           <ActiveAlerts />
         </Suspense>
-        <Suspense fallback={<BlockSkeleton height="h-96" />}>
-          <AlertHistory />
+        <Suspense fallback={<BlockSkeleton height="h-80" />}>
+          <RecentAlerts />
         </Suspense>
-        <Rules />
+        <WhenWeWarn />
       </div>
     </>
   );
 }
 
+async function Intro() {
+  const res = await getLatest();
+  return (
+    <AgentIntro
+      icon={Bell}
+      name="Alert Agent"
+      title="Health alerts"
+      tagline="Watches the next 24 hours of Lahore's forecast every hour and warns you before smog, heat, cold, heavy rain or strong winds arrive."
+      forYou={[
+        "Warns you hours ahead, so you can plan your day, your commute and your children's outdoor time.",
+        "Gives separate advice for everyone, for sensitive people and for outdoor workers.",
+        "Only warns when official health limits are crossed (US EPA, WHO, NOAA), never on a guess.",
+      ]}
+      steps={[
+        ["Checks the forecast", "Every hour, as soon as new data arrives."],
+        ["Applies fixed safety rules", "Health limits decide if there is a hazard. The AI never decides this."],
+        ["Writes clear advice", "AI words the warning for three groups. Every number is checked against the forecast."],
+      ]}
+      updatedAt={res.ok ? res.data.data.issued_at : null}
+    />
+  );
+}
+
+function Timeline({ alert: a }: { alert: Alert }) {
+  const start = toDate(a.start_time).getTime();
+  const end = toDate(a.end_time).getTime();
+  const peak = toDate(a.peak_time).getTime();
+  const pos = end > start ? ((peak - start) / (end - start)) * 100 : 50;
+  return (
+    <div className="space-y-1.5">
+      <div className="relative h-2 rounded-full bg-elevated">
+        <div className="absolute inset-0 rounded-full opacity-60" style={{ background: `var(--status-${severityKind(a.severity)})` }} />
+        <span
+          className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card bg-foreground"
+          style={{ left: `${Math.min(97, Math.max(3, pos))}%` }}
+          title={`Worst at ${fmtDayHour(a.peak_time)}`}
+        />
+      </div>
+      <div className="flex justify-between text-xs text-muted-foreground">
+        <span>From {fmtDayHour(a.start_time)}</span>
+        <span>Until {fmtDayHour(a.end_time)}</span>
+      </div>
+    </div>
+  );
+}
+
+function AlertPanel({ alert: a }: { alert: Alert }) {
+  const kind = severityKind(a.severity);
+  return (
+    <article className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+      <div className="space-y-4 p-5 sm:p-6" style={{ background: `linear-gradient(180deg, color-mix(in oklab, var(--status-${kind}) 14%, transparent), transparent)` }}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <StatusPill kind={kind} className="text-lg font-semibold">
+            {hazardName(a.hazard)}: {a.label}
+          </StatusPill>
+          <span className="rounded-full bg-elevated px-2.5 py-1 text-xs font-medium">{STATUS_TEXT[a.status]}</span>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Worst at <span className="font-medium text-foreground">{fmtDayHour(a.peak_time)}</span>, when {hazardName(a.hazard).toLowerCase()} reaches{" "}
+          <span className="font-medium text-foreground tabular">
+            {fmtNumber(a.peak_value, a.unit === "US AQI" ? 0 : 1)} {a.unit}
+          </span>{" "}
+          (warning level: {a.comparison === "<=" ? "at or below" : "at or above"} {fmtNumber(a.threshold)} {a.unit}).
+        </p>
+        <Timeline alert={a} />
+      </div>
+      <div className="grid grid-cols-1 gap-px bg-border md:grid-cols-3">
+        {AUDIENCES.map(({ id, label, who, icon: Icon }) => (
+          <section key={id} className="space-y-2 bg-card p-5">
+            <h3 className="flex items-center gap-2 font-medium">
+              <span className="grid size-8 place-items-center rounded-lg bg-brand/12 text-brand">
+                <Icon className="size-4" aria-hidden />
+              </span>
+              {label}
+            </h3>
+            <p className="text-xs text-muted-foreground">{who}</p>
+            <p className="leading-relaxed">{a.messages?.[id] ?? "Advice is added at the next hourly update."}</p>
+          </section>
+        ))}
+      </div>
+      <p className="flex items-center gap-1.5 border-t px-5 py-3 text-xs text-muted-foreground">
+        <Bot className="size-3.5" aria-hidden />
+        {a.wording_source && a.wording_source !== "template"
+          ? "Advice written by AI and checked against the forecast"
+          : "Advice from a standard template (the AI writer was unavailable)"}
+        {a.first_issued_at ? ` · first warned ${fmtDayHour(a.first_issued_at)}` : null}
+      </p>
+    </article>
+  );
+}
+
 async function ActiveAlerts() {
   const res = await getLatest();
-  if (!res.ok) return <ApiError what="the active alerts" error={res.error} />;
+  if (!res.ok) return <ApiError what="the alerts" error={res.error} />;
   const alerts = [...res.data.data.alerts].sort((a, b) => b.severity - a.severity);
   return (
-    <Section title="Active alerts" description="Hazards expected in the next 24 hours, from the latest hourly run.">
+    <Section title={alerts.length ? `Active now: ${alerts.length}` : "Active now"} description="Hazards expected in the next 24 hours.">
       {alerts.length === 0 ? (
-        <Card>
-          <CardContent>
-            <StatusPill kind="good">No hazards expected in the next 24 hours.</StatusPill>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl bg-card p-6 ring-1 ring-foreground/10">
+          <StatusPill kind="good" className="text-base">
+            No warnings: nothing hazardous is expected in the next 24 hours.
+          </StatusPill>
+        </div>
       ) : (
-        <Tabs defaultValue="public">
-          <TabsList className="h-auto flex-wrap">
-            {AUDIENCES.map(({ id, icon: Icon }) => (
-              <TabsTrigger key={id} value={id}>
-                <Icon aria-hidden /> {AUDIENCE_LABEL[id]}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {AUDIENCES.map(({ id }) => (
-            <TabsContent key={id} value={id} className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {alerts.map((a) => (
-                <AlertCard key={`${a.hazard}-${a.level}`} alert={a} audience={id} />
-              ))}
-            </TabsContent>
+        <div className="space-y-6">
+          {alerts.map((a) => (
+            <AlertPanel key={`${a.hazard}-${a.level}`} alert={a} />
           ))}
-        </Tabs>
+        </div>
       )}
       <SourceNote meta={res.data.meta} />
     </Section>
   );
 }
 
-function AlertCard({ alert: a, audience }: { alert: Alert; audience: Audience }) {
-  return (
-    <Card className="border-l-4" style={{ borderLeftColor: `var(--status-${severityKind(a.severity)})` }}>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center justify-between gap-2">
-          <StatusPill kind={severityKind(a.severity)} className="text-base">
-            {hazardName(a.hazard)}: {a.label}
-          </StatusPill>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{STATUS_TEXT[a.status]}</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="leading-relaxed">{a.messages?.[audience] ?? "Wording will be added at the next publication."}</p>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
-          <div>
-            <dt className="text-muted-foreground">Peak</dt>
-            <dd className="tabular font-medium">
-              {fmtNumber(a.peak_value, a.unit === "US AQI" ? 0 : 1)} {a.unit}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Peak time</dt>
-            <dd className="font-medium">{fmtDayHour(a.peak_time)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Window</dt>
-            <dd className="font-medium">
-              {fmtHour(a.start_time)}–{fmtHour(a.end_time)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Rule</dt>
-            <dd className="tabular font-medium">
-              {a.comparison === ">=" ? "≥" : "≤"} {fmtNumber(a.threshold, 0)} {a.unit}
-            </dd>
-          </div>
-        </dl>
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Bot className="size-3.5" aria-hidden /> Wording: {wordingText(a.wording_source)}
-          {a.first_issued_at ? ` · first issued ${fmtDayHour(a.first_issued_at)}` : null}
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
-
-async function AlertHistory() {
+async function RecentAlerts() {
   const res = await getAlertHistory(7);
-  if (!res.ok) return <ApiError what="the alert history" error={res.error} />;
-  const items = res.data.alerts;
-  const published = items.filter((i) => i.alert.published).length;
+  if (!res.ok) return <ApiError what="recent alerts" error={res.error} />;
+  const items = res.data.alerts.filter((i) => i.alert.published);
   return (
-    <Section
-      title="Alert history (last 7 days)"
-      description={`${items.length} alert records from the hourly runs, ${published} of them published to the public.`}
-    >
-      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Issued (PKT)</TableHead>
-              <TableHead>Hazard</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Peak</TableHead>
-              <TableHead>Peak time</TableHead>
-              <TableHead>Wording</TableHead>
-              <TableHead>Published</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-muted-foreground">
-                  No alerts in the last 7 days.
-                </TableCell>
-              </TableRow>
-            ) : (
-              items.map(({ run_id, issued_at, alert: a }) => (
-                <TableRow key={`${run_id}-${a.hazard}-${a.level}`}>
-                  <TableCell className="whitespace-nowrap">{fmtDayHour(issued_at)}</TableCell>
-                  <TableCell>
-                    <StatusPill kind={severityKind(a.severity)}>
-                      {hazardName(a.hazard)}: {a.label}
-                    </StatusPill>
-                  </TableCell>
-                  <TableCell>{STATUS_TEXT[a.status]}</TableCell>
-                  <TableCell className="tabular text-right">
-                    {fmtNumber(a.peak_value, a.unit === "US AQI" ? 0 : 1)} {a.unit}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap">{fmtDayHour(a.peak_time)}</TableCell>
-                  <TableCell className="text-muted-foreground">{wordingText(a.wording_source)}</TableCell>
-                  <TableCell>{a.published ? "Yes" : "No (repeat)"}</TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+    <Section title="Warnings sent in the last 7 days" description="Each time the Alert Agent published a warning: when it first appeared, when it got worse, and its 6-hourly reminders.">
+      {items.length === 0 ? <p className="text-sm text-muted-foreground">No warnings in the last 7 days.</p> : null}
+      <ol className="relative space-y-0 border-l border-border pl-5">
+        {items.slice(0, 30).map(({ run_id, issued_at, alert: a }) => (
+          <li key={`${run_id}-${a.hazard}-${a.level}`} className="relative pb-4">
+            <span
+              className="absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-background"
+              style={{ background: `var(--status-${severityKind(a.severity)})` }}
+              aria-hidden
+            />
+            <p className="text-xs text-muted-foreground">
+              {fmtDay(issued_at)} · {fmtDayHour(issued_at).split(", ")[1] ?? ""} · {STATUS_TEXT[a.status]}
+            </p>
+            <p className="text-sm">
+              <span className="font-medium">
+                {hazardName(a.hazard)}: {a.label}
+              </span>
+              <span className="text-muted-foreground">
+                {" "}
+                · worst {fmtNumber(a.peak_value, a.unit === "US AQI" ? 0 : 1)} {a.unit} at {fmtDayHour(a.peak_time)}
+              </span>
+            </p>
+          </li>
+        ))}
+      </ol>
       <SourceNote meta={res.data.meta} />
     </Section>
   );
 }
 
-const RULES: [string, string, string][] = [
-  ["Air quality (AQI)", "≥ 101", "≥ 151 unhealthy · ≥ 301 hazardous"],
-  ["UV index", "≥ 6", "≥ 8 very high · ≥ 11 extreme"],
-  ["Temperature", "≥ 38 °C", "≥ 42 °C heat · ≤ 4 °C cold"],
-  ["Rain", "–", "≥ 10 mm in 3 h heavy · ≥ 80% chance with ≥ 7 mm in 3 h likely"],
-  ["Humid heat (feels-like)", "–", "NOAA heat index ≥ 41 °C"],
-  ["Wind gusts", "–", "≥ 40 km/h"],
+const RULES: { what: string; sensitive: string; everyone: string }[] = [
+  { what: "Air quality (AQI)", sensitive: "101 or more", everyone: "151 or more (unhealthy), 301 or more (hazardous)" },
+  { what: "UV index", sensitive: "6 or more", everyone: "8 or more (very high), 11 or more (extreme)" },
+  { what: "Heat", sensitive: "38 °C or more", everyone: "42 °C or more" },
+  { what: "Cold", sensitive: "–", everyone: "4 °C or less" },
+  { what: "Humid heat (feels-like)", sensitive: "–", everyone: "Feels like 41 °C or more (NOAA heat index)" },
+  { what: "Heavy rain", sensitive: "–", everyone: "10 mm or more in 3 hours, or 80%+ chance of 7 mm or more" },
+  { what: "Strong wind", sensitive: "–", everyone: "Gusts of 40 km/h or more" },
 ];
 
-function Rules() {
+function WhenWeWarn() {
   return (
-    <Section id="rules" title="How alerts are decided" description="Thresholds follow US EPA (AQI), WHO (UV) and NOAA (heat index); the rain, humid-heat and wind rules were set from two years of Lahore data (see docs/decisions.md).">
-      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Metric</TableHead>
-              <TableHead>Sensitive groups</TableHead>
-              <TableHead>Everyone</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {RULES.map(([m, s, e]) => (
-              <TableRow key={m}>
-                <TableCell className="font-medium">{m}</TableCell>
-                <TableCell>{s}</TableCell>
-                <TableCell>{e}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+    <Section id="rules" title="When do we warn you?" description="Fixed limits from US EPA (air), WHO (UV) and NOAA (heat index); the rain, heat and wind limits were checked against two years of Lahore data.">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {RULES.map((r) => (
+          <div key={r.what} className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+            <p className="font-medium">{r.what}</p>
+            <dl className="mt-2 space-y-1 text-sm">
+              <div className="flex gap-2">
+                <dt className="w-28 shrink-0 text-muted-foreground">Sensitive</dt>
+                <dd>{r.sensitive}</dd>
+              </div>
+              <div className="flex gap-2">
+                <dt className="w-28 shrink-0 text-muted-foreground">Everyone</dt>
+                <dd>{r.everyone}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
       </div>
     </Section>
   );

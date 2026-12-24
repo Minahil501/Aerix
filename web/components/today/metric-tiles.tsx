@@ -6,8 +6,8 @@ import { LevelChip } from "@/components/status";
 import { WindArrow } from "@/components/wind-arrow";
 import { feel, type MetricKey } from "@/lib/advice";
 import { getHistory } from "@/lib/api";
-import { aqiLevel, compass, fmtHour, fmtNumber, uvLevel } from "@/lib/format";
-import type { ForecastPoint, Snapshot } from "@/lib/types";
+import { aqiLevel, compass, fmtNumber, uvLevel } from "@/lib/format";
+import type { Snapshot } from "@/lib/types";
 
 type Tile = {
   key: MetricKey;
@@ -27,28 +27,6 @@ export const TILES: Tile[] = [
   { key: "uv_index", label: "UV index", unit: "", digits: 1, icon: Sun, color: "var(--m-uv)", anchor: "uv" },
   { key: "wind_speed_kmh", label: "Wind", unit: "km/h", digits: 1, icon: Wind, color: "var(--m-wind)", anchor: "wind" },
 ];
-
-const maxOf = (pts: ForecastPoint[] = []) => pts.reduce<ForecastPoint | null>((b, p) => (!b || p.value > b.value ? p : b), null);
-
-function next24(snap: Snapshot, key: MetricKey): string {
-  const f = snap.forecast;
-  if (key === "precipitation_mm") {
-    const chance = maxOf(f.rain_probability_pct?.points);
-    const total = (f.precipitation_mm?.points ?? []).reduce((s, p) => s + Math.max(0, p.value), 0);
-    return `Next 24h: up to ${fmtNumber(chance?.value ?? 0)}% chance, ${fmtNumber(total, 1)} mm`;
-  }
-  if (key === "temperature_c") {
-    const pts = f.temperature_c?.points ?? [];
-    if (!pts.length) return "";
-    const lo = Math.min(...pts.map((p) => p.value));
-    const hi = Math.max(...pts.map((p) => p.value));
-    return `Next 24h: ${fmtNumber(lo)} to ${fmtNumber(hi)} °C`;
-  }
-  const peak = maxOf(f[key]?.points);
-  if (!peak) return "";
-  const t = TILES.find((x) => x.key === key)!;
-  return `Next 24h: peak ${fmtNumber(peak.value, t.digits === 0 ? 0 : 1)}${t.unit && t.unit !== "US AQI" ? ` ${t.unit}` : ""} at ${fmtHour(peak.target_time)}`;
-}
 
 /** Last 7 days of measured values (not forecasts), as a small line. */
 async function Sparkline({ metric, color }: { metric: MetricKey; color: string }) {
@@ -120,14 +98,16 @@ export function MetricTiles({ snap }: { snap: Snapshot }) {
                 <span className="rounded-full bg-elevated px-2.5 py-0.5 text-xs font-medium">{word}</span>
               ) : null}
             </div>
-            <p className="text-xs text-muted-foreground">
-              {t.key === "wind_speed_kmh" ? (
-                <span className="inline-flex items-center gap-1">
-                  <WindArrow deg={c.wind_direction_deg} className="size-3" /> from {compass(c.wind_direction_deg)} ·&nbsp;
-                </span>
-              ) : null}
-              {next24(snap, t.key)}
-            </p>
+            {t.key === "aqi" ? (
+              <p className="text-xs text-muted-foreground tabular">
+                PM2.5 <span className="text-foreground">{fmtNumber(c.pm2_5)}</span> · PM10 <span className="text-foreground">{fmtNumber(c.pm10)}</span> µg/m³
+              </p>
+            ) : null}
+            {t.key === "wind_speed_kmh" ? (
+              <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <WindArrow deg={c.wind_direction_deg} className="size-3" /> Blowing from the {compass(c.wind_direction_deg)}
+              </p>
+            ) : null}
             <Suspense fallback={<div className="h-[3.1rem] animate-pulse rounded-md bg-elevated/50" />}>
               <Sparkline metric={t.key} color={t.color} />
             </Suspense>

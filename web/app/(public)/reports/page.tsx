@@ -1,21 +1,34 @@
-import { Bot, FileText } from "lucide-react";
+import { Bot, FileText, Newspaper } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ApiError, PageHeader, Section, SourceNote } from "@/components/section";
+import { AgentIntro } from "@/components/public/agent-intro";
+import { ApiError, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton } from "@/components/skeletons";
 import { getLatest, getRuns } from "@/lib/api";
 import { fmtDayHour } from "@/lib/format";
 import type { Report } from "@/lib/types";
 
-export const metadata: Metadata = { title: "AI Weather Reports" };
+export const metadata: Metadata = { title: "Weather Reports" };
 
 export default function ReportsPage() {
   return (
     <>
-      <PageHeader
-        title="AI Weather Reports"
-        description="News-style reports written by AI from the forecast and alerts. A new one appears when an alert starts or gets worse, and every morning at 06:00 PKT. Every number is checked against the forecast before it is published."
+      <AgentIntro
+        icon={Newspaper}
+        name="Report Agent"
+        title="Weather reports"
+        tagline="Turns the forecast and the warnings into a short news-style report you can read in a minute."
+        forYou={[
+          "Explains the day's weather and air in plain words, like a news bulletin.",
+          "Writes a fresh report every morning at 06:00 and whenever a new warning starts or gets worse.",
+          "Every number in the report is checked against the forecast before it is published.",
+        ]}
+        steps={[
+          ["Decides if a report is due", "Every morning at 06:00 PKT, or when a warning is new or worse."],
+          ["AI writes the report", "From the forecast and the active warnings."],
+          ["Fact-checks the numbers", "A report with a wrong number is rejected; a backup writer or a template takes over."],
+        ]}
       />
       <div className="space-y-12">
         <Suspense fallback={<BlockSkeleton height="h-80" />}>

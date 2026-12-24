@@ -23,12 +23,15 @@ export type Area = "public" | "admin";
 
 export const PUBLIC_NAV: NavGroup[] = [
   {
-    label: "Weather",
+    label: "Overview",
+    items: [{ href: "/today", label: "Today", icon: LayoutDashboard, description: "Lahore right now and what to do today" }],
+  },
+  {
+    label: "Your AI agents",
     items: [
-      { href: "/today", label: "Today", icon: LayoutDashboard, description: "Lahore right now and the next 24 hours" },
-      { href: "/forecast", label: "Next 24 Hours", icon: CalendarRange, description: "Hour-by-hour forecast charts with likely ranges" },
-      { href: "/alerts", label: "Alerts", icon: ShieldAlert, description: "Health and safety alerts for Lahore" },
-      { href: "/reports", label: "AI Weather Reports", icon: FileText, description: "News-style weather reports written by AI" },
+      { href: "/forecast", label: "24-Hour Forecast", icon: CalendarRange, description: "The Forecast Agent's hour-by-hour forecast" },
+      { href: "/alerts", label: "Health Alerts", icon: ShieldAlert, description: "The Alert Agent's warnings and advice" },
+      { href: "/reports", label: "Weather Reports", icon: FileText, description: "The Report Agent's news-style reports" },
     ],
   },
   {
