@@ -41,7 +41,7 @@ function Takeaway({ children }: { children: React.ReactNode }) {
     <p className="flex items-start gap-2.5 rounded-xl bg-brand/8 px-4 py-3 text-sm ring-1 ring-brand/20">
       <Lightbulb className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
       <span>
-        <span className="font-medium">What this means for you: </span>
+        <span className="font-medium">Tip: </span>
         {children}
       </span>
     </p>
@@ -121,10 +121,7 @@ async function Eda() {
           <div className="max-w-3xl space-y-2">
             <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Lahore Patterns</p>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">What two years of Lahore weather tell us</h1>
-            <p className="text-muted-foreground">
-              Aerix learned from every hour of Lahore&apos;s air and weather since December 2024. These are the patterns it found, and what
-              they mean for planning your day.
-            </p>
+            <p className="text-muted-foreground">Learned from every hour since December 2024.</p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {winter && rest ? (
@@ -132,7 +129,7 @@ async function Eda() {
                 icon={Snowflake}
                 label="Winter smog"
                 value={`${fmtNumber(winter.median)} vs ${fmtNumber(rest.median)}`}
-                text={`Typical AQI from November to January, against the rest of the year. ${fmtNumber(winter.share_over_150)}% of winter hours are unhealthy.`}
+                text="Typical AQI, Nov–Jan vs the rest of the year."
                 href="#smog"
               />
             ) : null}
@@ -141,7 +138,7 @@ async function Eda() {
                 icon={CalendarDays}
                 label="Worst and cleanest month"
                 value={`${worstMonth} · ${cleanMonth}`}
-                text={`${MONTH_NAME[worstMonth]} has the dirtiest air (typical AQI ${fmtNumber(Math.max(...aqiByMonth))}); ${MONTH_NAME[cleanMonth]} the cleanest (${fmtNumber(Math.min(...aqiByMonth))}).`}
+                text={`Dirtiest air (AQI ${fmtNumber(Math.max(...aqiByMonth))}) and cleanest (${fmtNumber(Math.min(...aqiByMonth))}).`}
                 href="#worst"
               />
             ) : null}
@@ -149,7 +146,7 @@ async function Eda() {
               icon={Clock}
               label="Cleanest time of day"
               value={pkt(cleanHour)}
-              text="Air is usually cleanest in the mid-afternoon, when the sun warms the ground and mixes the smoke away."
+              text="The sun mixes the smoke away."
               href="#worst"
             />
             {wet !== null ? (
@@ -157,7 +154,7 @@ async function Eda() {
                 icon={CloudRain}
                 label="Rain"
                 value={`${fmtNumber(wet)}%`}
-                text="of hours are wet. Most rain comes in the July and August monsoon."
+                text="of hours are wet, mostly July–August."
                 href="#rain"
               />
             ) : null}
@@ -168,7 +165,7 @@ async function Eda() {
       <Section
         id="smog"
         title="The winter smog season"
-        description="From November to January, cold, still air traps smoke, crop burning and traffic fumes close to the ground."
+        description="Cold, still air traps smoke near the ground."
       >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {smog.ok ? <SmogCard smog={smog.data.data} hours={hours} /> : null}
@@ -194,26 +191,24 @@ async function Eda() {
           ) : null}
         </div>
         <Takeaway>
-          in smog season, expect unhealthy air on most days. Keep a well-fitting mask (N95 or similar) at hand, keep windows closed on the worst
-          days, and check Health Alerts before planning time outside.
+          keep an N95 mask handy from November to January.
         </Takeaway>
       </Section>
 
       {heat.ok ? (
-        <Section id="worst" title="When the air is worst" description="Typical AQI for every month and hour of the day (Pakistan time). Brighter cells mean dirtier air.">
+        <Section id="worst" title="When the air is worst" description="Brighter = dirtier air. Hover a cell for the value.">
           <Card>
             <CardContent>
               <AqiHeatmap months={heat.data.data.month} hours={heat.data.data.hour_pkt} values={heat.data.data.median_aqi} />
             </CardContent>
           </Card>
           <Takeaway>
-            December and January are bad at every hour, so in winter the season matters more than the time of day. Within a day the air is
-            usually a little cleaner in the afternoon, around {pkt(cleanHour)}: the best time for errands or exercise.
+            go out around {pkt(cleanHour)} when you can. In December and January, every hour is bad.
           </Takeaway>
         </Section>
       ) : null}
 
-      <Section id="cycles" title="A typical day and a typical year" description="The line is the typical value; the shaded band covers the middle half of all hours.">
+      <Section id="cycles" title="A typical day and a typical year" description="Line = typical · band = most hours.">
         <Card>
         <CardContent>
           <Tabs defaultValue="aqi">
@@ -262,15 +257,14 @@ async function Eda() {
 
         {hotMonth ? (
           <Takeaway>
-            {MONTH_NAME[hotMonth]} is the hottest month (typically {fmtNumber(Math.max(...tempByMonth), 1)} °C). UV is high (6 or more) from{" "}
-            {highUv.length ? `${MONTH_NAME[highUv[0]]} to ${MONTH_NAME[highUv.at(-1)!]}` : "spring to autumn"}: around midday, use shade,
-            a hat and sunscreen.
+            sunscreen at midday from {highUv.length ? `${MONTH_NAME[highUv[0]]} to ${MONTH_NAME[highUv.at(-1)!]}` : "spring to autumn"};{" "}
+            {MONTH_NAME[hotMonth]} is hottest ({fmtNumber(Math.max(...tempByMonth), 0)} °C).
           </Takeaway>
         ) : null}
       </Section>
 
       {rain.ok && seasonal.ok ? (
-        <Section id="rain" title="Rain is rare and seasonal" description="Most of the year is dry; the monsoon brings short, heavy downpours.">
+        <Section id="rain" title="Rain is rare and seasonal" description="Dry most of the year; short, heavy monsoon downpours.">
           <Card>
             <CardHeader>
               <CardTitle>Rain per month</CardTitle>
@@ -304,9 +298,7 @@ async function Eda() {
             </CardContent>
           </Card>
           <Takeaway>
-            a dry forecast is the norm. When the Alert Agent warns of heavy rain (10 mm or more in 3 hours, about{" "}
-            {fmtNumber(rain.data.data.stats.hours_per_year_3h_ge_10mm)} hours a year), expect
-            flooded underpasses and slow traffic.
+            heavy rain (about {fmtNumber(rain.data.data.stats.hours_per_year_3h_ge_10mm)} hours a year) means flooded underpasses: we warn you.
           </Takeaway>
         </Section>
       ) : null}

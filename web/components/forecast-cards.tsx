@@ -313,7 +313,7 @@ export function ForecastCards({ snap }: { snap: Snapshot }) {
         />
       </MetricCard>
       <p className="text-xs text-muted-foreground md:col-span-2 xl:col-span-3">
-        Forecast issued {fmtDayHour(snap.issued_at)}. Shaded areas show where the value should land 8 times out of 10.
+        Forecast issued {fmtDayHour(snap.issued_at)} · shaded band: right 8 times in 10.
       </p>
     </div>
   );

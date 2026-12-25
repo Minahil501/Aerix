@@ -1,4 +1,21 @@
-import { Bell, Bot, HardHat, HeartPulse, Users } from "lucide-react";
+import {
+  Bell,
+  Bot,
+  CloudRain,
+  Droplets,
+  HardHat,
+  HeartPulse,
+  type LucideIcon,
+  MessageSquareText,
+  ScanSearch,
+  ShieldCheck,
+  Snowflake,
+  Sun,
+  Thermometer,
+  Tornado,
+  Users,
+  Wind,
+} from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -13,9 +30,9 @@ import type { Alert, Audience } from "@/lib/types";
 export const metadata: Metadata = { title: "Health Alerts" };
 
 const AUDIENCES: { id: Audience; label: string; who: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "public", label: "Everyone", who: "General advice for all residents", icon: Users },
-  { id: "sensitive_groups", label: "Sensitive groups", who: "Children, older adults, pregnant women, and people with asthma, heart or lung conditions", icon: HeartPulse },
-  { id: "outdoor_workers", label: "Outdoor workers", who: "Labourers, riders, traffic police, vendors and anyone working outside", icon: HardHat },
+  { id: "public", label: "Everyone", who: "All residents", icon: Users },
+  { id: "sensitive_groups", label: "Sensitive groups", who: "Children, elderly, asthma, heart", icon: HeartPulse },
+  { id: "outdoor_workers", label: "Outdoor workers", who: "Riders, labourers, police, vendors", icon: HardHat },
 ];
 
 const STATUS_TEXT: Record<Alert["status"], string> = {
@@ -51,16 +68,11 @@ async function Intro() {
       icon={Bell}
       name="Alert Agent"
       title="Health alerts"
-      tagline="Watches the next 24 hours of Lahore's forecast every hour and warns you before smog, heat, cold, heavy rain or strong winds arrive."
-      forYou={[
-        "Warns you hours ahead, so you can plan your day, your commute and your children's outdoor time.",
-        "Gives separate advice for everyone, for sensitive people and for outdoor workers.",
-        "Only warns when official health limits are crossed (US EPA, WHO, NOAA), never on a guess.",
-      ]}
+      tagline="Warns you before the air or weather turns dangerous."
       steps={[
-        ["Checks the forecast", "Every hour, as soon as new data arrives."],
-        ["Applies fixed safety rules", "Health limits decide if there is a hazard. The AI never decides this."],
-        ["Writes clear advice", "AI words the warning for three groups. Every number is checked against the forecast."],
+        { icon: ScanSearch, label: "Checks the forecast", caption: "Every hour" },
+        { icon: ShieldCheck, label: "Health rules decide", caption: "Not the AI" },
+        { icon: MessageSquareText, label: "Advice for you", caption: "3 groups, checked" },
       ]}
       updatedAt={res.ok ? res.data.data.issued_at : null}
     />
@@ -117,9 +129,11 @@ function AlertPanel({ alert: a }: { alert: Alert }) {
               <span className="grid size-8 place-items-center rounded-lg bg-brand/12 text-brand">
                 <Icon className="size-4" aria-hidden />
               </span>
-              {label}
+              <span>
+                {label}
+                <span className="block text-xs font-normal text-muted-foreground">{who}</span>
+              </span>
             </h3>
-            <p className="text-xs text-muted-foreground">{who}</p>
             <p className="leading-relaxed">{a.messages?.[id] ?? "Advice is added at the next hourly update."}</p>
           </section>
         ))}
@@ -140,7 +154,7 @@ async function ActiveAlerts() {
   if (!res.ok) return <ApiError what="the alerts" error={res.error} />;
   const alerts = [...res.data.data.alerts].sort((a, b) => b.severity - a.severity);
   return (
-    <Section title={alerts.length ? `Active now: ${alerts.length}` : "Active now"} description="Hazards expected in the next 24 hours.">
+    <Section title={alerts.length ? `Active now: ${alerts.length}` : "Active now"} description="Next 24 hours.">
       {alerts.length === 0 ? (
         <div className="rounded-2xl bg-card p-6 ring-1 ring-foreground/10">
           <StatusPill kind="good" className="text-base">
@@ -164,7 +178,7 @@ async function RecentAlerts() {
   if (!res.ok) return <ApiError what="recent alerts" error={res.error} />;
   const items = res.data.alerts.filter((i) => i.alert.published);
   return (
-    <Section title="Warnings sent in the last 7 days" description="Each time the Alert Agent published a warning: when it first appeared, when it got worse, and its 6-hourly reminders.">
+    <Section title="Warnings sent in the last 7 days" description="New, worse, and 6-hourly reminders.">
       {items.length === 0 ? <p className="text-sm text-muted-foreground">No warnings in the last 7 days.</p> : null}
       <ol className="relative space-y-0 border-l border-border pl-5">
         {items.slice(0, 30).map(({ run_id, issued_at, alert: a }) => (
@@ -194,33 +208,37 @@ async function RecentAlerts() {
   );
 }
 
-const RULES: { what: string; sensitive: string; everyone: string }[] = [
-  { what: "Air quality (AQI)", sensitive: "101 or more", everyone: "151 or more (unhealthy), 301 or more (hazardous)" },
-  { what: "UV index", sensitive: "6 or more", everyone: "8 or more (very high), 11 or more (extreme)" },
-  { what: "Heat", sensitive: "38 °C or more", everyone: "42 °C or more" },
-  { what: "Cold", sensitive: "–", everyone: "4 °C or less" },
-  { what: "Humid heat (feels-like)", sensitive: "–", everyone: "Feels like 41 °C or more (NOAA heat index)" },
-  { what: "Heavy rain", sensitive: "–", everyone: "10 mm or more in 3 hours, or 80%+ chance of 7 mm or more" },
-  { what: "Strong wind", sensitive: "–", everyone: "Gusts of 40 km/h or more" },
+const RULES: { icon: LucideIcon; what: string; value: string; unit: string; sensitive?: string; note?: string }[] = [
+  { icon: Wind, what: "Air quality", value: "151+", unit: "US AQI", sensitive: "101+", note: "301+ hazardous" },
+  { icon: Sun, what: "UV", value: "8+", unit: "UV index", sensitive: "6+", note: "11+ extreme" },
+  { icon: Thermometer, what: "Heat", value: "42+", unit: "°C", sensitive: "38+" },
+  { icon: Droplets, what: "Humid heat", value: "41+", unit: "°C feels like" },
+  { icon: Snowflake, what: "Cold", value: "4 or less", unit: "°C" },
+  { icon: CloudRain, what: "Heavy rain", value: "10+", unit: "mm in 3 hours" },
+  { icon: Tornado, what: "Wind gusts", value: "40+", unit: "km/h" },
 ];
 
 function WhenWeWarn() {
   return (
-    <Section id="rules" title="When do we warn you?" description="Fixed limits from US EPA (air), WHO (UV) and NOAA (heat index); the rain, heat and wind limits were checked against two years of Lahore data.">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <Section id="rules" title="When do we warn you?" description="Fixed health limits (US EPA, WHO, NOAA).">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         {RULES.map((r) => (
-          <div key={r.what} className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-            <p className="font-medium">{r.what}</p>
-            <dl className="mt-2 space-y-1 text-sm">
-              <div className="flex gap-2">
-                <dt className="w-28 shrink-0 text-muted-foreground">Sensitive</dt>
-                <dd>{r.sensitive}</dd>
-              </div>
-              <div className="flex gap-2">
-                <dt className="w-28 shrink-0 text-muted-foreground">Everyone</dt>
-                <dd>{r.everyone}</dd>
-              </div>
-            </dl>
+          <div key={r.what} className="flex flex-col gap-2 rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <r.icon className="size-4 text-brand" aria-hidden /> {r.what}
+            </span>
+            <span>
+              <span className="block text-2xl font-semibold tracking-tight tabular">{r.value}</span>
+              <span className="text-xs text-muted-foreground">{r.unit}</span>
+            </span>
+            <span className="mt-auto flex flex-wrap gap-1 text-[11px]">
+              {r.sensitive ? (
+                <span className="rounded-full bg-warning/12 px-2 py-0.5 text-warning" title="Sensitive groups are warned earlier">
+                  Sensitive {r.sensitive}
+                </span>
+              ) : null}
+              {r.note ? <span className="rounded-full bg-critical/12 px-2 py-0.5 text-critical">{r.note}</span> : null}
+            </span>
           </div>
         ))}
       </div>

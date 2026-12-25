@@ -85,6 +85,33 @@
   --animate-twinkle: twinkle 3.2s ease-in-out infinite;
   --animate-streak: streak 4s linear infinite;
   --animate-rain: rain 0.9s linear infinite;
+  --animate-travel-x: travel-x 3s ease-in-out infinite;
+  --animate-travel-y: travel-y 3s ease-in-out infinite;
+  --animate-step-glow: step-glow 3s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes travel-x {
+    0% { left: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  @keyframes travel-y {
+    0% { top: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  @keyframes step-glow {
+    0%, 60%, 100% { box-shadow: 0 0 0 0 rgb(54 197 216 / 0); }
+    20% { box-shadow: 0 0 0 6px rgb(54 197 216 / 0.18), 0 0 28px 2px rgb(54 197 216 / 0.35); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
   @keyframes drift {
     from { transform: translateX(-50%); }
     to { transform: translateX(0); }
@@ -213,5 +240,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-flow, .animate-pulse-ring, .animate-spin, .animate-pulse,
-  .animate-drift, .animate-twinkle, .animate-streak, .animate-rain { animation: none !important; }
+  .animate-drift, .animate-twinkle, .animate-streak, .animate-rain,
+  .animate-travel-x, .animate-travel-y, .animate-step-glow, .animate-float, .animate-rise { animation: none !important; }
 }

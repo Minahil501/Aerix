@@ -34,18 +34,18 @@ async function Today() {
   return (
     <div className="space-y-10">
       <Hero snap={snap} />
-      <Section title="Your AI agents today" description="One line from each agent. Open a card for the full forecast, the warnings with advice, or the report.">
+      <Section title="Your AI agents today" description="Tap a card to see more.">
         <AgentsToday snap={snap} />
       </Section>
       <Section
         title="What to do today"
-        description="Worked out from the next 24 hours of forecasts with fixed rules (not AI), with the numbers behind each tip."
+        description="Based on the next 24 hours."
       >
         <Recommendations snap={snap} />
       </Section>
       <Section
         title="Right now"
-        description="Latest readings in Lahore, what they mean, and the last 7 days of measurements. Open a card for its forecast."
+        description="Latest readings in Lahore."
       >
         <MetricTiles snap={snap} />
       </Section>
@@ -84,7 +84,9 @@ function Hero({ snap }: { snap: Snapshot }) {
     windFromDeg: c.wind_direction_deg,
   };
   return (
-    <figure className="space-y-2">
+    <figure
+      title={`The scene is drawn from the readings: AQI ${fmtNumber(c.aqi)}, wind ${fmtNumber(c.wind_speed_kmh, 1)} km/h, humidity ${fmtNumber(c.humidity_pct)}%, rain ${fmtNumber(c.precipitation_mm, 1)} mm, UV ${fmtNumber(c.uv_index, 1)}, and the time in Lahore.`}
+    >
       <WeatherScene readings={readings} className="min-h-[16rem]">
         <div className="flex min-h-[16rem] flex-col justify-end gap-4 p-5 sm:p-8">
           <div className="space-y-1">
@@ -98,10 +100,6 @@ function Hero({ snap }: { snap: Snapshot }) {
           </div>
         </div>
       </WeatherScene>
-      <figcaption className="text-xs text-muted-foreground">
-        The scene is drawn from the readings: haze from AQI {fmtNumber(c.aqi)}, wind {fmtNumber(c.wind_speed_kmh, 1)} km/h, humidity{" "}
-        {fmtNumber(c.humidity_pct)}%, rain {fmtNumber(c.precipitation_mm, 1)} mm in the last hour, UV {fmtNumber(c.uv_index, 1)}, and the time in Lahore.
-      </figcaption>
     </figure>
   );
 }

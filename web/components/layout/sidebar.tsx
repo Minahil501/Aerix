@@ -87,9 +87,9 @@ export function Sidebar({ area }: { area: Area }) {
       )}
     >
       <Link
-        href={HOME[area]}
+        href={area === "admin" ? HOME.admin : "/"}
         className="flex h-16 shrink-0 items-center gap-3 px-4 rail:justify-center rail:px-0"
-        aria-label={area === "admin" ? "Aerix operations console home" : "Aerix, go to Today"}
+        aria-label={area === "admin" ? "Aerix operations console home" : "Aerix home"}
       >
         <LogoMark />
         <Wordmark console={area === "admin"} className="rail:hidden" />

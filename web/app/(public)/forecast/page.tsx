@@ -1,4 +1,4 @@
-import { TrendingUp } from "lucide-react";
+import { BrainCircuit, CloudDownload, LineChart, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -36,24 +36,19 @@ async function Forecast() {
         icon={TrendingUp}
         name="Forecast Agent"
         title="24-hour forecast"
-        tagline="Predicts air quality, temperature, rain, humidity, UV and wind for every hour of the next day in Lahore."
-        forYou={[
-          "Shows what the next 24 hours will be like, hour by hour, so you can plan ahead.",
-          "Tells you how sure it is: the shaded band is where the value should land 8 times out of 10.",
-          "Uses the model that proved most accurate on past Lahore data for each measurement.",
-        ]}
+        tagline="The next 24 hours in Lahore, hour by hour."
         steps={[
-          ["Reads the latest weather and air data", "From OpenWeather, AQICN and Open-Meteo, every hour."],
-          ["Runs trained forecasting models", "Machine-learning models trained on two years of Lahore data. No AI writer here."],
-          ["Publishes the forecast", "With a likely range for each hour; the Alert and Report agents then use it."],
+          { icon: CloudDownload, label: "Reads fresh data", caption: "Every hour" },
+          { icon: BrainCircuit, label: "Predicts 24 hours", caption: "Models trained on 2 years" },
+          { icon: LineChart, label: "Shows you", caption: "With a likely range" },
         ]}
         updatedAt={snap.issued_at}
       />
       <div className="space-y-12">
-        <Section title="Hour by hour" description="Temperature, air quality and rain chance for each of the next 24 hours (PKT). Scroll sideways for more.">
+        <Section title="Hour by hour" description="Scroll sideways for all 24 hours.">
           <HourlyStrip snap={snap} />
         </Section>
-        <Section title="Charts with likely ranges" description="The line is the forecast; the shaded band is the likely range (P10 to P90).">
+        <Section title="The next 24 hours in charts" description="Line = forecast · shaded band = likely range.">
           <ForecastCards snap={snap} />
         </Section>
         <SourceNote meta={meta} />

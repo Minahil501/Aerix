@@ -415,6 +415,19 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Switch:** a Public / Console switch sits in the top bar on every page.
 - **Found:** some hours have two `agent_runs` rows with the same `run_id` (a re-run of that hour). The API now keeps the newer copy.
 
+### 2026-12-25: A landing page, a new logo and a lighter public side
+- **Owner's request:** less text on the public pages, simple visual steps a non-technical reader can follow, a landing page with an animated 3D weather hero and a "Get started" button, and a more distinctive logo.
+- **Public pages:** each agent page opens with a one-line tagline and an animated 3-step flow (icon, number, moving dot along an arrow), not paragraphs. Long explanations moved to a new console page, "How it works" (`/admin/how-it-works`). Alert thresholds are shown as tiles, and Patterns tips are one line each.
+- **Landing (`/`):** replaces the redirect to `/today`. The sky is a single WebGL fragment shader: two perspective cloud layers flying towards the viewer, lit by a low sun, with a small mouse tilt. A Lahore skyline drawn from simple SVG shapes sits in front, and the live AQI, temperature, rain chance and wind show on glass cards. Why a shader: real 3D depth with no library and about 4 KB of code. three.js would add more than 150 KB.
+- **Performance:** a first version scored 64 on Lighthouse (mobile), because the shader compiled during page load and blocked the main thread for 1.7 s. Fixes:
+  - start the sky only when the browser is idle;
+  - compile the shader in the background (`KHR_parallel_shader_compile`);
+  - draw at 55% resolution and 30 fps;
+  - show the headline without a fade-in (it is the LCP element).
+  The score is now 88–94 (spec: ≥ 80). Under reduced motion, a single still frame is drawn. Without WebGL, a CSS gradient stays visible.
+- **Logo:** the letter A as a peak, a sun rising behind it, and a wind gust forming the crossbar. It is also the favicon (`app/icon.svg`, `favicon.ico`).
+- **Alternatives:** a video background (heavy, and not live); three.js (bundle size); a CSS-only parallax (no real depth).
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

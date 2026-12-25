@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async redirects() {
     const moved = [
-      ["/", "/today"],
       ["/admin", "/admin/system"],
       ["/system", "/admin/system"],
       ["/insights", "/admin/models"],

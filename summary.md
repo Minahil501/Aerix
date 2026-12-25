@@ -154,3 +154,8 @@
   - `docker compose up --build` runs the API and the dashboard together.
   - CI now lints, type-checks and builds the website and its image.
 - **Checked:** lint, type check and production build pass, and every page loads in 20–70 ms from the built server. Screenshots were checked on desktop, on a phone-sized screen and in dark mode.
+- **Simpler for everyone (25 Dec):**
+  - **Fewer words:** the public pages lost most of their paragraphs. Each agent page now shows its job as 3 animated steps with arrows (for example: reads fresh data → predicts 24 hours → shows you). The detailed text moved to a console page, "How it works".
+  - **Landing page:** the site now opens on a full-screen animated sky over a Lahore skyline. Clouds drift towards you, the sun sets behind the city, and the view tilts gently with the mouse. It shows today's air quality, temperature, rain chance and wind, with a "Get started" button.
+  - **Still fast:** the landing page scores 88–94 for performance in Google Lighthouse (the target is 80 or more).
+  - **New logo:** an "A" shaped like a peak, with a rising sun and a gust of wind as its crossbar.

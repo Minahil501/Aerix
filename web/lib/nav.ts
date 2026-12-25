@@ -12,6 +12,7 @@ import {
   TrendingUp,
   TrendingUpDown,
   Bell,
+  BookOpen,
   Bot,
   Workflow,
 } from "lucide-react";
@@ -49,6 +50,7 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { href: "/admin/system", label: "System Health", icon: Activity, description: "Freshness, run success, AI calls and failures" },
       { href: "/admin/pipeline", label: "Pipeline Monitor", icon: Workflow, description: "Ingestion, agents and training on GitHub Actions" },
+      { href: "/admin/how-it-works", label: "How it works", icon: BookOpen, description: "The whole system explained in detail" },
     ],
   },
   {

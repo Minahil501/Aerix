@@ -1,4 +1,4 @@
-import { Bot, FileText, Newspaper } from "lucide-react";
+import { BadgeCheck, Bot, CalendarClock, FileText, Newspaper, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -18,16 +18,11 @@ export default function ReportsPage() {
         icon={Newspaper}
         name="Report Agent"
         title="Weather reports"
-        tagline="Turns the forecast and the warnings into a short news-style report you can read in a minute."
-        forYou={[
-          "Explains the day's weather and air in plain words, like a news bulletin.",
-          "Writes a fresh report every morning at 06:00 and whenever a new warning starts or gets worse.",
-          "Every number in the report is checked against the forecast before it is published.",
-        ]}
+        tagline="Today's weather and air, told in one short story."
         steps={[
-          ["Decides if a report is due", "Every morning at 06:00 PKT, or when a warning is new or worse."],
-          ["AI writes the report", "From the forecast and the active warnings."],
-          ["Fact-checks the numbers", "A report with a wrong number is rejected; a backup writer or a template takes over."],
+          { icon: CalendarClock, label: "Every morning", caption: "or when a warning starts" },
+          { icon: PenLine, label: "AI writes it", caption: "From the forecast" },
+          { icon: BadgeCheck, label: "Numbers checked", caption: "Before you see it" },
         ]}
       />
       <div className="space-y-12">
@@ -87,7 +82,7 @@ async function Archive() {
   if (!res.ok) return <ApiError what="earlier reports" error={res.error} />;
   const written = res.data.runs.filter((r) => r.report).slice(1);
   return (
-    <Section title="Earlier reports" description="The last 7 days. Open one to read it.">
+    <Section title="Earlier reports" description="Last 7 days.">
       {written.length === 0 ? <p className="text-sm text-muted-foreground">No earlier reports in the last 7 days.</p> : null}
       <ol className="space-y-3">
         {written.map((run) => (
