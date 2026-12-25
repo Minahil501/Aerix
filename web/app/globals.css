@@ -1,0 +1,267 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Aerix is dark only: <html class="dark"> keeps the shadcn `dark:` variants in step. */
+@custom-variant dark (&:is(.dark *));
+/* Icon-only sidebar: between md and lg, or when the user collapsed it (<html data-sidebar="collapsed">). */
+/* The mobile drawer (below md) always shows the full sidebar. */
+@custom-variant rail {
+  @media (48rem <= width < 64rem) { @slot; }
+  @media (width >= 64rem) { &:where([data-sidebar="collapsed"] *) { @slot; } }
+}
+
+@theme inline {
+  /* Surfaces and accents (Aerix design spec) */
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-elevated: var(--elevated);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  /* One colour per metric: identity only, always next to the metric's name or icon */
+  --color-m-aqi: var(--m-aqi);
+  --color-m-temp: var(--m-temp);
+  --color-m-rain: var(--m-rain);
+  --color-m-humidity: var(--m-humidity);
+  --color-m-uv: var(--m-uv);
+  --color-m-wind: var(--m-wind);
+  /* Chart roles */
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-grid: var(--grid);
+  --color-axis: var(--axis);
+  /* Status: reserved for state, always with an icon and a label */
+  --color-good: var(--status-good);
+  --color-warning: var(--status-warning);
+  --color-serious: var(--status-serious);
+  --color-critical: var(--status-critical);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --animate-flow: flow 1.6s linear infinite;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  --animate-drift: drift 120s linear infinite;
+  --animate-twinkle: twinkle 3.2s ease-in-out infinite;
+  --animate-streak: streak 4s linear infinite;
+  --animate-rain: rain 0.9s linear infinite;
+  --animate-travel-x: travel-x 3s ease-in-out infinite;
+  --animate-travel-y: travel-y 3s ease-in-out infinite;
+  --animate-step-glow: step-glow 3s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-orbit: orbit var(--orbit, 10s) linear infinite;
+  --animate-core-pulse: core-pulse var(--pulse, 3.2s) ease-in-out infinite;
+  --animate-beam-x: beam-x var(--beam, 3.6s) linear infinite;
+  --animate-beam-y: beam-y var(--beam, 3.6s) linear infinite;
+  @keyframes orbit {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes core-pulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.45; }
+    50% { transform: scale(1.1); opacity: 0.9; }
+  }
+  @keyframes beam-x {
+    0% { left: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  @keyframes beam-y {
+    0% { top: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes travel-x {
+    0% { left: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  @keyframes travel-y {
+    0% { top: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  @keyframes step-glow {
+    0%, 60%, 100% { box-shadow: 0 0 0 0 rgb(54 197 216 / 0); }
+    20% { box-shadow: 0 0 0 6px rgb(54 197 216 / 0.18), 0 0 28px 2px rgb(54 197 216 / 0.35); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes drift {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.9; }
+  }
+  @keyframes streak {
+    from { transform: translateX(-10rem); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    to { transform: translateX(110vw); opacity: 0; }
+  }
+  @keyframes rain {
+    from { transform: translateY(0); }
+    to { transform: translateY(32rem); }
+  }
+  @keyframes flow {
+    to { stroke-dashoffset: -20; }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.7; }
+    80%, 100% { transform: scale(2.2); opacity: 0; }
+  }
+}
+
+:root {
+  /* Surfaces, from back to front */
+  --background: #0b1120;
+  --surface-1: #111827; /* sidebar, top bar */
+  --card: #151f30;
+  --elevated: #1b293b; /* hover, popovers, inner tiles */
+  --brand: #36c5d8; /* cyan: active nav, focus, links */
+  --brand-2: #31b89a; /* teal */
+
+  --foreground: #f3f6fa;
+  --muted-foreground: #94a3b8;
+  --card-foreground: #f3f6fa;
+  --popover: #1b293b;
+  --popover-foreground: #f3f6fa;
+  --primary: #36c5d8;
+  --primary-foreground: #0b1120;
+  --secondary: #1b293b;
+  --secondary-foreground: #f3f6fa;
+  --muted: #1b293b;
+  --accent: #1b293b;
+  --accent-foreground: #f3f6fa;
+  --destructive: #ef6464;
+  --border: rgb(148 163 184 / 0.14);
+  --input: rgb(148 163 184 / 0.2);
+  --ring: #36c5d8;
+  --radius: 0.625rem;
+
+  --sidebar: #111827;
+  --sidebar-foreground: #f3f6fa;
+  --sidebar-primary: #36c5d8;
+  --sidebar-primary-foreground: #0b1120;
+  --sidebar-accent: rgb(54 197 216 / 0.1);
+  --sidebar-accent-foreground: #f3f6fa;
+  --sidebar-border: rgb(148 163 184 / 0.12);
+  --sidebar-ring: #36c5d8;
+
+  /* Metric identity colours: validated as one categorical palette on #151F30 (dataviz
+     validator: lightness band, chroma, CVD and contrast all pass for neighbours). Two metrics
+     are never drawn in one chart (different units), so each also sits next to its name. */
+  --m-aqi: #26a9bc;
+  --m-temp: #e5603f;
+  --m-rain: #4f8ef7;
+  --m-humidity: #2a9e85;
+  --m-uv: #c78f1c;
+  --m-wind: #9b7bf0;
+
+  /* Charts */
+  --series-1: #4f8ef7; /* forecast (overridden per metric where a chart shows one metric) */
+  --series-2: #e0782a; /* actual values, gusts */
+  --series-3: #2a9e85;
+  --band: rgb(79 142 247 / 0.2); /* P10-P90 */
+  --grid: rgb(148 163 184 / 0.12);
+  --axis: rgb(148 163 184 / 0.3);
+  --chart-surface: #151f30;
+  --chart-1: #26a9bc;
+  --chart-2: #e5603f;
+  --chart-3: #4f8ef7;
+  --chart-4: #2a9e85;
+  --chart-5: #9b7bf0;
+
+  /* Status */
+  --status-good: #36c99a;
+  --status-warning: #f5b942;
+  --status-serious: #f18a59;
+  --status-critical: #ef6464;
+
+  /* Sequential blue ramp for the AQI heatmap: on a dark surface "more" reads brighter. */
+  --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced;
+  --seq-5: #6aabf1; --seq-6: #9dc8f7; --seq-7: #cce3fd;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* A faint atmospheric glow at the top; it stays behind every card. */
+    background-image:
+      radial-gradient(60rem 28rem at 70% -10%, rgb(54 197 216 / 0.07), transparent 70%),
+      radial-gradient(40rem 20rem at 0% 0%, rgb(49 184 154 / 0.05), transparent 70%);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  /* Cards: thin border, slight lift, restrained glass. */
+  [data-slot="card"] {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 40%);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flow, .animate-pulse-ring, .animate-spin, .animate-pulse,
+  .animate-drift, .animate-twinkle, .animate-streak, .animate-rain,
+  .animate-travel-x, .animate-travel-y, .animate-step-glow, .animate-float, .animate-rise,
+  .animate-orbit, .animate-core-pulse, .animate-beam-x, .animate-beam-y { animation: none !important; }
+}

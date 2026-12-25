@@ -63,6 +63,7 @@ def snapshot_of(state: AgentState, previous: tuple[Report, datetime] | None) -> 
         model_versions=state.model_versions,
         drift_scores=state.drift_scores,
         errors=state.errors,
+        actions=state.actions,
     )
 
 

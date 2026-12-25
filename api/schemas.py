@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from src.agents.state import Alert, LatestSnapshot, Report
+from src.agents.state import Alert, AlertStatus, LatestSnapshot, Report
 
 Source = Literal["hopsworks", "latest.json", "bundled"]
 
@@ -114,6 +114,7 @@ class AgentCallsResponse(BaseModel):
     meta: Meta
     days: int
     status: str | None
+    agent: str | None = None
     counts: dict[str, int] = Field(description="Calls per status over the whole window")
     mean_latency_ms: dict[str, float] = Field(description="Mean latency per model (ok calls)")
     calls: list[AgentCall]
@@ -176,3 +177,38 @@ class SystemResponse(BaseModel):
     drift_events_7d: int | None
     retrains_triggered_7d: int | None
     model_versions: dict[str, str]
+
+
+class RunAlert(BaseModel):
+    """What the Alert Agent decided for one hazard in one run (wording left out)."""
+
+    hazard: str
+    level: str
+    label: str
+    severity: int
+    status: AlertStatus
+    published: bool
+    peak_value: float
+    peak_time: datetime
+    unit: str
+    wording_source: str | None
+
+
+class RunSummary(BaseModel):
+    """One hourly agent run without its forecast: decisions, report, drift scores, errors."""
+
+    run_id: str
+    issued_at: datetime
+    snapshot_time: datetime | None
+    model_versions: dict[str, str]
+    alerts: list[RunAlert]
+    report: Report | None = Field(description="Only when this run wrote a new report")
+    drift_scores: dict[str, float]
+    actions: list[str] = Field(description="What each agent did, in order")
+    errors: list[str]
+
+
+class RunsResponse(BaseModel):
+    meta: Meta
+    days: int
+    runs: list[RunSummary] = Field(description="Newest first")

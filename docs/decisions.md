@@ -351,6 +351,112 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Cost:** about one extra Groq call per hour per ongoing hazard (~24/day for the winter AQI alert), well inside the free tier.
 - **Alternative:** template wording for ongoing alerts. It's cheaper, but the dashboard would show "template" all winter, as if the AI had failed.
 
+### 2026-12-24: Dashboard stack and data loading (`web/`)
+- **Stack:** Next.js 16 App Router, TypeScript, Tailwind 4, shadcn/ui (Base UI flavour), Recharts 3, next-themes. All from the spec; current major versions.
+- **All API calls run on the server** and are cached with `"use cache"` + `cacheLife`. A good answer is kept for 10 minutes, then refreshed in the background, and can be served for up to a week. A failed answer is cached for seconds only, which turns that section into request-time rendering, so it recovers by itself. The browser never calls the API, so CORS and the API's cold start never block a page.
+- **Why:** Render's free API sleeps after 15 idle minutes and takes 15–60 s to wake. With this cache, visitors get the last good page at once.
+- **Every section has its own `<Suspense>` boundary** and returns a `Result` value instead of throwing, so one slow or failed endpoint can't blank the page. The Today page falls back to `latest.json` on the `data` branch.
+- **Fetch timeout is 20 s**, kept below Next's 54 s prerender limit.
+- **Charts follow one palette:** blue for forecasts, orange for actual values and gusts, a translucent blue band for P10–P90 and a blue sequential ramp for the heatmap (reversed in dark mode).
+  - Status colours are used only for state, always with an icon and a label.
+  - EPA/WHO colours appear only on the AQI and UV category chips and the category chart, next to their names.
+  - Charts never use two y-axes, so rain chance and rain amount are separate tabs.
+- **Alternatives:**
+  - Client-side fetching (SWR): this would hit the sleeping API from every browser and need CORS.
+  - ISR with `revalidate`: replaced by Cache Components in Next 16.
+
+### 2026-12-25: Dashboard revamp: dark design system, sidebar shell, live pipeline status
+- **Look:** the Aerix spec's dark palette (background `#0B1120`, cards `#151F30`, cyan `#36C5D8` for navigation and focus). Dark only, as chosen on 25 Dec; the light/dark toggle and `next-themes` were removed.
+- **Metric colours:** one identity colour per metric: AQI cyan `#26A9BC`, temperature `#E5603F`, rain `#4F8EF7`, humidity `#2A9E85`, UV `#C78F1C`, wind `#9B7BF0`.
+  - The spec's hues were too bright for a dark surface (lightness above 0.70). They were stepped down until the dataviz validator passed every check against `#151F30` for neighbouring colours.
+  - Temperature moved towards red so it does not look like UV amber.
+  - Not every pair can be told apart under colour blindness (cyan/teal, blue/violet). That is acceptable because two metrics never share a chart (their units differ, and dual axes are not used), and each colour always sits next to the metric's name or icon.
+- **Shell:** a sidebar with the four groups from the spec. It is full on desktop and can be collapsed to icons with tooltips (remembered in the browser and restored before paint, so it does not flash). It is always icons on tablets, and a slide-out drawer on phones. The top bar shows the breadcrumb, Lahore, the PKT clock, data freshness and pipeline activity. `/` now redirects to `/today`.
+- **Freshness is real:** taken from the newest run's `issued_at`. Up to 75 min old is "fresh" (runs start at :05 and finish by about :20), up to 3 h is "delayed", and older is "stale".
+- **Pipeline activity is real:** a server route reads the GitHub Actions API for this public repo (the newest Ingest/Train runs, plus the jobs of a run in progress). It is cached for 60 s and shared by every visitor; the browser polls it once a minute while the tab is visible.
+  - The running animation appears only while GitHub reports a run as queued or in progress.
+  - `GH_STATUS_TOKEN` (read-only, optional, server-only) lifts GitHub's limit of 60 unauthenticated calls per hour.
+- **New API endpoint `/runs?days=`:** hourly agent runs without their forecasts (actions, alert decisions, reports, drift scores, errors), newest first.
+  - It feeds the report archive, agent activity and drift trends.
+  - A newer run from `latest.json` is put on top, because Hopsworks lags. `latest.json` now also carries the run's `actions`.
+- **Alternatives:**
+  - The shadcn `sidebar` block: heavier, and it needs a cookie, which would make every page render at request time.
+  - Polling GitHub from the browser: every visitor would use up the unauthenticated limit.
+
+### 2026-12-25: Public site and operations console are separate
+- **Decision (owner):** the dashboard has two areas, each with its own sidebar.
+  - **Public:** Today, Forecast, Alerts, AI Weather Reports, Lahore Patterns (the EDA charts) and About.
+  - **Operations console** under `/admin`: System Health, Pipeline Monitor, Agent Activity, Drift Monitoring, Model Insights (models, SHAP) and Data & Feature Store. Its subtitle reads "Operations Console" in teal.
+- **Open, not locked:** the brief requires the public dashboard URL to show drift events, failed agent calls and SHAP, so reviewers must reach the console without a password.
+  - It is linked only from the public footer.
+  - It is kept out of search engines (`robots: noindex`).
+- **Public pipeline indicator:** the public top bar shows "Updating forecast" only while the hourly Ingest run really runs. The console shows the full status (run, job, last result).
+- **Old addresses redirect:** `/system`, `/insights`, `/analytics`, `/drift`, `/pipeline`, `/agents` and `/data` go to their new pages.
+- **Alternatives:**
+  - A password (Vercel env var): reviewers would need it from the README.
+  - A hidden link: easy to miss in grading.
+
+### 2026-12-25: Today shows conditions and advice; each agent gets its own console page
+- **Owner's request:** weather visuals that show the conditions, a dashboard of readings and recommendations, the charts on their own page, a page per agent, and an easy switch to the console.
+- **Weather scene (Today):** an animated sky drawn in CSS/SVG, with no photos or stock art. Every layer follows a reading:
+  - haze: AQI
+  - sun glow: UV
+  - clouds and rain: humidity, rain now and the rain chance in the next 3 h
+  - wind streaks: wind speed and direction
+  - day, night and dusk: the time in Lahore
+  A caption names the readings behind it, and the animations stop under `prefers-reduced-motion`.
+- **Recommendations are fixed rules, not AI**, and the page says so. They cover the best 2-hour daytime window scored by AQI, UV, rain, gusts, heat and cold, plus mask, clothing, sun, umbrella and wind tips. Each one states the numbers it comes from.
+- **Charts:** the 24-hour charts moved to "Next 24 Hours" (`/forecast`). Today keeps the metric cards, each with a 7-day sparkline of measured values, and an hourly strip.
+- **Agent pages:** the console now has Agent Activity (run by run) and Forecast, Alert, Report and Drift Agent pages. Each page shows:
+  - what the agent reads, does and writes; the connectors animate only while GitHub reports the `agents` job in progress
+  - its recent decisions from `/runs`
+  - for Alert and Report, its own AI calls, via the new `agent=` filter on `/agent-calls`
+- **Moved:** System Health keeps the pipeline health and failed AI calls. Forecast vs actual moved to the Forecast Agent page, and drift to the Drift Agent page.
+- **Switch:** a Public / Console switch sits in the top bar on every page.
+- **Found:** some hours have two `agent_runs` rows with the same `run_id` (a re-run of that hour). The API now keeps the newer copy.
+
+### 2026-12-25: A landing page, a new logo and a lighter public side
+- **Owner's request:** less text on the public pages, simple visual steps a non-technical reader can follow, a landing page with an animated 3D weather hero and a "Get started" button, and a more distinctive logo.
+- **Public pages:** each agent page opens with a one-line tagline and an animated 3-step flow (icon, number, moving dot along an arrow), not paragraphs. Long explanations moved to a new console page, "How it works" (`/admin/how-it-works`). Alert thresholds are shown as tiles, and Patterns tips are one line each.
+- **Landing (`/`):** replaces the redirect to `/today`. The sky is a single WebGL fragment shader: two perspective cloud layers flying towards the viewer, lit by a low sun, with a small mouse tilt. A Lahore skyline drawn from simple SVG shapes sits in front, and the live AQI, temperature, rain chance and wind show on glass cards. Why a shader: real 3D depth with no library and about 4 KB of code. three.js would add more than 150 KB.
+- **Performance:** a first version scored 64 on Lighthouse (mobile), because the shader compiled during page load and blocked the main thread for 1.7 s. Fixes:
+  - start the sky only when the browser is idle;
+  - compile the shader in the background (`KHR_parallel_shader_compile`);
+  - draw at 55% resolution and 30 fps;
+  - show the headline without a fade-in (it is the LCP element).
+  The score is now 88–94 (spec: ≥ 80). Under reduced motion, a single still frame is drawn. Without WebGL, a CSS gradient stays visible.
+- **Logo:** after comparing four concepts, the owner chose "Orbit sun": a glowing sun with a tilted ring of moving air, like a small planet. The back half of the ring is drawn behind the sun and the front half in front of it. It is also the favicon (`app/icon.svg`, `favicon.ico`). An earlier A-shaped peak mark was rejected.
+- **Alternatives:** a video background (heavy, and not live); three.js (bundle size); a CSS-only parallax (no real depth).
+
+### 2026-12-25: AI cores for the agents, KPIs first, full-width pages
+- **Agents look like they work:** the owner chose "AI cores" over robot characters and a factory line. Each agent is a glowing sphere in its own colour (Forecast cyan, Alert amber, Report violet, Drift green), with three tilted orbit rings and energy beams carrying packets between what the agent reads and what it writes. The visuals are pure CSS, so they render on the server. A small client wrapper polls the GitHub status and sets CSS variables, so the cores spin slowly on standby and fast while the hourly `agents` job runs; the console flow also lights up each step in turn. The visuals appear on:
+  - the public agent pages, About and Today
+  - every console agent page
+  - Agent Activity, which shows the whole hourly run as a chain of cores
+- **KPIs first:** every page that needs headline numbers shows them in one row at the top:
+  - Today: the "Right now" tiles moved up
+  - Forecast: peaks and ranges
+  - Alerts: active, worst, sent in 7 days
+  - each console agent: its own four numbers
+  The AI-call count cards moved up from lower down the page instead of being repeated.
+- **Full width:** the page body is no longer capped at 80 rem.
+- **Retrain count fixed:** a run that starts retraining marks every drifting row with `retrain_triggered`, so counting rows showed 27 retrains in 7 days. Counting distinct runs gives 4, one per day, which matches the 24-hour cooldown; the API already counted it this way.
+- **"Not available" sections:**
+  - The local preview now reads the live API, because Hopsworks reads fail from Windows.
+  - `/runs` and the `agent=` filter appear on the live API once this branch is merged.
+  - The GitHub status needs `GH_STATUS_TOKEN`, because the unauthenticated limit is 60 calls an hour.
+
+### 2026-12-25: A live workflow diagram in the console
+- **Owner's request:** a workflow diagram on the console side.
+- **Built:** `/admin/workflow`, one SVG picture of the whole system:
+  - sources → hourly ingest → Feature Store → the four agents (with Groq) → logs and `latest.json` → API → dashboard → people
+  - the daily loop: Feature Store → training → Model Registry → agents
+  - the Drift Agent's "retrain on drift" link back into training
+- **Live:** the GitHub status lights up the links of whatever is running (ingest job, agents job or training) and speeds up their packets (SVG `animateMotion`). Serving links always move gently. Under reduced motion, packets are hidden.
+- **Details:** a KPI row on top shows the last run of each workflow, and clicking a box shows what it does and where it runs.
+- **Why a new page instead of extending the Pipeline Monitor:** the Monitor shows GitHub job status step by step, while this page shows how data flows between all the services, including the ones outside GitHub (Hopsworks, Groq, Render, Vercel).
+- **`GH_STATUS_TOKEN`** (fine-grained token, Actions read-only) is set locally and lifts the GitHub limit from 60 to 5,000 calls an hour. Next.js reads env files only from `web/`, so the local preview passes it in from the root `.env`. It still has to be added on Vercel.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

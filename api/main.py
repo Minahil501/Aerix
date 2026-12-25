@@ -29,6 +29,7 @@ from api.schemas import (
     LatestResponse,
     ModelsResponse,
     ReportResponse,
+    RunsResponse,
     SystemResponse,
 )
 from api.service import ApiService, NotFoundError, UnavailableError
@@ -116,6 +117,11 @@ def create_app(service: ApiService | None = None, warm: bool = True) -> FastAPI:
         """Hazard alerts, each worded for the public, sensitive groups and outdoor workers."""
         return svc.alerts(active, days)
 
+    @app.get("/runs", tags=["agents"])
+    def runs(days: Days = cfg.default_days) -> RunsResponse:
+        """Hourly agent runs, newest first: actions, alert decisions, reports, drift scores."""
+        return svc.runs(days)
+
     @app.get("/drift", tags=["agents"])
     def drift(days: Days = cfg.default_days) -> DriftResponse:
         """Drift events (PSI data drift, MAE-ratio model drift) and the newest scores."""
@@ -125,9 +131,12 @@ def create_app(service: ApiService | None = None, warm: bool = True) -> FastAPI:
     def agent_calls(
         status: Literal["ok", "failed", "rejected", "fallback", "not_ok"] | None = None,
         days: Days = cfg.default_days,
+        agent: Annotated[
+            Literal["alert", "report"] | None, Query(description="Only this agent's calls")
+        ] = None,
     ) -> AgentCallsResponse:
         """LLM call log. ``status=not_ok`` is the failure log (everything except ok)."""
-        return svc.calls(status, days)
+        return svc.calls(status, days, agent=agent)
 
     @app.get("/models", tags=["models"])
     def models() -> ModelsResponse:

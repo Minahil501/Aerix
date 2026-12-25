@@ -1,6 +1,6 @@
 # AgentWeather (Aerix)
 
-24-hour forecasts of six metrics for **Lahore, Pakistan**: AQI, temperature, precipitation, humidity, UV index and wind. A **LangGraph agent layer** writes hazard alerts and a news-style report and monitors data and model drift. It runs on a free-tier, serverless stack: GitHub Actions, Hopsworks, Groq, Hugging Face Spaces and Vercel.
+24-hour forecasts of six metrics for **Lahore, Pakistan**: AQI, temperature, precipitation, humidity, UV index and wind. A **LangGraph agent layer** writes hazard alerts and a news-style report and monitors data and model drift. It runs on a free-tier, serverless stack: GitHub Actions, Hopsworks, Groq, Render (API) and Vercel (dashboard).
 
 > 10Pearls SHINE Internship, Cohort 10. Work in progress; see [PROGRESS.md](PROGRESS.md).
 
@@ -101,13 +101,22 @@ docker compose up --build api                                 # same, in the pro
 
 Answers are cached for 10 minutes and say where they came from (`meta.source`). Without Hopsworks, the forecast, report and alerts come from the hourly `latest.json`.
 
+## Dashboard (Phase 7)
+
+Next.js + Tailwind + shadcn/ui + Recharts in `web/`, hosted on Vercel. Pages: **Today** (current conditions, six 24h forecast cards with P10–P90 bands, the AI report), **Alerts** (active alerts per audience, history, rules), **Insights** (models vs baselines, SHAP, EDA), **System** (pipeline health, forecast vs actual, drift, failed AI calls) and **About**.
+
+```bash
+cd web && npm ci && npm run dev          # http://localhost:3000 against the live API
+docker compose up --build                # API on :8000 + dashboard on :3000
+```
+
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `src/` | config, ingestion, training, agents, log writers |
 | `api/` | FastAPI app (Phase 6) |
-| `web/` | Next.js dashboard (Phase 7) |
+| `web/` | Next.js dashboard (Phase 7), see [web/README.md](web/README.md) |
 | `docker/` | pipelines image |
 | `notebooks/` | EDA only |
 | `docs/decisions.md` | decision log |

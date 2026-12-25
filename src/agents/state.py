@@ -129,3 +129,4 @@ class LatestSnapshot(BaseModel):
     model_versions: dict[str, str]
     drift_scores: dict[str, float]
     errors: list[str]
+    actions: list[str] = Field(default_factory=list)

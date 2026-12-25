@@ -39,9 +39,12 @@ from api.schemas import (
     ModelInfo,
     ModelsResponse,
     ReportResponse,
+    RunAlert,
+    RunsResponse,
+    RunSummary,
     SystemResponse,
 )
-from src.agents.state import SERIES, AgentState, LatestSnapshot
+from src.agents.state import SERIES, AgentState, LatestSnapshot, Report
 from src.config import CONFIG
 
 logger = logging.getLogger(__name__)
@@ -125,7 +128,7 @@ class ApiService:
         return self.now() - timedelta(days=days)
 
     def _runs(self, days: int) -> tuple[list[AgentState], datetime]:
-        return self._hops(f"runs:{days}", lambda r: r.runs(self._since(days)))
+        return self._hops(f"runs:{days}", lambda r: unique_runs(r.runs(self._since(days))))
 
     def _latest_json(self) -> tuple[LatestSnapshot, datetime]:
         try:
@@ -153,6 +156,7 @@ class ApiService:
             model_versions=state.model_versions,
             drift_scores=state.drift_scores,
             errors=state.errors,
+            actions=state.actions,
         )
 
     def latest(self) -> LatestResponse:
@@ -214,6 +218,52 @@ class ApiService:
         return AlertsResponse(
             meta=Meta(source="hopsworks", fetched_at=fetched), active=False, days=days, alerts=items
         )
+
+    # --- agent runs --------------------------------------------------------------------------
+
+    @staticmethod
+    def run_summary(
+        state: AgentState | LatestSnapshot, report: Report | None, actions: list[str]
+    ) -> RunSummary:
+        return RunSummary(
+            run_id=state.run_id,
+            issued_at=state.issued_at,
+            snapshot_time=state.snapshot_time,
+            model_versions=state.model_versions,
+            alerts=[
+                RunAlert(**a.model_dump(include=set(RunAlert.model_fields))) for a in state.alerts
+            ],
+            report=report,
+            drift_scores=state.drift_scores,
+            actions=actions,
+            errors=state.errors,
+        )
+
+    def runs(self, days: int) -> RunsResponse:
+        """Agent runs, newest first. A newer run from ``latest.json`` is put on top."""
+        items: list[RunSummary] = []
+        meta: Meta | None = None
+        try:
+            stored, fetched = self._runs(days)
+            items = [self.run_summary(r, r.report, r.actions) for r in reversed(stored)]
+            meta = Meta(source="hopsworks", fetched_at=fetched)
+        except UnavailableError as error:
+            hops_error = error
+        try:
+            snap, fetched = self._latest_json()
+        except UnavailableError:
+            if meta is None:
+                raise
+            return RunsResponse(meta=meta, days=days, runs=items)
+        if not items or snap.issued_at > items[0].issued_at:
+            report = snap.report if snap.report_issued_at == snap.issued_at else None
+            items.insert(0, self.run_summary(snap, report, snap.actions))
+            if meta is None:
+                note = f"Hopsworks unavailable ({hops_error}); only the newest run is shown"
+                meta = Meta(source="latest.json", fetched_at=fetched, note=note)
+            else:
+                meta.note = "newest run from latest.json (Hopsworks is behind)"
+        return RunsResponse(meta=meta, days=days, runs=items)
 
     # --- forecast vs actual ------------------------------------------------------------------
 
@@ -301,10 +351,14 @@ class ApiService:
             events=events,
         )
 
-    def calls(self, status: str | None, days: int, limit: int = 200) -> AgentCallsResponse:
+    def calls(
+        self, status: str | None, days: int, limit: int = 200, agent: str | None = None
+    ) -> AgentCallsResponse:
         frame, fetched = self._hops(f"calls:{days}", lambda r: r.calls(self._since(days)))
         counts = {s: 0 for s in CALL_STATUSES}
         latency: dict[str, float] = {}
+        if agent and not frame.empty:
+            frame = frame[frame["agent"] == agent]
         if not frame.empty:
             counts |= {str(k): int(v) for k, v in frame["status"].value_counts().items()}
             ok = frame[frame["status"] == "ok"]
@@ -322,6 +376,7 @@ class ApiService:
             meta=Meta(source="hopsworks", fetched_at=fetched),
             days=days,
             status=status,
+            agent=agent,
             counts=counts,
             mean_latency_ms=latency,
             calls=calls,
@@ -460,6 +515,15 @@ class ApiService:
                 fn()
             except Exception as error:  # noqa: BLE001 - warming is best effort
                 logger.warning("Warm-up of %s failed: %s", name, _short(error))
+
+
+def unique_runs(runs: list[AgentState]) -> list[AgentState]:
+    """One state per run, oldest first. A re-run of the same hour stores its run again
+    (same ``run_id``); the later copy wins."""
+    newest: dict[str, AgentState] = {}
+    for run in sorted(runs, key=lambda r: r.issued_at):
+        newest[run.run_id] = run
+    return sorted(newest.values(), key=lambda r: r.issued_at)
 
 
 def _value(series: pd.Series, moment: pd.Timestamp) -> float | None:

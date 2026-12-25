@@ -123,3 +123,42 @@
   - Then each save to Hopsworks took ~10 minutes, because every save also started a copy job on Hopsworks' busy free servers. Four saves didn't fit in the 25-minute limit.
   - Now the saves only send the data, and Hopsworks runs the copy job by itself once an hour (at :35). A run should take about 8–10 minutes again.
 - **Tests:** 5 new tests, 172 in total, all passing.
+
+## Phase 7 (built; going live on Vercel)
+
+- **The dashboard is built:** a website in `web/` that shows everything the system does, in light and dark mode, on phones and computers.
+- **Five pages:**
+  - **Today:**
+    - Lahore right now: the AQI with its colour and category, plus temperature, humidity, wind, UV and the pollutants.
+    - The most serious active alert.
+    - Six forecast cards with 24-hour charts, where the shaded area is where the value should land 8 times out of 10.
+    - The AI-written weather report.
+  - **Alerts:**
+    - Active alerts, worded for the public, sensitive groups and outdoor workers.
+    - The last 7 days of alerts.
+    - The rules that decide them.
+  - **Insights:**
+    - How each model beats the "same as yesterday" baseline.
+    - What drives each forecast (SHAP).
+    - Charts from the data analysis: daily and seasonal cycles, a month × hour AQI heatmap and the winter smog season.
+  - **System:**
+    - Pipeline health: data age, hourly runs and AI success rate.
+    - Forecast vs what actually happened.
+    - Drift scores against their thresholds, and drift events.
+    - AI calls that failed or fell back to templates.
+  - **About:** how it works and where the data comes from.
+- **Fast even when the API sleeps:** the website keeps the last good answer for 10 minutes and refreshes it in the background. If the API is down, the Today page uses the hourly `latest.json` snapshot.
+- **One slow part can't break a page:** each section loads on its own and shows a short "try again in a moment" message if its data didn't arrive.
+- **Container:**
+  - `web/Dockerfile` added.
+  - `docker compose up --build` runs the API and the dashboard together.
+  - CI now lints, type-checks and builds the website and its image.
+- **Checked:** lint, type check and production build pass, and every page loads in 20–70 ms from the built server. Screenshots were checked on desktop, on a phone-sized screen and in dark mode.
+- **Simpler for everyone (25 Dec):**
+  - **Fewer words:** the public pages lost most of their paragraphs. Each agent page now shows its job as 3 animated steps with arrows (for example: reads fresh data → predicts 24 hours → shows you). The detailed text moved to a console page, "How it works".
+  - **Landing page:** the site now opens on a full-screen animated sky over a Lahore skyline. Clouds drift towards you, the sun sets behind the city, and the view tilts gently with the mouse. It shows today's air quality, temperature, rain chance and wind, with a "Get started" button.
+  - **Still fast:** the landing page scores 88–94 for performance in Google Lighthouse (the target is 80 or more).
+  - **New logo:** a glowing sun with a ring of moving air around it, like a small planet (chosen from four designs).
+  - **Agents you can see working:** each AI agent is a glowing, spinning core in its own colour, with beams of data flowing in and out. The cores turn slowly while waiting and speed up when the hourly run is actually happening.
+  - **Key numbers first:** each page starts with its most important numbers (for example the day's peak air quality, or how many warnings were sent this week). Pages now use the full screen width.
+  - **Workflow diagram:** a new console page shows the whole system as one moving picture, from the data sources to people's screens. Each part lights up while it is actually running.
