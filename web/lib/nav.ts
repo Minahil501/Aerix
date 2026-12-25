@@ -1,5 +1,8 @@
 import {
   Activity,
+  Bell,
+  BookOpen,
+  Bot,
   BrainCircuit,
   CalendarRange,
   Database,
@@ -7,13 +10,11 @@ import {
   Info,
   LayoutDashboard,
   type LucideIcon,
+  Network,
   ShieldAlert,
   Sparkles,
   TrendingUp,
   TrendingUpDown,
-  Bell,
-  BookOpen,
-  Bot,
   Workflow,
 } from "lucide-react";
 
@@ -49,6 +50,7 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "Monitoring",
     items: [
       { href: "/admin/system", label: "System Health", icon: Activity, description: "Freshness, run success, AI calls and failures" },
+      { href: "/admin/workflow", label: "Workflow", icon: Network, description: "The whole system as one live diagram" },
       { href: "/admin/pipeline", label: "Pipeline Monitor", icon: Workflow, description: "Ingestion, agents and training on GitHub Actions" },
       { href: "/admin/how-it-works", label: "How it works", icon: BookOpen, description: "The whole system explained in detail" },
     ],

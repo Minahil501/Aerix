@@ -161,3 +161,4 @@
   - **New logo:** a glowing sun with a ring of moving air around it, like a small planet (chosen from four designs).
   - **Agents you can see working:** each AI agent is a glowing, spinning core in its own colour, with beams of data flowing in and out. The cores turn slowly while waiting and speed up when the hourly run is actually happening.
   - **Key numbers first:** each page starts with its most important numbers (for example the day's peak air quality, or how many warnings were sent this week). Pages now use the full screen width.
+  - **Workflow diagram:** a new console page shows the whole system as one moving picture, from the data sources to people's screens. Each part lights up while it is actually running.

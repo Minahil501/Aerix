@@ -446,6 +446,17 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - `/runs` and the `agent=` filter appear on the live API once this branch is merged.
   - The GitHub status needs `GH_STATUS_TOKEN`, because the unauthenticated limit is 60 calls an hour.
 
+### 2026-12-25: A live workflow diagram in the console
+- **Owner's request:** a workflow diagram on the console side.
+- **Built:** `/admin/workflow`, one SVG picture of the whole system:
+  - sources → hourly ingest → Feature Store → the four agents (with Groq) → logs and `latest.json` → API → dashboard → people
+  - the daily loop: Feature Store → training → Model Registry → agents
+  - the Drift Agent's "retrain on drift" link back into training
+- **Live:** the GitHub status lights up the links of whatever is running (ingest job, agents job or training) and speeds up their packets (SVG `animateMotion`). Serving links always move gently. Under reduced motion, packets are hidden.
+- **Details:** a KPI row on top shows the last run of each workflow, and clicking a box shows what it does and where it runs.
+- **Why a new page instead of extending the Pipeline Monitor:** the Monitor shows GitHub job status step by step, while this page shows how data flows between all the services, including the ones outside GitHub (Hopsworks, Groq, Render, Vercel).
+- **`GH_STATUS_TOKEN`** (fine-grained token, Actions read-only) is set locally and lifts the GitHub limit from 60 to 5,000 calls an hour. Next.js reads env files only from `web/`, so the local preview passes it in from the root `.env`. It still has to be added on Vercel.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
