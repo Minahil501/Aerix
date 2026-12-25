@@ -9,9 +9,11 @@ group, every row carrying the run's ``run_id``:
 * ``agent_runs``: the full agent state of each run (PK run_id), which is also where past
   alerts and reports are read back from.
 
-Inserts only send the rows. Copying them to the offline store (Hopsworks' materialization
-job) runs hourly on Hopsworks' scheduler, because starting the job on every insert took ~10
-minutes each on the free cluster and pushed the hourly run past its time limit.
+These groups are Delta tables written directly by the client (no materialization job). Rows
+are appended (``operation="insert"``), never merged: every row is new (a run, an attempt, an
+event), and an upsert merge re-reads the whole table, which reached ~13 minutes per insert on
+the free cluster and pushed the hourly run past its time limit (25 Dec, decisions.md). A rerun
+of the same hour therefore adds a second copy; readers keep the newest one.
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ import json
 import logging
 import time
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 import pandas as pd
@@ -158,20 +160,6 @@ def run_row(state: AgentState) -> AgentRunRow:
     )
 
 
-def ensure_materialization_schedule(group: Any, cron: str) -> bool:
-    """Make Hopsworks materialize ``group`` on ``cron``. False if that could not be set up."""
-    try:
-        job = group.materialization_job
-        current = job.job_schedule
-        if current is None or current.cron_expression != cron or not current.enabled:
-            job.schedule(cron_expression=cron, start_time=datetime.now(UTC))
-            logger.info("Scheduled the materialization of %s: %s", group.name, cron)
-        return True
-    except Exception as error:  # noqa: BLE001 - fall back to materializing with the insert
-        logger.warning("Could not schedule the materialization of %s (%s)", group.name, error)
-        return False
-
-
 def write_run(
     fs: Any,
     state: AgentState,
@@ -183,7 +171,6 @@ def write_run(
     The run state goes first: it is what the API and the next run read back.
     """
     specs = group_specs()
-    cron = CONFIG.feature_store.log_materialization_cron
     batches: dict[str, list[BaseModel]] = {
         "runs": [run_row(state)],
         "ledger": list(ledger_rows(state)),
@@ -195,10 +182,8 @@ def write_run(
         if not rows:
             continue
         group = feature_group(fs, specs[key])
-        scheduled = ensure_materialization_schedule(group, cron)
-        options = {"wait_for_job": False, "start_offline_materialization": not scheduled}
         started = time.perf_counter()
-        group.insert(to_frame(rows), write_options=options)
+        group.insert(to_frame(rows), operation="insert", write_options={"wait_for_job": False})
         written[specs[key].name] = len(rows)
         logger.info(
             "Inserted %s rows into %s in %.1fs",

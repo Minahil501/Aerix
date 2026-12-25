@@ -397,37 +397,22 @@ def test_missing_model_is_an_error_not_a_crash(features, models) -> None:
 # --- logs written to Hopsworks, history read back ------------------------------------------------
 
 
-class FakeJob:
-    def __init__(self, fail: bool = False) -> None:
-        self.job_schedule, self.fail, self.schedules = None, fail, []
-
-    def schedule(self, cron_expression: str, start_time=None):
-        if self.fail:
-            raise RuntimeError("scheduler unavailable")
-        self.schedules.append(cron_expression)
-        self.job_schedule = type(
-            "Schedule", (), {"cron_expression": cron_expression, "enabled": True}
-        )
-
-
 class FakeGroup:
-    def __init__(self, name: str, fail_schedule: bool = False) -> None:
-        self.name, self.inserts, self.options = name, [], []
-        self.materialization_job = FakeJob(fail_schedule)
+    def __init__(self, name: str) -> None:
+        self.name, self.inserts, self.operations = name, [], []
 
-    def insert(self, frame: pd.DataFrame, write_options=None) -> None:
+    def insert(self, frame: pd.DataFrame, operation: str = "upsert", write_options=None) -> None:
         self.inserts.append(frame)
-        self.options.append(write_options)
+        self.operations.append(operation)
 
 
 class FakeFeatureStore:
-    def __init__(self, fail_schedule: bool = False) -> None:
+    def __init__(self) -> None:
         self.groups: dict[str, FakeGroup] = {}
-        self.fail_schedule = fail_schedule
 
     def get_or_create_feature_group(self, name: str, **kwargs) -> FakeGroup:
         assert kwargs["primary_key"] and kwargs["event_time"]
-        return self.groups.setdefault(name, FakeGroup(name, self.fail_schedule))
+        return self.groups.setdefault(name, FakeGroup(name))
 
 
 def test_run_is_written_once_per_group_with_its_run_id(features, models) -> None:
@@ -450,23 +435,15 @@ def test_run_is_written_once_per_group_with_its_run_id(features, models) -> None
     assert set(calls["status"]) == {"failed", "fallback"}
 
 
-def test_inserts_leave_materialization_to_the_hourly_schedule(features, models) -> None:
-    """Starting the job on every insert took ~10 min each and timed the hourly run out."""
+def test_log_inserts_append_instead_of_merging(features, models) -> None:
+    """An upsert merge re-read the whole Delta table (~13 min per insert) and timed the run out."""
     from src.logging.writers import write_run
 
     ctx = _context(features, models, FakeClient(error=RuntimeError("down")))
     state = run_graph(ctx)
     fs = FakeFeatureStore()
     write_run(fs, state, ctx.llm.log)
-    write_run(fs, state, ctx.llm.log)  # the next hour: the schedule is already in place
-    cron = CONFIG.feature_store.log_materialization_cron
-    for group in fs.groups.values():
-        assert group.materialization_job.schedules == [cron]
-        assert all(o["start_offline_materialization"] is False for o in group.options)
-    # If the schedule cannot be set, the insert starts the job itself (old behaviour).
-    failing = FakeFeatureStore(fail_schedule=True)
-    write_run(failing, state, ctx.llm.log)
-    assert all(g.options[0]["start_offline_materialization"] for g in failing.groups.values())
+    assert fs.groups and all(g.operations == ["insert"] for g in fs.groups.values())
 
 
 def test_stored_state_gives_alert_history_and_last_report(features, models) -> None:

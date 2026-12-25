@@ -304,7 +304,21 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - Reading Hopsworks' online store: it holds only the newest row per key, and the agent tables are offline-only.
   - Writing the runs to a second database: the spec allows Hopsworks as the only database.
 
+### 2026-12-25: Agent logs are appended, and the feature store is compacted daily
+- **Found:** every hourly run from #117 to #135 was cancelled by the agents job's 25-minute limit. The run log showed `Could not schedule the materialization of agent_runs (No materialization job was found)`, then `Inserted 1 rows into agent_runs in 806.7s`, then the cancel during the `forecast_ledger` insert. A local dry run of the same agents took 3 minutes.
+- **Why:** all six feature groups are Delta tables (`stream=False`), written directly by the client with delta-rs (the `hops-deltalake` wheel, Linux only). There is no materialization job, so the hourly schedule from the earlier entry never existed. The default insert is an upsert: a Delta MERGE that opens every file of the table. Each hourly insert adds files, so after a week one row took 13 minutes. The same growth slowed the ingest job (5 min → 9 min).
+- **Decision:**
+  - `write_run` inserts the four log groups with `operation="insert"` (append, no merge). Their rows are always new (a run, an AI attempt, a drift event). A rerun of the same hour adds a second copy; readers already keep the newest (`unique_runs`, `drop_duplicates(..., keep="last")`), and `ledger_since` now sorts by `issued_at` so "last" really is the newest.
+  - New `src/compact.py`: `delta_optimize()` + `delta_vacuum()` (7-day retention) on all six groups, run daily as the first step of `train.yml` (`continue-on-error`, so it never blocks training). The ingestion groups keep their upsert, since the hourly job rewrites the last 7 days.
+  - Removed `ensure_materialization_schedule` and `log_materialization_cron`.
+- **Alternatives:**
+  - A longer job timeout: the run would still grow slower every hour and overlap the next one.
+  - Recreating the groups as streaming (Kafka + materialization job): starting that job was also slow on the free cluster, and it means migrating all history.
+  - Partitioning the log groups by date: helps merges prune files, but needs new group versions; append plus compaction is enough.
+
 ### 2026-12-25: Agent logs are materialized on an hourly Hopsworks schedule
+> **Superseded the same day** by "Agent logs are appended, and the feature store is compacted daily": the diagnosis below was wrong. Our feature groups are Delta tables with no materialization job, so the schedule was never set and the slow part was the insert itself.
+
 - **Found:** from 23 Dec, about 2 of 3 hourly runs ended "cancelled". In the 24 Dec 18:05 run, the four agents finished in ~2 min. Then each Hopsworks insert took ~10 min: 216 ledger rows took 10 min, and 7 drift rows took 9 min. The `agent_runs` insert was then killed by the job's 25-minute limit.
 - **Why:** each insert sends the rows (seconds) and then starts the group's materialization job, which copies them to the offline store. Starting that job on the shared free cluster had become slow. Those queued jobs are also why Hopsworks reads lagged the runs by hours.
 - **Decision:** `write_run` inserts with `start_offline_materialization=False`. Each agent log group's materialization job is scheduled once on Hopsworks' own scheduler: every hour at :35 (`log_materialization_cron`), after the run has written.
