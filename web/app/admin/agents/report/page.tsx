@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AgentHeader, AgentLlmCalls } from "@/components/agents/agent-parts";
+import { ReportAgentKpis } from "@/components/agents/agent-kpis";
 import { ApiError, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton } from "@/components/skeletons";
 import { agentById } from "@/lib/agents";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Report Agent" };
 export default function ReportAgentPage() {
   return (
     <>
-      <AgentHeader agent={agentById("report")} />
+      <AgentHeader agent={agentById("report")} kpis={<ReportAgentKpis />} />
       <div className="space-y-12">
         <Suspense fallback={<BlockSkeleton height="h-96" />}>
           <Written />
@@ -34,7 +35,7 @@ async function Written() {
   return (
     <Section
       title={`Reports written (last 7 days): ${written.length}`}
-      description={`${ai} written by AI, ${written.length - ai} from the template. Runs without a new or worse alert, outside 06:00 PKT, skip this agent.`}
+      description={`${ai} by AI, ${written.length - ai} from the template.`}
     >
       <ol className="space-y-3">
         {written.map((run) => (

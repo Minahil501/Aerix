@@ -193,7 +193,7 @@ async function Explanations() {
   return (
     <Section
       title="What drives the forecasts"
-      description="SHAP values from the production models: how much each input moves the 24h-ahead forecast on average, and for one example forecast."
+      description="SHAP: which inputs move the forecast most."
     >
       <Tabs defaultValue="aqi">
         <TabsList className="h-auto flex-wrap justify-start">

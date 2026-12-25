@@ -24,9 +24,9 @@ export function DashboardShell({ area, children }: { area: Area; children: React
               </Suspense>
             }
           />
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+          <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 xl:px-8">{children}</main>
           <footer className="border-t">
-            <div className="mx-auto flex max-w-7xl flex-wrap gap-x-6 gap-y-1 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 px-4 py-4 text-xs text-muted-foreground sm:px-6 xl:px-8">
               <span>Aerix · 10Pearls SHINE internship project</span>
               <span>Data: OpenWeather, AQICN, Open-Meteo · times in PKT (UTC+5)</span>
               <a className="underline-offset-2 hover:text-foreground hover:underline" href={`${PUBLIC_API_URL}/docs`}>

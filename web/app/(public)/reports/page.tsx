@@ -1,4 +1,4 @@
-import { BadgeCheck, Bot, CalendarClock, FileText, Newspaper, PenLine } from "lucide-react";
+import { BadgeCheck, Bot, CalendarClock, FileText, PenLine } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -15,8 +15,7 @@ export default function ReportsPage() {
   return (
     <>
       <AgentIntro
-        icon={Newspaper}
-        name="Report Agent"
+        agent="report"
         title="Weather reports"
         tagline="Today's weather and air, told in one short story."
         steps={[

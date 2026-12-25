@@ -5,37 +5,33 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Aerix mark: the letter A drawn as a peak, a sun rising behind it, and a gust of wind that forms the
- * crossbar and swirls out past the letter, i.e. sun, sky and moving air over one place.
+ * Aerix mark: a glowing sun with a tilted ring of moving air orbiting it, like a small planet.
+ * The back half of the ring is drawn before the sun and the front half after it, for depth.
  */
 export function LogoMark({ className, plain = false }: { className?: string; plain?: boolean }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 32 32" fill="none" aria-hidden className={cn("size-8 shrink-0", className)}>
       <defs>
-        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#12264A" />
-          <stop offset="1" stopColor="#0A3B44" />
-        </linearGradient>
-        <radialGradient id={`${id}sun`} cx="0" cy="0" r="1" gradientTransform="translate(21 9.5) scale(6)" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#FDE68A" />
-          <stop offset="0.6" stopColor="#FBBF24" />
-          <stop offset="1" stopColor="#F97316" />
+        <radialGradient id={`${id}sun`} cx="13" cy="13" r="10" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#FEF3C7" />
+          <stop offset="0.55" stopColor="#FBBF24" />
+          <stop offset="1" stopColor="#EA580C" />
         </radialGradient>
-        <linearGradient id={`${id}peak`} x1="8" y1="26" x2="20" y2="7" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7DD3FC" />
-          <stop offset="1" stopColor="#F8FAFC" />
-        </linearGradient>
-        <linearGradient id={`${id}wind`} x1="3" y1="18" x2="20" y2="18" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#2DD4BF" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#2DD4BF" />
+        <linearGradient id={`${id}ring`} x1="2" y1="20" x2="30" y2="12" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#22D3EE" />
+          <stop offset="1" stopColor="#A78BFA" />
         </linearGradient>
       </defs>
-      {!plain && <rect width="32" height="32" rx="9" fill={`url(#${id}bg)`} />}
-      <circle cx="21" cy="10" r="5" fill={`url(#${id}sun)`} />
-      <path d="M7.5 25.5 15.2 8.2 23 25.5" stroke={`url(#${id}peak)`} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M3.5 19h20.3a2.6 2.6 0 1 0-2.4-3.6" stroke={`url(#${id}wind)`} strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M24.5 23.2h3.5" stroke="#2DD4BF" strokeOpacity="0.5" strokeWidth="2" strokeLinecap="round" />
+      {!plain && <rect width="32" height="32" rx="9" fill="#0B1530" />}
+      <g transform="rotate(-22 16 16)">
+        <path d="M3 16a13 4.6 0 0 1 26 0" stroke={`url(#${id}ring)`} strokeWidth="1.8" opacity="0.45" />
+      </g>
+      <circle cx="16" cy="16" r="7.2" fill={`url(#${id}sun)`} />
+      <g transform="rotate(-22 16 16)">
+        <path d="M29 16a13 4.6 0 0 1-26 0" stroke={`url(#${id}ring)`} strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="8" cy="19.6" r="1.7" fill="#F0FDFF" />
+      </g>
     </svg>
   );
 }

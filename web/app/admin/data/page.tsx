@@ -18,7 +18,7 @@ export default function DataPage() {
     <>
       <PageHeader
         title="Data & Feature Store"
-        description="Where the numbers come from, how three sources become one clean row per hour, and what is stored in Hopsworks, the project's only database."
+        description="Sources, cleaning, and what Hopsworks stores."
       />
       <div className="space-y-12">
         <Suspense fallback={<CardsSkeleton count={4} height="h-28" />}>
@@ -64,7 +64,7 @@ async function Freshness() {
   // Days covered by the EDA export (the backfill); the hourly job adds to it every hour.
   const days = first ? Math.round((new Date(dates.at(-1)!).getTime() - new Date(first).getTime()) / 86_400_000) + 1 : null;
   return (
-    <Section title="Freshness" description="How new the stored data is, and how much history the models learn from.">
+    <Section title="Freshness" description="Freshness and history size.">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile
           title="Newest hour in the store"
@@ -124,7 +124,7 @@ const SOURCES = [
 
 function Sources() {
   return (
-    <Section title="Sources" description="Three free APIs, fetched with retries and timeouts by the hourly Ingest job.">
+    <Section title="Sources" description="Three free APIs, fetched hourly.">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {SOURCES.map((src) => (
           <Card key={src.name} size="sm">
@@ -207,7 +207,7 @@ async function Quality() {
   return (
     <Section
       title="Data quality of the backfill"
-      description="Measured in the EDA notebook over the full history. Weather has no gaps; the pollutant history has outages, all filled by the rules above."
+      description="Weather has no gaps; pollutant outages are filled."
     >
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Card>

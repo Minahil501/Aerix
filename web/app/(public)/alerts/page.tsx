@@ -8,17 +8,20 @@ import {
   type LucideIcon,
   MessageSquareText,
   ScanSearch,
+  Send,
   ShieldCheck,
   Snowflake,
   Sun,
   Thermometer,
   Tornado,
+  TriangleAlert,
   Users,
   Wind,
 } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { type KpiItem, KpiRow } from "@/components/kpi";
 import { AgentIntro } from "@/components/public/agent-intro";
 import { ApiError, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton } from "@/components/skeletons";
@@ -49,6 +52,9 @@ export default function AlertsPage() {
         <Intro />
       </Suspense>
       <div className="space-y-12">
+        <Suspense fallback={<BlockSkeleton height="h-24" />}>
+          <AlertKpis />
+        </Suspense>
         <Suspense fallback={<BlockSkeleton height="h-96" />}>
           <ActiveAlerts />
         </Suspense>
@@ -65,8 +71,7 @@ async function Intro() {
   const res = await getLatest();
   return (
     <AgentIntro
-      icon={Bell}
-      name="Alert Agent"
+      agent="alert"
       title="Health alerts"
       tagline="Warns you before the air or weather turns dangerous."
       steps={[
@@ -149,12 +154,38 @@ function AlertPanel({ alert: a }: { alert: Alert }) {
   );
 }
 
+async function AlertKpis() {
+  const [latest, history] = await Promise.all([getLatest(), getAlertHistory(7)]);
+  const alerts = latest.ok ? latest.data.data.alerts : [];
+  const worst = [...alerts].sort((a, b) => b.severity - a.severity)[0];
+  const sent = history.ok ? history.data.alerts.filter((i) => i.alert.published) : [];
+  const items: KpiItem[] = [
+    {
+      label: "Active now",
+      icon: Bell,
+      value: latest.ok ? fmtNumber(alerts.length) : "–",
+      note: alerts.length ? "In the next 24 hours" : "All clear",
+      kind: alerts.length ? undefined : "good",
+    },
+    {
+      label: "Worst right now",
+      icon: TriangleAlert,
+      value: worst ? hazardName(worst.hazard) : "None",
+      note: worst ? worst.label : "Nothing hazardous",
+      kind: worst ? severityKind(worst.severity) : "good",
+    },
+    { label: "Warnings sent (7 days)", icon: Send, value: history.ok ? fmtNumber(sent.length) : "–", note: "New, worse or reminders" },
+    { label: "Groups advised", icon: Users, value: "3", note: "Everyone, sensitive, outdoor workers" },
+  ];
+  return <KpiRow items={items} />;
+}
+
 async function ActiveAlerts() {
   const res = await getLatest();
   if (!res.ok) return <ApiError what="the alerts" error={res.error} />;
   const alerts = [...res.data.data.alerts].sort((a, b) => b.severity - a.severity);
   return (
-    <Section title={alerts.length ? `Active now: ${alerts.length}` : "Active now"} description="Next 24 hours.">
+    <Section title="Active alerts" description="What to do, for each group.">
       {alerts.length === 0 ? (
         <div className="rounded-2xl bg-card p-6 ring-1 ring-foreground/10">
           <StatusPill kind="good" className="text-base">

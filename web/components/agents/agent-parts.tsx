@@ -1,19 +1,20 @@
 import { Bot, Clock } from "lucide-react";
+import { Suspense } from "react";
 
 import { ApiError, Section, SourceNote } from "@/components/section";
+import { BlockSkeleton } from "@/components/skeletons";
 import { StatusPill, type StatusKind } from "@/components/status";
-import { Card, CardContent } from "@/components/ui/card";
 import { actionAgent, type AgentId, type AgentInfo } from "@/lib/agents";
 import { getAgentCallsFor, getRuns } from "@/lib/api";
-import { fmtDayHour, fmtNumber, fmtPct } from "@/lib/format";
+import { fmtDayHour, fmtNumber } from "@/lib/format";
 import type { CallStatus } from "@/lib/types";
 
 import { AgentFlow } from "./agent-flow";
 
-export function AgentHeader({ agent }: { agent: AgentInfo }) {
+export function AgentHeader({ agent, kpis }: { agent: AgentInfo; kpis?: React.ReactNode }) {
   const Icon = agent.icon;
   return (
-    <header className="mb-10 space-y-6">
+    <header className="mb-10 space-y-5">
       <div className="flex flex-wrap items-start gap-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-2/12 text-brand-2 ring-1 ring-brand-2/30">
           <Icon className="size-6" aria-hidden />
@@ -31,6 +32,7 @@ export function AgentHeader({ agent }: { agent: AgentInfo }) {
           </div>
         </div>
       </div>
+      {kpis ? <Suspense fallback={<BlockSkeleton height="h-24" />}>{kpis}</Suspense> : null}
       <AgentFlow id={agent.id} />
     </header>
   );
@@ -42,7 +44,7 @@ export async function AgentTimeline({ id, limit = 24 }: { id: AgentId; limit?: n
   if (!res.ok) return <ApiError what="the run log" error={res.error} />;
   const runs = res.data.runs.slice(0, limit);
   return (
-    <Section title="Recent runs" description={`What this agent did in each of the last ${runs.length} hourly runs, newest first.`}>
+    <Section title="Recent runs" description="Newest first.">
       <ol className="relative space-y-0 border-l border-border pl-5">
         {runs.map((run) => {
           const mine = run.actions.filter((a) => actionAgent(a) === id);
@@ -89,33 +91,12 @@ const CALL_STATUS: Record<CallStatus, { kind: StatusKind; label: string; help: s
 export async function AgentLlmCalls({ agent }: { agent: "alert" | "report" }) {
   const res = await getAgentCallsFor(agent, 7);
   if (!res.ok) return <ApiError what="the AI call log" error={res.error} />;
-  const { counts, calls, mean_latency_ms: latency } = res.data;
-  const attempts = (counts.ok ?? 0) + (counts.failed ?? 0) + (counts.rejected ?? 0);
+  const { calls, mean_latency_ms: latency } = res.data;
   return (
     <Section
       title="AI calls (last 7 days)"
-      description="Every attempt is logged. Fallback order: the main Groq model, then a smaller one, then a fixed template, so something is always published."
+      description="Main model → smaller model → template. Every attempt is logged."
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <Card size="sm">
-          <CardContent className="space-y-1">
-            <p className="text-xs text-muted-foreground">Success rate</p>
-            <p className="tabular text-2xl font-semibold">{attempts ? fmtPct((counts.ok ?? 0) / attempts, 1) : "–"}</p>
-            <p className="text-xs text-muted-foreground">{fmtNumber(attempts)} AI attempts</p>
-          </CardContent>
-        </Card>
-        {(Object.keys(CALL_STATUS) as CallStatus[]).map((st) => (
-          <Card key={st} size="sm">
-            <CardContent className="space-y-1">
-              <StatusPill kind={CALL_STATUS[st].kind} className="text-xs">
-                {CALL_STATUS[st].label}
-              </StatusPill>
-              <p className="tabular text-2xl font-semibold">{fmtNumber(counts[st] ?? 0)}</p>
-              <p className="text-xs text-muted-foreground">{CALL_STATUS[st].help}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
       {Object.keys(latency).length ? (
         <p className="text-xs text-muted-foreground">
           Mean latency of successful calls:{" "}

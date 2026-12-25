@@ -1,7 +1,10 @@
-import { ArrowRight, Bell, Newspaper, TrendingUp } from "lucide-react";
+import { ArrowRight, Bell, type LucideIcon, Newspaper, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
+import { AgentActivity } from "@/components/agents/agent-activity";
+import { AgentCore } from "@/components/agents/agent-core";
 import { StatusPill, severityKind } from "@/components/status";
+import { type AgentId, agentById } from "@/lib/agents";
 import { aqiLevel, fmtDayHour, fmtNumber, hazardName } from "@/lib/format";
 import type { Snapshot } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -14,12 +17,14 @@ const range = (snap: Snapshot, key: string) => {
 function AgentCard({
   href,
   icon: Icon,
+  id,
   agent,
   children,
   accent,
 }: {
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
+  id: AgentId;
   agent: string;
   children: React.ReactNode;
   accent?: string;
@@ -33,9 +38,7 @@ function AgentCard({
       style={accent ? { background: `linear-gradient(160deg, color-mix(in oklab, ${accent} 16%, var(--card)), var(--card) 60%)` } : undefined}
     >
       <div className="flex items-center gap-2.5">
-        <span className="grid size-8 place-items-center rounded-lg bg-brand/12 text-brand">
-          <Icon className="size-4" aria-hidden />
-        </span>
+        <AgentCore color={agentById(id).color} icon={Icon} size={52} />
         <span className="text-xs font-semibold tracking-[0.12em] text-muted-foreground uppercase">{agent}</span>
         <ArrowRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
       </div>
@@ -52,8 +55,8 @@ export function AgentsToday({ snap }: { snap: Snapshot }) {
   const aqi = range(snap, "aqi");
   const rain = range(snap, "rain_probability_pct");
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-      <AgentCard href="/alerts" icon={Bell} agent="Alert Agent" accent={top ? `var(--status-${severityKind(top.severity)})` : undefined}>
+    <AgentActivity className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <AgentCard href="/alerts" icon={Bell} id="alert" agent="Alert Agent" accent={top ? `var(--status-${severityKind(top.severity)})` : undefined}>
         {top ? (
           <>
             <StatusPill kind={severityKind(top.severity)} className="text-base font-semibold">
@@ -73,7 +76,7 @@ export function AgentsToday({ snap }: { snap: Snapshot }) {
           </>
         )}
       </AgentCard>
-      <AgentCard href="/forecast" icon={TrendingUp} agent="Forecast Agent">
+      <AgentCard href="/forecast" icon={TrendingUp} id="forecast" agent="Forecast Agent">
         <p className="font-semibold">Next 24 hours</p>
         <ul className="space-y-1 text-sm text-muted-foreground tabular">
           {temp ? (
@@ -93,7 +96,7 @@ export function AgentsToday({ snap }: { snap: Snapshot }) {
           ) : null}
         </ul>
       </AgentCard>
-      <AgentCard href="/reports" icon={Newspaper} agent="Report Agent">
+      <AgentCard href="/reports" icon={Newspaper} id="report" agent="Report Agent">
         {snap.report ? (
           <>
             <p className="line-clamp-2 font-semibold text-balance">{snap.report.headline}</p>
@@ -105,6 +108,6 @@ export function AgentsToday({ snap }: { snap: Snapshot }) {
           <p className="text-sm text-muted-foreground">No report yet today.</p>
         )}
       </AgentCard>
-    </div>
+    </AgentActivity>
   );
 }

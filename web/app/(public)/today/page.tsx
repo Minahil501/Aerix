@@ -34,20 +34,14 @@ async function Today() {
   return (
     <div className="space-y-10">
       <Hero snap={snap} />
-      <Section title="Your AI agents today" description="Tap a card to see more.">
-        <AgentsToday snap={snap} />
+      <Section title="Right now" description="Latest readings in Lahore.">
+        <MetricTiles snap={snap} />
       </Section>
-      <Section
-        title="What to do today"
-        description="Based on the next 24 hours."
-      >
+      <Section title="What to do today" description="Based on the next 24 hours.">
         <Recommendations snap={snap} />
       </Section>
-      <Section
-        title="Right now"
-        description="Latest readings in Lahore."
-      >
-        <MetricTiles snap={snap} />
+      <Section title="Your AI agents today" description="Tap a card to see more.">
+        <AgentsToday snap={snap} />
       </Section>
       <SourceNote meta={meta} />
     </div>

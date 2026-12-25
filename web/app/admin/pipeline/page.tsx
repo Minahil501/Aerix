@@ -10,7 +10,7 @@ export default function PipelinePage() {
     <>
       <PageHeader
         title="Pipeline Monitor"
-        description="Every stage of the hourly and daily pipelines, lit up live from the GitHub Actions API. Click a stage to see what it reads, writes and which run it belongs to."
+        description="Live from GitHub Actions. Click a stage for details."
       />
       <PipelineMonitor />
     </>

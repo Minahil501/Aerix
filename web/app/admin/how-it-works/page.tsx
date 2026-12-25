@@ -90,7 +90,7 @@ export default function HowItWorksPage() {
       <Agents />
       <EveryHour />
       <Trust />
-      <Section title="Where the data comes from" description="All free services. Times are stored in UTC and shown here in Pakistan time (PKT).">
+      <Section title="Where the data comes from" description="All free services. Times shown in PKT.">
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <List items={SOURCES} icon={Database} title="Sources" />
           <List items={STACK} icon={BrainCircuit} title="Built with free tools and free tiers" />
@@ -152,7 +152,7 @@ function Agents() {
   return (
     <Section
       title="Meet the agents"
-      description="Four agents run one after another every hour. Three of them work directly for you; the fourth keeps the others honest."
+      description="Four agents, one after another, every hour."
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {PUBLIC_AGENTS.map((a) => (
@@ -206,7 +206,7 @@ function Agents() {
 
 function EveryHour() {
   return (
-    <Section title="What happens every hour" description="The whole chain runs on its own, on free cloud services, about ten minutes from start to finish.">
+    <Section title="What happens every hour" description="Runs on its own in about ten minutes.">
       <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {HOUR.map((s, i) => (
           <li key={s.title} className="relative rounded-2xl bg-card p-4 ring-1 ring-foreground/10">

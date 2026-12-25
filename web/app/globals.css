@@ -89,6 +89,27 @@
   --animate-travel-y: travel-y 3s ease-in-out infinite;
   --animate-step-glow: step-glow 3s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-orbit: orbit var(--orbit, 10s) linear infinite;
+  --animate-core-pulse: core-pulse var(--pulse, 3.2s) ease-in-out infinite;
+  --animate-beam-x: beam-x var(--beam, 3.6s) linear infinite;
+  --animate-beam-y: beam-y var(--beam, 3.6s) linear infinite;
+  @keyframes orbit {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes core-pulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.45; }
+    50% { transform: scale(1.1); opacity: 0.9; }
+  }
+  @keyframes beam-x {
+    0% { left: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  @keyframes beam-y {
+    0% { top: 0%; opacity: 0; }
+    15%, 85% { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   @keyframes rise {
     from { opacity: 0; transform: translateY(18px); }
@@ -241,5 +262,6 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-flow, .animate-pulse-ring, .animate-spin, .animate-pulse,
   .animate-drift, .animate-twinkle, .animate-streak, .animate-rain,
-  .animate-travel-x, .animate-travel-y, .animate-step-glow, .animate-float, .animate-rise { animation: none !important; }
+  .animate-travel-x, .animate-travel-y, .animate-step-glow, .animate-float, .animate-rise,
+  .animate-orbit, .animate-core-pulse, .animate-beam-x, .animate-beam-y { animation: none !important; }
 }

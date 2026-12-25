@@ -27,17 +27,18 @@ export async function DriftScores() {
     .filter(([k]) => k.startsWith("mae_ratio_"))
     .map(([k, v]) => ({ label: labelOf(k.slice(10)), value: v }))
     .sort((a, b) => b.value - a.value);
-  const retrains = events.filter((e) => e.action_taken === "retrain_triggered").length;
+  // One retrain per run; every drifting row of that run carries the action, so count runs.
+  const retrains = new Set(events.filter((e) => e.action_taken === "retrain_triggered").map((e) => e.run_id)).size;
   return (
     <Section
       title="Drift monitoring"
-      description="The Drift Agent compares the last 7 days with the same season in the training data (PSI), and checks how far real forecast errors have grown versus validation (MAE ratio)."
+      description="Last 7 days vs training (PSI) and live vs validation error (MAE ratio)."
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Data drift (PSI)</CardTitle>
-            <CardDescription>How different this week&apos;s inputs look from training. Above {thresholds.psi} counts as drift.</CardDescription>
+            <CardDescription>Above {thresholds.psi} = drift.</CardDescription>
           </CardHeader>
           <CardContent>
             <BarList
@@ -53,7 +54,7 @@ export async function DriftScores() {
           <CardHeader>
             <CardTitle>Model drift (MAE ratio)</CardTitle>
             <CardDescription>
-              Live 7-day error ÷ validation error, from at least 48 checked forecasts. Above {thresholds.mae_ratio} counts as drift.
+              Live ÷ validation error (48+ samples). Above {thresholds.mae_ratio} = drift.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -78,7 +79,7 @@ export async function DriftScores() {
         <CardHeader>
           <CardTitle>Drift events (last 7 days)</CardTitle>
           <CardDescription>
-            {events.length} events, {retrains} of which started retraining (a GitHub workflow_dispatch of train.yml). Newest 20 shown.
+            {events.length} events; retraining started on {retrains} runs. Newest 20 shown.
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">

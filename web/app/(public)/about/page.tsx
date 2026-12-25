@@ -10,21 +10,22 @@ import {
   Scale,
   ScrollText,
   ShieldCheck,
-  TrendingUp,
-  TrendingUpDown,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AgentActivity } from "@/components/agents/agent-activity";
+import { AgentCore } from "@/components/agents/agent-core";
 import { FlowSteps } from "@/components/public/flow-steps";
 import { Section } from "@/components/section";
+import { type AgentId, agentById } from "@/lib/agents";
 
 export const metadata: Metadata = { title: "About Aerix" };
 
-const AGENTS: { icon: LucideIcon; name: string; line: string; href: string; cta: string }[] = [
-  { icon: TrendingUp, name: "Forecast Agent", line: "Predicts the next 24 hours.", href: "/forecast", cta: "Forecast" },
-  { icon: Bell, name: "Alert Agent", line: "Warns you before it gets unsafe.", href: "/alerts", cta: "Alerts" },
-  { icon: FileText, name: "Report Agent", line: "Tells the day in a short story.", href: "/reports", cta: "Reports" },
+const PUBLIC_AGENTS: { id: AgentId; line: string; href: string; cta: string }[] = [
+  { id: "forecast", line: "Predicts the next 24 hours.", href: "/forecast", cta: "Forecast" },
+  { id: "alert", line: "Warns you before it gets unsafe.", href: "/alerts", cta: "Alerts" },
+  { id: "report", line: "Tells the day in a short story.", href: "/reports", cta: "Reports" },
 ];
 
 const TRUST: { icon: LucideIcon; title: string; line: string }[] = [
@@ -65,37 +66,37 @@ export default function AboutPage() {
       </section>
 
       <Section title="Your AI agents">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {AGENTS.map((a, i) => (
-            <Link
-              key={a.name}
-              href={a.href}
-              className="group relative flex flex-col items-center gap-3 rounded-2xl bg-card p-6 text-center ring-1 ring-foreground/10 transition-all hover:-translate-y-1 hover:ring-brand/40"
-            >
-              <span
-                className="grid size-16 place-items-center rounded-2xl bg-brand/12 text-brand ring-1 ring-brand/30 animate-float"
-                style={{ animationDelay: `${i * 0.6}s` }}
-              >
-                <a.icon className="size-7" aria-hidden />
-              </span>
-              <span className="font-semibold">{a.name}</span>
-              <span className="text-sm text-muted-foreground">{a.line}</span>
-              <span className="inline-flex items-center gap-1 text-sm font-medium text-brand">
-                {a.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-              </span>
-            </Link>
-          ))}
-        </div>
-        <Link
-          href="/admin/agents/drift"
-          className="flex items-center gap-3 rounded-2xl border border-dashed px-5 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <TrendingUpDown className="size-4 text-brand-2" aria-hidden />
-          <span>
-            <span className="font-medium text-foreground">Drift Agent</span> works behind the scenes, keeping the forecasts sharp.
-          </span>
-          <ArrowRight className="ml-auto size-4" aria-hidden />
-        </Link>
+        <AgentActivity className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {PUBLIC_AGENTS.map((p) => {
+              const a = agentById(p.id);
+              return (
+                <Link
+                  key={p.id}
+                  href={p.href}
+                  className="group relative flex flex-col items-center gap-2 rounded-2xl bg-card p-6 text-center ring-1 ring-foreground/10 transition-all hover:-translate-y-1 hover:ring-foreground/25"
+                >
+                  <AgentCore color={a.color} icon={a.icon} size={130} />
+                  <span className="font-semibold">{a.name}</span>
+                  <span className="text-sm text-muted-foreground">{p.line}</span>
+                  <span className="inline-flex items-center gap-1 text-sm font-medium" style={{ color: a.color }}>
+                    {p.cta} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+          <Link
+            href="/admin/agents/drift"
+            className="flex items-center gap-3 rounded-2xl border border-dashed px-5 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <AgentCore color={agentById("drift").color} icon={agentById("drift").icon} size={44} />
+            <span>
+              <span className="font-medium text-foreground">Drift Agent</span> works behind the scenes, keeping the forecasts sharp.
+            </span>
+            <ArrowRight className="ml-auto size-4" aria-hidden />
+          </Link>
+        </AgentActivity>
       </Section>
 
       <Section title="Why you can trust it">

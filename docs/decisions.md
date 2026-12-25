@@ -425,8 +425,26 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - draw at 55% resolution and 30 fps;
   - show the headline without a fade-in (it is the LCP element).
   The score is now 88–94 (spec: ≥ 80). Under reduced motion, a single still frame is drawn. Without WebGL, a CSS gradient stays visible.
-- **Logo:** the letter A as a peak, a sun rising behind it, and a wind gust forming the crossbar. It is also the favicon (`app/icon.svg`, `favicon.ico`).
+- **Logo:** after comparing four concepts, the owner chose "Orbit sun": a glowing sun with a tilted ring of moving air, like a small planet. The back half of the ring is drawn behind the sun and the front half in front of it. It is also the favicon (`app/icon.svg`, `favicon.ico`). An earlier A-shaped peak mark was rejected.
 - **Alternatives:** a video background (heavy, and not live); three.js (bundle size); a CSS-only parallax (no real depth).
+
+### 2026-12-25: AI cores for the agents, KPIs first, full-width pages
+- **Agents look like they work:** the owner chose "AI cores" over robot characters and a factory line. Each agent is a glowing sphere in its own colour (Forecast cyan, Alert amber, Report violet, Drift green), with three tilted orbit rings and energy beams carrying packets between what the agent reads and what it writes. The visuals are pure CSS, so they render on the server. A small client wrapper polls the GitHub status and sets CSS variables, so the cores spin slowly on standby and fast while the hourly `agents` job runs; the console flow also lights up each step in turn. The visuals appear on:
+  - the public agent pages, About and Today
+  - every console agent page
+  - Agent Activity, which shows the whole hourly run as a chain of cores
+- **KPIs first:** every page that needs headline numbers shows them in one row at the top:
+  - Today: the "Right now" tiles moved up
+  - Forecast: peaks and ranges
+  - Alerts: active, worst, sent in 7 days
+  - each console agent: its own four numbers
+  The AI-call count cards moved up from lower down the page instead of being repeated.
+- **Full width:** the page body is no longer capped at 80 rem.
+- **Retrain count fixed:** a run that starts retraining marks every drifting row with `retrain_triggered`, so counting rows showed 27 retrains in 7 days. Counting distinct runs gives 4, one per day, which matches the 24-hour cooldown; the API already counted it this way.
+- **"Not available" sections:**
+  - The local preview now reads the live API, because Hopsworks reads fail from Windows.
+  - `/runs` and the `agent=` filter appear on the live API once this branch is merged.
+  - The GitHub status needs `GH_STATUS_TOKEN`, because the unauthenticated limit is 60 calls an hour.
 
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):

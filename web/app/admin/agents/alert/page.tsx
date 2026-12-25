@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AgentHeader, AgentLlmCalls, AgentTimeline } from "@/components/agents/agent-parts";
+import { AlertAgentKpis } from "@/components/agents/agent-kpis";
 import { ApiError, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton } from "@/components/skeletons";
 import { StatusPill, severityKind } from "@/components/status";
@@ -24,7 +25,7 @@ const STATUS_TEXT = {
 export default function AlertAgentPage() {
   return (
     <>
-      <AgentHeader agent={agentById("alert")} />
+      <AgentHeader agent={agentById("alert")} kpis={<AlertAgentKpis />} />
       <div className="space-y-12">
         <Suspense fallback={<BlockSkeleton height="h-64" />}>
           <Decisions />
@@ -47,7 +48,7 @@ async function Decisions() {
   return (
     <Section
       title="Current decisions"
-      description={`From the run issued ${fmtDayHour(snap.issued_at)}. The rules decide every field except the wording.`}
+      description={`Run of ${fmtDayHour(snap.issued_at)}. Rules decide; AI only words it.`}
       action={
         <Link href="/alerts#rules" className="flex items-center gap-1 text-sm text-brand underline-offset-2 hover:underline">
           The rules <ExternalLink className="size-3.5" aria-hidden />

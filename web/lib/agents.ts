@@ -8,6 +8,10 @@ export type AgentInfo = {
   name: string;
   href: string;
   icon: LucideIcon;
+  /** Colour of the agent's AI core in the visuals. */
+  color: string;
+  /** What the core shows while the agent is working, in plain words. */
+  working: string;
   role: string;
   ai: string;
   runs: string;
@@ -20,6 +24,8 @@ export const AGENTS: AgentInfo[] = [
   {
     id: "forecast",
     name: "Forecast Agent",
+    color: "#22d3ee",
+    working: "Predicting the next 24 hours",
     href: "/admin/agents/forecast",
     icon: TrendingUp,
     role: "Predicts the next 24 hours of all six metrics with a likely range.",
@@ -32,6 +38,8 @@ export const AGENTS: AgentInfo[] = [
   {
     id: "alert",
     name: "Alert Agent",
+    color: "#f59e0b",
+    working: "Checking health limits",
     href: "/admin/agents/alert",
     icon: Bell,
     role: "Decides hazard alerts with fixed rules, then has the AI word them for three audiences.",
@@ -44,6 +52,8 @@ export const AGENTS: AgentInfo[] = [
   {
     id: "report",
     name: "Report Agent",
+    color: "#a78bfa",
+    working: "Writing the report",
     href: "/admin/agents/report",
     icon: FileText,
     role: "Writes a news-style weather report from the forecast and alerts.",
@@ -56,6 +66,8 @@ export const AGENTS: AgentInfo[] = [
   {
     id: "drift",
     name: "Drift Agent",
+    color: "#34d399",
+    working: "Checking the models",
     href: "/admin/agents/drift",
     icon: TrendingUpDown,
     role: "Watches for changing data and growing errors, and starts retraining when needed.",

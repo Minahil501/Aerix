@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AgentHeader, AgentTimeline } from "@/components/agents/agent-parts";
+import { ForecastAgentKpis } from "@/components/agents/agent-kpis";
 import { ForecastVsActual } from "@/components/agents/forecast-vs-actual";
 import { ApiError, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton } from "@/components/skeletons";
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Forecast Agent" };
 export default function ForecastAgentPage() {
   return (
     <>
-      <AgentHeader agent={agentById("forecast")} />
+      <AgentHeader agent={agentById("forecast")} kpis={<ForecastAgentKpis />} />
       <div className="space-y-12">
         <Suspense fallback={<BlockSkeleton height="h-80" />}>
           <LatestForecast />
@@ -37,7 +38,7 @@ async function LatestForecast() {
   const { meta, data: snap } = res.data;
   const series = Object.values(snap.forecast);
   return (
-    <Section title="Latest forecast" description={`Issued ${fmtDayHour(snap.issued_at)} from the data hour ${snap.snapshot_time ? fmtDayHour(snap.snapshot_time) : "–"}. One model per series, chosen by validation RMSE.`}>
+    <Section title="Latest forecast" description={`Issued ${fmtDayHour(snap.issued_at)}. Best model per series.`}>
       <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
         <Table>
           <TableHeader>

@@ -67,7 +67,7 @@ async function Sparkline({ metric, color }: { metric: MetricKey; color: string }
 export function MetricTiles({ snap }: { snap: Snapshot }) {
   const c = snap.current;
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1800px]:grid-cols-6">
       {TILES.map((t) => {
         const v = c[t.key];
         const Icon = t.icon;

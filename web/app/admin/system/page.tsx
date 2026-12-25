@@ -20,7 +20,7 @@ export default function SystemPage() {
     <>
       <PageHeader
         title="System Health"
-        description="Is the pipeline running on time, are the AI calls working, and did anything fail? Read from the Hopsworks logs."
+        description="On time? AI working? Anything failed?"
       />
       <div className="space-y-12">
         <Suspense fallback={<CardsSkeleton count={6} height="h-28" />}>
@@ -39,7 +39,7 @@ export default function SystemPage() {
 
 function AgentLinks() {
   return (
-    <Section title="Agents" description="Each agent has its own page with what it does, its recent decisions and its logs.">
+    <Section title="Agents" description="Tap an agent for its page.">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {AGENTS.map((a) => (
           <Link key={a.id} href={a.href} className="group flex items-start gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10 transition-colors hover:ring-brand-2/40">
@@ -157,7 +157,7 @@ async function AgentCalls() {
   return (
     <Section
       title="AI calls that didn't go to plan (last 7 days)"
-      description="Every AI call is logged. When one fails or is rejected, the next tier takes over: the main Groq model, then a smaller one, then a fixed template, so an alert or report is always published."
+      description="Main model → smaller model → template, so something is always published."
     >
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {(Object.keys(CALL_STATUS) as CallStatus[]).map((st) => (

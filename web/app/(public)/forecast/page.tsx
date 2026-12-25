@@ -1,8 +1,9 @@
-import { BrainCircuit, CloudDownload, LineChart, TrendingUp } from "lucide-react";
+import { BrainCircuit, CloudDownload, LineChart } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ForecastCards } from "@/components/forecast-cards";
+import { ForecastKpis } from "@/components/forecast-kpis";
 import { AgentIntro } from "@/components/public/agent-intro";
 import { ApiError, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton, CardsSkeleton } from "@/components/skeletons";
@@ -33,8 +34,7 @@ async function Forecast() {
   return (
     <>
       <AgentIntro
-        icon={TrendingUp}
-        name="Forecast Agent"
+        agent="forecast"
         title="24-hour forecast"
         tagline="The next 24 hours in Lahore, hour by hour."
         steps={[
@@ -45,6 +45,7 @@ async function Forecast() {
         updatedAt={snap.issued_at}
       />
       <div className="space-y-12">
+        <ForecastKpis snap={snap} />
         <Section title="Hour by hour" description="Scroll sideways for all 24 hours.">
           <HourlyStrip snap={snap} />
         </Section>

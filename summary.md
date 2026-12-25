@@ -158,4 +158,6 @@
   - **Fewer words:** the public pages lost most of their paragraphs. Each agent page now shows its job as 3 animated steps with arrows (for example: reads fresh data → predicts 24 hours → shows you). The detailed text moved to a console page, "How it works".
   - **Landing page:** the site now opens on a full-screen animated sky over a Lahore skyline. Clouds drift towards you, the sun sets behind the city, and the view tilts gently with the mouse. It shows today's air quality, temperature, rain chance and wind, with a "Get started" button.
   - **Still fast:** the landing page scores 88–94 for performance in Google Lighthouse (the target is 80 or more).
-  - **New logo:** an "A" shaped like a peak, with a rising sun and a gust of wind as its crossbar.
+  - **New logo:** a glowing sun with a ring of moving air around it, like a small planet (chosen from four designs).
+  - **Agents you can see working:** each AI agent is a glowing, spinning core in its own colour, with beams of data flowing in and out. The cores turn slowly while waiting and speed up when the hourly run is actually happening.
+  - **Key numbers first:** each page starts with its most important numbers (for example the day's peak air quality, or how many warnings were sent this week). Pages now use the full screen width.

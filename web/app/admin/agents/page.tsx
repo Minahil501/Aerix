@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { AgentGraph } from "@/components/agents/agent-graph";
 import { ApiError, PageHeader, Section, SourceNote } from "@/components/section";
 import { BlockSkeleton } from "@/components/skeletons";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -18,8 +19,9 @@ export default function AgentActivityPage() {
     <>
       <PageHeader
         title="Agent Activity"
-        description="Every hour, after ingestion, one LangGraph run passes through four agents: Forecast → Alert → (Report, when due) → Drift. Open an agent for its details."
+        description="One run every hour, through four agents. Tap one for details."
       />
+      <AgentGraph />
       <Suspense fallback={<BlockSkeleton height="h-[36rem]" />}>
         <Activity />
       </Suspense>
@@ -36,7 +38,7 @@ async function Activity() {
   const latest = runs[0];
   const lastReport = runs.find((r) => r.report);
   return (
-    <div className="space-y-10">
+    <div className="mt-10 space-y-10">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {AGENTS.map((a) => {
           const lines = latest ? forAgent(latest, a.id) : [];
@@ -61,7 +63,7 @@ async function Activity() {
           );
         })}
       </div>
-      <Section title="Run by run" description={`The last ${Math.min(24, runs.length)} hourly runs and what each agent did. Newest first.`}>
+      <Section title="Run by run" description="Newest first.">
         <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
           <Table>
             <TableHeader>

@@ -25,7 +25,7 @@ export async function ForecastVsActual() {
   return (
     <Section
       title="Forecast vs actual (last 7 days)"
-      description="Each point is the forecast made 24 hours before that hour, next to what was then measured."
+      description="Forecast made 24 h earlier vs what was measured."
     >
       <Card>
         <CardContent>
