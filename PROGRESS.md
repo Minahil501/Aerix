@@ -9,7 +9,7 @@
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
 | 5 | Drift Agent | ✅ Done | 2026-12-22 |
 | 6 | FastAPI | ✅ Done | 2026-12-24 |
-| 7 | Next.js frontend | 🟡 Live; Lighthouse and local compose checks open | 2026-12-26 |
+| 7 | Next.js frontend | 🟡 Live; Lighthouse check open | 2026-12-26 |
 | 8 | Report, README, polish | ⬜ Not started | |
 
 ## Phase 0 checklist
@@ -144,7 +144,11 @@ Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The o
   - live site from the owner's laptop (26 Dec): 61–67, with accessibility, best practices and SEO all at 100
   - the same build run locally on 26 Dec: 60–76, changing with machine load; Lighthouse scales the time it measures on the test machine
   - next step: an official run on Google's hardware (PageSpeed Insights)
-- [ ] Accept: `docker compose up` runs api + web locally. Blocked on this machine: Docker Desktop is not running and C: has 3.1 GB free. CI builds all three images on every PR.
+- [x] Accept: `docker compose up` runs api + web locally (26 Dec, after moving Docker Desktop's disk image to D:):
+  - `docker compose build api web`, then `up -d`: the API was healthy in about 13 s
+  - the API container reads live from Hopsworks (`meta.source = hopsworks` on `/forecast/latest`, `/runs`, `/system`)
+  - the web container fetches through `http://api:8000`; 6 pages checked (200, 0.07–0.55 s warm, no section errors)
+  - memory: API 193 MB, web 58 MB
 
 ## Final requirements (section 2)
 
