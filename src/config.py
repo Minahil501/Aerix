@@ -161,10 +161,6 @@ class FeatureStoreConfig(BaseModel):
     call_log_group: str = "agent_call_log"
     drift_log_group: str = "drift_log"
     runs_group: str = "agent_runs"
-    # The agent log groups are copied to the offline store by Hopsworks' own scheduler (Quartz
-    # cron: sec min hour day month weekday year), not by a job started on every insert:
-    # starting that job took ~10 min per insert on the free cluster (24 Dec, see decisions.md).
-    log_materialization_cron: str = "0 35 * ? * * *"
 
 
 class FeatureConfig(BaseModel):

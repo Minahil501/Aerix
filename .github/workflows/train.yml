@@ -31,6 +31,11 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --frozen --no-dev --extra ml
+      - name: Compact the feature store
+        # Merges files the hourly inserts add, so reads and upserts stay fast (decisions.md).
+        # Never blocks training.
+        continue-on-error: true
+        run: uv run --no-sync python -m src.compact
       - name: Train, compare and register
         run: uv run --no-sync python -m src.training.run --reason "$REASON"
       - name: Job summary

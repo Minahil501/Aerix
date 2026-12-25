@@ -105,7 +105,9 @@ def ledger_since(fs: Any, since: datetime) -> pd.DataFrame:
     group = _optional_group(fs, CONFIG.feature_store.ledger_group)
     if group is None:
         return pd.DataFrame()
-    return group.filter(group.issued_at >= _naive_utc(since)).read()
+    frame = group.filter(group.issued_at >= _naive_utc(since)).read()
+    # Oldest first, so "keep the last copy" keeps the newest forecast of each target hour.
+    return frame.sort_values("issued_at", kind="stable") if not frame.empty else frame
 
 
 def last_retrain(fs: Any, now: datetime) -> datetime | None:
