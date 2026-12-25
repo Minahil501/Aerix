@@ -20,6 +20,10 @@ def login(secrets: Secrets | None = None) -> Any:
     """
     import hopsworks  # slow import, only when needed
 
+    from src.delta_log import limit_commit_history
+
+    # Every insert would otherwise read the table's whole Delta history (decisions.md, 25 Dec).
+    limit_commit_history()
     secrets = secrets or get_secrets()
     if secrets.hopsworks_api_key is None or not secrets.hopsworks_project:
         raise RuntimeError("HOPSWORKS_API_KEY and HOPSWORKS_PROJECT must be set")
