@@ -78,7 +78,7 @@ flowchart LR
 
 Every source was checked against its live API before it was used. Two findings changed the plan in the brief.
 
-1. **AQICN has no live station in Lahore.** A lookup at Lahore's coordinates returns the nearest live station, Golden Temple in **Amritsar, India**, about 50 km away across the border. The only Lahore station (US Embassy) last reported in February 2025. Using AQICN for "Lahore AQI", as the brief suggests, would have shown Amritsar's air.
+1. **AQICN has no live station in Lahore.** On 30 Nov, a lookup at Lahore's coordinates returned the nearest live station, Golden Temple in **Amritsar, India**, about 50 km away across the border. The only Lahore station (US Embassy) last reported in February 2025. Using AQICN for "Lahore AQI", as the brief suggests, would have shown Amritsar's air.
 2. **OpenWeather's weather history is paid.** The One Call 3.0 and history endpoints return 401 on the free plan.
 
 The sources used are:
@@ -89,9 +89,11 @@ The sources used are:
 | Open-Meteo historical-forecast + forecast API | years | temperature, humidity, precipitation, wind, gusts (backfill and live) |
 | Open-Meteo air quality (CAMS) | UV from Aug 2022 | UV index |
 | OpenWeather current weather | none | kept as extra live-only features (`ow_*`) |
-| AQICN | live only | Amritsar AQI, kept as an extra regional feature, since smog crosses the border |
+| AQICN | live only | the nearest live station's AQI, stored as an extra regional column (not a model input) |
 
 **Why Open-Meteo for weather in both training and serving:** its historical-forecast API archives the same model output that its live API serves. Training on one source and forecasting from another would give the models inputs from a distribution they never learned (train/serve skew).
+
+**AQICN's nearest station moves.** It was Amritsar when checked on 30 Nov. On 26 Dec, the same query returned **R.K. Puram, Delhi** (about 400 km away), presumably because Amritsar had stopped reporting. The column is stored but is not a model input (section 5), so forecasts are unaffected. It is a loose regional reference at best.
 
 **Backfill:** two years (730 days) of hourly history. At the time of the EDA this was 17,640 hourly rows, with no missing hours after fusion.
 
@@ -384,7 +386,7 @@ The full entries, with dates, are in [docs/decisions.md](docs/decisions.md).
 
 | # | Issue | Cause | Fix |
 |---|---|---|---|
-| 1 | "Lahore AQI" from AQICN was really Amritsar's | no live AQICN station in Lahore | calculate the US EPA AQI from OpenWeather's Lahore pollutants; keep Amritsar as a feature |
+| 1 | "Lahore AQI" from AQICN was really Amritsar's | no live AQICN station in Lahore | calculate the US EPA AQI from OpenWeather's Lahore pollutants; keep AQICN as an extra column |
 | 2 | No free weather history from OpenWeather | the history API is paid | Open-Meteo for weather in both training and serving (no skew) |
 | 3 | AQI 9 while PM2.5 was 318 µg/m³ | NowCast had no history, so only NO₂ counted | the AQI is empty unless every sub-index exists |
 | 4 | Hopsworks writes failed on Windows | Hopsworks' Delta client exists only for Linux | run Hopsworks jobs in the Docker image locally; tests still run on Windows |
