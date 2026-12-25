@@ -9,7 +9,7 @@
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
 | 5 | Drift Agent | ✅ Done | 2026-12-22 |
 | 6 | FastAPI | ✅ Done | 2026-12-24 |
-| 7 | Next.js frontend | 🟡 Built, waiting for Vercel deploy | 2026-12-24 |
+| 7 | Next.js frontend | 🟡 Live; Lighthouse and local compose checks open | 2026-12-26 |
 | 8 | Report, README, polish | ⬜ Not started | |
 
 ## Phase 0 checklist
@@ -111,28 +111,48 @@
 
 ## Phase 7 checklist
 
-- [x] `web/`: Next.js 16 (App Router), TypeScript, Tailwind 4, shadcn/ui, Recharts; light and dark themes
-- [x] `/` Today: current conditions with EPA AQI category, active alert banner, six forecast cards (24h charts with P10–P90 bands; rain chance/amount, wind speed + gusts), news-style report
-- [x] `/alerts` Agent Activity: active alerts by audience (public, sensitive groups, outdoor workers), 7-day history, alert rules
-- [x] `/insights`: model comparison vs naive and climatology, every family's RMSE, SHAP global + one forecast explained per metric, EDA (daily/seasonal cycles, AQI hour×month heatmap, AQI categories by month, smog season, rain)
-- [x] `/system`: pipeline health tiles, forecast vs actual (7 days), PSI and MAE-ratio scores vs thresholds, drift events, failed/rejected/fallback AI calls with details
-- [x] `/about`: how it works, data sources, stack
-- [x] Loading skeletons per section (`Suspense`), friendly error per section, page-level error and 404 pages
-- [x] Server-side data with `"use cache"` (10 min, background refresh; failures cached for seconds); Today falls back to `latest.json`
-- [x] Responsive (checked at 500 px and 1280 px), PKT times throughout
-- [x] `web/Dockerfile` (standalone), `web` service in `docker-compose.yml`, CI: lint + typecheck + build + docker build
-- [x] `npm run lint`, `tsc`, `npm run build` pass; standalone server serves every page (200, 20–70 ms)
-- [ ] Accept: deployed on Vercel, every page renders with live API data
-- [ ] Accept: Lighthouse performance ≥ 80 on `/`
-- [ ] Accept: `docker compose up` runs api + web locally (blocked locally: C: drive full; CI builds the image)
+Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The owner then asked for a revamp, so the site has two areas: a plain-language **public** site and an operations **console**.
+
+- [x] `web/`: Next.js 16 (App Router), TypeScript, Tailwind 4, shadcn/ui, Recharts; dark theme
+- [x] `/` landing page: animated WebGL sky over a Lahore skyline, live readings, "Get started"
+- [x] Public pages:
+  - `/today`: live weather scene, the six current readings with 7-day sparklines, recommendations, one card per agent
+  - `/forecast`: KPI row, hour-by-hour strip, 24 h charts with P10–P90 bands for all six metrics
+  - `/alerts`: KPI row, active alerts for three audiences, 7-day history, the thresholds as tiles
+  - `/reports`: the news-style report and the last 7 days
+  - `/patterns`: EDA findings in plain words
+  - `/about`: how it works, in steps
+- [x] Console (`/admin/...`):
+  - System Health: pipeline health, failed AI calls
+  - Workflow: live diagram of the whole system
+  - Pipeline Monitor: GitHub Actions, stage by stage
+  - How it works
+  - Agent Activity, plus a page per agent: Forecast (with forecast vs actual), Alert, Report, Drift (PSI and MAE ratio, drift events)
+  - Model Insights: model comparison vs baselines, SHAP
+  - Data & Feature Store
+- [x] Agents drawn as animated AI cores that speed up while the hourly agents job runs (GitHub status via `GH_STATUS_TOKEN`, read-only)
+- [x] Loading skeletons and a friendly error per section; page-level error and 404 pages
+- [x] Server-side data with `"use cache"` (10 min, background refresh); `latest.json` fallback
+- [x] API: `/runs` and the `agent=` filter on `/agent-calls`, for the agent pages
+- [x] `web/Dockerfile` (standalone) and `web` service in `docker-compose.yml`
+- [x] CI: lint, typecheck, build, and a docker build of all three images (green on the merge commit, run 51830310949)
+- [x] Accept: deployed on Vercel at https://web-six-eta-91.vercel.app (project root `web`). All 18 pages return 200 in 0.45–1.0 s with live API data and no section errors (checked 26 Dec).
+- [x] Accept: every dashboard item in section 2 is visible (see the final requirements below)
+- [x] Accept: works on mobile (checked at 390 px: landing, Today, Forecast, Alerts)
+- [ ] Accept: Lighthouse performance ≥ 80 on `/`. Results so far:
+  - local production build on a quiet machine (25 Dec): 88 and 94
+  - live site from the owner's laptop (26 Dec): 61–67, with accessibility, best practices and SEO all at 100
+  - the same build run locally on 26 Dec: 60–76, changing with machine load; Lighthouse scales the time it measures on the test machine
+  - next step: an official run on Google's hardware (PageSpeed Insights)
+- [ ] Accept: `docker compose up` runs api + web locally. Blocked on this machine: Docker Desktop is not running and C: has 3.1 GB free. CI builds all three images on every PR.
 
 ## Final requirements (section 2)
 
-- [ ] End-to-end automated forecasting system with a working agentic layer
-- [ ] Dashboard: 24h forecasts for all six metrics
-- [ ] Dashboard: news-style report
-- [ ] Dashboard: Agent Activity panel (alerts)
-- [ ] Dashboard: EDA + SHAP/LIME
-- [ ] Dashboard: drift events and metrics
-- [ ] Dashboard: failed agent calls
+- [x] End-to-end automated forecasting system with a working agentic layer. Hourly ingest plus agents (cron-job.org → `ingest.yml`), daily training, and drift-triggered retraining (4 runs in the last 7 days, one per day).
+- [x] Dashboard: 24h forecasts for all six metrics (`/forecast`)
+- [x] Dashboard: news-style report (`/reports`, and the Report Agent card on `/today`)
+- [x] Dashboard: Agent Activity panel with alerts (`/alerts`, `/admin/agents`, `/admin/agents/alert`)
+- [x] Dashboard: EDA + SHAP/LIME (`/patterns`, `/admin/models`)
+- [x] Dashboard: drift events and metrics (`/admin/agents/drift`)
+- [x] Dashboard: failed agent calls (`/admin/system`, and the AI-call logs on the Alert and Report Agent pages)
 - [ ] `REPORT.md`
