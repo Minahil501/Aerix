@@ -9,7 +9,7 @@
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
 | 5 | Drift Agent | ✅ Done | 2026-12-22 |
 | 6 | FastAPI | ✅ Done | 2026-12-24 |
-| 7 | Next.js frontend | 🟡 Live; Lighthouse check open | 2026-12-26 |
+| 7 | Next.js frontend | ✅ Done | 2026-12-26 |
 | 8 | Report, README, polish | ⬜ Not started | |
 
 ## Phase 0 checklist
@@ -139,11 +139,7 @@ Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The o
 - [x] Accept: deployed on Vercel at https://web-six-eta-91.vercel.app (project root `web`). All 18 pages return 200 in 0.45–1.0 s with live API data and no section errors (checked 26 Dec).
 - [x] Accept: every dashboard item in section 2 is visible (see the final requirements below)
 - [x] Accept: works on mobile (checked at 390 px: landing, Today, Forecast, Alerts)
-- [ ] Accept: Lighthouse performance ≥ 80 on `/`. Results so far:
-  - local production build on a quiet machine (25 Dec): 88 and 94
-  - live site from the owner's laptop (26 Dec): 61–67, with accessibility, best practices and SEO all at 100
-  - the same build run locally on 26 Dec: 60–76, changing with machine load; Lighthouse scales the time it measures on the test machine
-  - next step: an official run on Google's hardware (PageSpeed Insights)
+- [x] Accept: Lighthouse performance ≥ 80 on `/`: **82** (mobile) in PageSpeed Insights, which runs Lighthouse on Google's servers, against the live site (run by the owner, 26 Dec). Laptop runs varied from 60 to 94 with machine load; see `docs/decisions.md`.
 - [x] Accept: `docker compose up` runs api + web locally (26 Dec, after moving Docker Desktop's disk image to D:):
   - `docker compose build api web`, then `up -d`: the API was healthy in about 13 s
   - the API container reads live from Hopsworks (`meta.source = hopsworks` on `/forecast/latest`, `/runs`, `/system`)

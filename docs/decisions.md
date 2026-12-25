@@ -462,6 +462,7 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Why:** Lighthouse's mobile test scales the main-thread time it measures by 4×, so a busy CPU on the test machine inflates Total Blocking Time. The largest task had no script attributed to it, and it stayed with WebGL disabled.
 - **Tried, with no measurable change, and reverted:** turning off WebGL in the test browser; replacing the floating cards' backdrop blur with a solid background. The approved look was kept.
 - **Decision:** the acceptance check uses PageSpeed Insights, which runs Lighthouse on Google's servers, against the live URL. If it scores below 80 there, we optimise the landing page further, for example by shipping less JavaScript before the sky starts.
+- **Result:** PageSpeed Insights gave the live `/` **82** for mobile performance (26 Dec), so the criterion passes and no further optimisation is needed now.
 
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):

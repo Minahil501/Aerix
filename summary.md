@@ -124,7 +124,7 @@
   - Now the saves only send the data, and Hopsworks runs the copy job by itself once an hour (at :35). A run should take about 8–10 minutes again.
 - **Tests:** 5 new tests, 172 in total, all passing.
 
-## Phase 7 (live on Vercel)
+## Phase 7 (done)
 
 - **The dashboard is built:** a website in `web/` that shows everything the system does, in light and dark mode, on phones and computers.
 - **Five pages:**
@@ -163,5 +163,5 @@
   - **Key numbers first:** each page starts with its most important numbers (for example the day's peak air quality, or how many warnings were sent this week). Pages now use the full screen width.
   - **Workflow diagram:** a new console page shows the whole system as one moving picture, from the data sources to people's screens. Each part lights up while it is actually running.
 - **Live (26 Dec):** the website is at https://web-six-eta-91.vercel.app. All 18 pages load in under a second with real data. The API on Render now also serves the agent run log.
-- **Still to check:** the speed score (Lighthouse). Tests on the laptop give different results depending on how busy it is, so the official check will be Google's PageSpeed Insights.
+- **Speed score:** Google's PageSpeed Insights gives the live landing page **82** on mobile (the target is 80 or more).
 - **Containers checked (26 Dec):** after moving Docker's storage to drive D:, `docker compose` runs the API and the website together on the laptop. The API container reads live data from Hopsworks, and the website gets its data from it.
