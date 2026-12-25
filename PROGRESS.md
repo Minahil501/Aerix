@@ -9,8 +9,8 @@
 | 4 | Logs, LangGraph agents, LLM fallbacks | ✅ Done | 2026-12-21 |
 | 5 | Drift Agent | ✅ Done | 2026-12-22 |
 | 6 | FastAPI | ✅ Done | 2026-12-24 |
-| 7 | Next.js frontend | 🟡 Live; Lighthouse and local compose checks open | 2026-12-26 |
-| 8 | Report, README, polish | ⬜ Not started | |
+| 7 | Next.js frontend | ✅ Done | 2026-12-26 |
+| 8 | Report, README, polish | ✅ Done | 2026-12-26 |
 
 ## Phase 0 checklist
 
@@ -139,12 +139,34 @@ Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The o
 - [x] Accept: deployed on Vercel at https://web-six-eta-91.vercel.app (project root `web`). All 18 pages return 200 in 0.45–1.0 s with live API data and no section errors (checked 26 Dec).
 - [x] Accept: every dashboard item in section 2 is visible (see the final requirements below)
 - [x] Accept: works on mobile (checked at 390 px: landing, Today, Forecast, Alerts)
-- [ ] Accept: Lighthouse performance ≥ 80 on `/`. Results so far:
-  - local production build on a quiet machine (25 Dec): 88 and 94
-  - live site from the owner's laptop (26 Dec): 61–67, with accessibility, best practices and SEO all at 100
-  - the same build run locally on 26 Dec: 60–76, changing with machine load; Lighthouse scales the time it measures on the test machine
-  - next step: an official run on Google's hardware (PageSpeed Insights)
-- [ ] Accept: `docker compose up` runs api + web locally. Blocked on this machine: Docker Desktop is not running and C: has 3.1 GB free. CI builds all three images on every PR.
+- [x] Accept: Lighthouse performance ≥ 80 on `/`: **82** (mobile) in PageSpeed Insights, which runs Lighthouse on Google's servers, against the live site (run by the owner, 26 Dec). Laptop runs varied from 60 to 94 with machine load; see `docs/decisions.md`.
+- [x] Accept: `docker compose up` runs api + web locally (26 Dec, after moving Docker Desktop's disk image to D:):
+  - `docker compose build api web`, then `up -d`: the API was healthy in about 13 s
+  - the API container reads live from Hopsworks (`meta.source = hopsworks` on `/forecast/latest`, `/runs`, `/system`)
+  - the web container fetches through `http://api:8000`; 6 pages checked (200, 0.07–0.55 s warm, no section errors)
+  - memory: API 193 MB, web 58 MB
+
+## Phase 8 checklist
+
+Built on `docs/phase-8-report`. The owner dropped the demo video (26 Dec).
+
+- [x] `REPORT.md` for the reviewers, with live numbers (read 25 Dec, ~20:00 UTC):
+  - data sources and coverage, fusion, US EPA AQI, imputation with measured gap rates, features and targets (no leakage)
+  - all five families against the naive and climatology baselines; the eight production models; P10–P90 coverage; SHAP drivers
+  - agents: design, alert rules, LLM chain and grounding
+  - agent performance: 35 of 35 production AI calls ok on the first tier, median latency 0.84–0.88 s, 17 alerts, 6 reports, 637 drift events on 4 retraining runs
+  - the required tests, 19 issues and fixes, what the drift agent found, limitations
+- [x] `scripts/report_stats.py`: recomputes the agent statistics from the live API (with an offline test)
+- [x] `README.md` rewritten for the public: live links, Mermaid architecture diagram, screenshots (`docs/screenshots/`), results, four setup levels, API keys, every pipeline command, deploy-your-own steps, API table, credits. `web/README.md` lists the current routes.
+- [x] The two Phase 7 wrap-up commits that missed the PR #26 merge (compose check, "Phase 7 done") are included in this branch
+- [x] Final pass: ruff, ruff format, pytest **179 passed**; web lint and `tsc` clean; `.env.example` lists every key
+- [x] Accept: fresh-clone setup from the README alone (26 Dec, a clean clone of this branch on D:):
+  - A. `npm ci && npm run build` in `web/`: all 23 routes built
+  - B. `cp .env.example .env` (empty) and `docker compose up --build`: API healthy; `/forecast/latest`, `/report/latest`, `/alerts`, `/system` and `/drift` served from `latest.json`, `/models` from bundled files; web pages 200 in 0.1–0.6 s
+  - C. `uv sync --all-extras` (1 min), `ruff check`, `ruff format --check`: pass; `pytest`: all tests pass
+  - D. `scripts/check_keys.py`: ✅ for all 7 services; `docker compose --profile jobs build`; `src.agents.run --dry-run --no-wait` in the pipelines container: read Hopsworks, forecast all 9 series, re-worded the AQI alert with `gpt-oss-120b`, ran both drift checks and respected the cooldown, with no errors and no writes. The clone and its copy of `.env` were deleted afterwards.
+- [x] Accept: every requirement in section 2 is ticked below
+- [ ] Accept: CI green on the Phase 8 PR (after the owner pushes)
 
 ## Final requirements (section 2)
 
@@ -155,4 +177,4 @@ Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The o
 - [x] Dashboard: EDA + SHAP/LIME (`/patterns`, `/admin/models`)
 - [x] Dashboard: drift events and metrics (`/admin/agents/drift`)
 - [x] Dashboard: failed agent calls (`/admin/system`, and the AI-call logs on the Alert and Report Agent pages)
-- [ ] `REPORT.md`
+- [x] `REPORT.md`: data sources, fusion, imputation, features, models vs baselines, agent performance, issues and fixes, limitations

@@ -215,7 +215,7 @@ Loading and error states; data fetched with revalidation; responsive; `web/Docke
 **Accept:** every page renders with live API data · every dashboard item listed in section 2 is visible · Lighthouse performance ≥ 80 on `/` · works on mobile · `docker compose up` runs api + web together locally · deployed URL is live.
 
 ### Phase 8: Report, README, polish
-**Deliverables:** `REPORT.md` (data sources, fusion, imputation, features, model choices and results vs baseline, issues and fixes from `decisions.md`, agent performance: alert counts and examples, LLM success/fallback rates and latency, drift events and test results); README with the architecture diagram, screenshots, live links, setup steps and demo video link; a final pass on tests and lint; a fresh-clone setup test.
+**Deliverables:** `REPORT.md` (data sources, fusion, imputation, features, model choices and results vs baseline, issues and fixes from `decisions.md`, agent performance: alert counts and examples, LLM success/fallback rates and latency, drift events and test results); README with the architecture diagram, screenshots, live links, and setup steps; a final pass on tests and lint; a fresh-clone setup test.
 **Accept:** someone can clone, set `.env`, and run every pipeline from the README alone, both with `uv` and with `docker compose` · every requirement in section 2 is ticked in `PROGRESS.md` · CI is green.
 
 ### Optional stand-out extras (only after Phase 8 and only if I ask)

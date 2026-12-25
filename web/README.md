@@ -1,14 +1,23 @@
-# AgentWeather dashboard (`web/`)
+# Aerix dashboard (`web/`)
 
-Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + shadcn/ui + Recharts. It reads everything from the AgentWeather API.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + shadcn/ui + Recharts. It reads everything from the Aerix API.
 
-| Page | Shows |
+| Route | Page |
 |---|---|
-| `/` Today | current conditions, active alert, six 24h forecast cards with P10–P90 bands, the AI weather report |
-| `/alerts` | active alerts per audience (public, sensitive groups, outdoor workers), 7-day alert history, the alert rules |
-| `/insights` | models vs naive/climatology baselines, SHAP drivers per metric, EDA charts |
-| `/system` | pipeline health, forecast vs actual, PSI / MAE-ratio drift scores and events, failed AI calls |
-| `/about` | how the system works, data sources, stack |
+| `/` | landing page: WebGL sky, Lahore skyline, live readings |
+| `/today` | current conditions, metric cards with 7-day sparklines, tips for the day, agent cards |
+| `/forecast` | next 24 hours: hourly strip and charts with P10–P90 bands |
+| `/alerts` | active alerts per audience (public, sensitive groups, outdoor workers), 7-day history, rules |
+| `/reports` | AI weather reports |
+| `/patterns` | EDA charts (smog season, daily cycles, rain, wind) |
+| `/about` | how it works, data sources |
+| `/admin/system` | console: pipeline health, failed AI calls |
+| `/admin/workflow` | console: live diagram of the whole system |
+| `/admin/pipeline` | console: GitHub Actions jobs |
+| `/admin/agents`, `/admin/agents/{forecast,alert,report,drift}` | console: agent activity and one page per agent |
+| `/admin/models` | console: model comparison vs baselines, SHAP |
+| `/admin/data` | console: Feature Store contents |
+| `/admin/how-it-works` | console: the longer technical explanation |
 
 ## Run locally
 
@@ -22,6 +31,7 @@ npm run lint && npx tsc --noEmit && npm run build
 |---|---|---|
 | `NEXT_PUBLIC_API_URL` | links shown in the browser, and server fetches when `API_URL_INTERNAL` is unset | `https://aerix-api-ndng.onrender.com` |
 | `API_URL_INTERNAL` | server-side fetches only (docker compose: `http://api:8000`) | – |
+| `GH_STATUS_TOKEN` | server-only, optional: read-only GitHub token for the live pipeline status (60 → 5,000 calls/hour) | – |
 
 ## How data is loaded
 

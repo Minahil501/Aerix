@@ -462,6 +462,16 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Why:** Lighthouse's mobile test scales the main-thread time it measures by 4×, so a busy CPU on the test machine inflates Total Blocking Time. The largest task had no script attributed to it, and it stayed with WebGL disabled.
 - **Tried, with no measurable change, and reverted:** turning off WebGL in the test browser; replacing the floating cards' backdrop blur with a solid background. The approved look was kept.
 - **Decision:** the acceptance check uses PageSpeed Insights, which runs Lighthouse on Google's servers, against the live URL. If it scores below 80 there, we optimise the landing page further, for example by shipping less JavaScript before the sky starts.
+- **Result:** PageSpeed Insights gave the live `/` **82** for mobile performance (26 Dec), so the criterion passes and no further optimisation is needed now.
+
+### 2026-12-26: Phase 8: no demo video; report and README audiences
+- **Decision (owner, 26 Dec):** the demo video is not part of the project. It was removed from the Phase 8 deliverables in `CLAUDE.md`.
+- **`REPORT.md`** is written for the internship reviewers. It uses the name Aerix, mentions the brief's name AgentWeather once, and takes every number from the live system (API, registry, logs; read on 25 Dec, ~20:00 UTC). It states the weak spots plainly: rain barely beats climatology, AQI stayed on v1 through the smog-season drift, and the precipitation drift ratio sits on a tiny base.
+- **`scripts/report_stats.py`** recomputes the agent statistics from the API, so the report's numbers can be checked or refreshed. Latency percentiles use the nearest-rank method, so the report quotes the script's numbers.
+- **README** is written for the public. It starts with what the system does and live links, then offers four setup levels, from "dashboard only, no keys" to "real pipelines". A fresh clone was set up from the README alone (see `PROGRESS.md`).
+- **Screenshots** are JPEG (110–180 KB each), well under the 500 KB large-file check. They were taken from the live site with headless Chrome. A 390 px phone capture was left out, because headless Chrome clips windows that narrow; mobile layout was already checked in Phase 7.
+- **No license file was added**, because choosing a license is the owner's call.
+- **Found during the fresh-clone check:** AQICN's "nearest live station" for Lahore's coordinates is now R.K. Puram, Delhi (about 400 km), not Amritsar. `aqicn_aqi` is stored but is not a model input, so forecasts are unaffected. The report says so; whether to drop AQICN or ignore far stations is left to the owner.
 
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):

@@ -124,7 +124,7 @@
   - Now the saves only send the data, and Hopsworks runs the copy job by itself once an hour (at :35). A run should take about 8–10 minutes again.
 - **Tests:** 5 new tests, 172 in total, all passing.
 
-## Phase 7 (live on Vercel)
+## Phase 7 (done)
 
 - **The dashboard is built:** a website in `web/` that shows everything the system does, in light and dark mode, on phones and computers.
 - **Five pages:**
@@ -163,4 +163,21 @@
   - **Key numbers first:** each page starts with its most important numbers (for example the day's peak air quality, or how many warnings were sent this week). Pages now use the full screen width.
   - **Workflow diagram:** a new console page shows the whole system as one moving picture, from the data sources to people's screens. Each part lights up while it is actually running.
 - **Live (26 Dec):** the website is at https://web-six-eta-91.vercel.app. All 18 pages load in under a second with real data. The API on Render now also serves the agent run log.
-- **Still to check:** the speed score (Lighthouse). Tests on the laptop give different results depending on how busy it is, so the official check will be Google's PageSpeed Insights. Running the whole stack with `docker compose` on the laptop also still needs doing; it needs Docker Desktop running and more free disk space.
+- **Speed score:** Google's PageSpeed Insights gives the live landing page **82** on mobile (the target is 80 or more).
+- **Containers checked (26 Dec):** after moving Docker's storage to drive D:, `docker compose` runs the API and the website together on the laptop. The API container reads live data from Hopsworks, and the website gets its data from it.
+
+## Phase 8 (done)
+
+- **The project report is written** (`REPORT.md`). It explains, for the internship reviewers:
+  - where the data comes from and how it is cleaned
+  - which models were tried and how each one did against two simple baselines
+  - how the four agents work and how they performed in their first week
+  - the 19 problems we hit and how each was fixed
+  - what still doesn't work well
+  Every number comes from the live system.
+- **The honest results:** every metric beats "same as yesterday". Rain barely beats "a typical day at this hour", and the report says so. In the first week, all 35 real AI calls succeeded on the main model, at under a second each. 17 health alerts and 6 reports went out, and the drift agent started retraining once a day while the air was much cleaner than in past Decembers.
+- **A small script** (`scripts/report_stats.py`) recomputes the agent numbers from the live API, so anyone can check them.
+- **The README is now for the public.** It explains what Aerix is, with links and screenshots, and how to run it at four levels: just the website, the website plus API in Docker (no keys needed), the tests, or the full pipelines. It also explains how to deploy your own copy for free.
+- **No video:** the owner decided a demo video is not part of the project.
+- **Fresh-clone test:** a clean copy of the project was set up using only the README, and every level worked.
+- **Found along the way:** the "nearest live AQICN station" to Lahore is now in Delhi, not Amritsar. It doesn't affect the forecasts, because that value isn't used by the models.
