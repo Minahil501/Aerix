@@ -42,8 +42,10 @@ def test_every_pipeline_group_is_compacted() -> None:
 
 def test_a_failing_group_is_skipped_and_the_rest_compacted() -> None:
     groups = {"a": FakeGroup(fail=True), "b": FakeGroup()}
-    outcome = compact(FakeStore(groups), ["a", "b", "missing"])
+    bounded: list[FakeGroup] = []
+    outcome = compact(FakeStore(groups), ["a", "b", "missing"], bound=bounded.append)
     assert outcome["a"].startswith("failed")
     assert outcome["b"].startswith("150 files -> 1")
     assert outcome["missing"] == "not found"
     assert groups["b"].optimized and groups["b"].vacuumed and not groups["a"].vacuumed
+    assert bounded == [groups["a"], groups["b"]]  # the log is bounded before compaction

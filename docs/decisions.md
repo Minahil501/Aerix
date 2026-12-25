@@ -304,12 +304,24 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - Reading Hopsworks' online store: it holds only the newest row per key, and the agent tables are offline-only.
   - Writing the runs to a second database: the spec allows Hopsworks as the only database.
 
+### 2026-12-25: Delta transaction logs are kept short
+- **Found:** after switching to append (entry below), run #137 still timed out: `Inserted 1 rows into agent_runs in 651.8s` (806.7 s as a merge). So the data files were not the cost.
+- **Why:** each delta-rs write opens the table, which reads every log file since the last checkpoint. Then hsfs reads the table's **entire** commit history (`DeltaEngine._get_last_commit_metadata` calls `history()` with no limit) just to find the oldest commit. Every hourly insert adds a log file, and each file is read over a slow link to HopsFS, so every insert got slower than the one before. This also explains the ingest job creeping from 5 to 9 minutes.
+- **Decision:**
+  - `src/delta_log.py::limit_commit_history`, applied at every Hopsworks login, makes hsfs read only the newest 10 commits after a write. The "oldest commit" Hopsworks records becomes the oldest of those; this project never time-travels. If an hsfs upgrade removes the method, nothing is patched and writes are only slower.
+  - `bound_log` sets `delta.checkpointInterval=10` and `delta.logRetentionDuration=interval 1 days` on each table, creates a checkpoint and deletes expired log files. From then on delta-rs checkpoints and cleans up by itself after commits.
+  - It runs first in the daily compaction, which moved to its own workflow `maintain.yml` (daily 00:40 UTC + manual), because the first pass reads each full log once and must not eat into training's time limit.
+- **Alternatives:**
+  - Patching hsfs's installed source: lost on every `uv sync`.
+  - Asking Hopsworks for a fix: right long term, but runs fail every hour now.
+  - New feature group versions with fresh logs: loses history and the logs would grow again.
+
 ### 2026-12-25: Agent logs are appended, and the feature store is compacted daily
 - **Found:** every hourly run from #117 to #135 was cancelled by the agents job's 25-minute limit. The run log showed `Could not schedule the materialization of agent_runs (No materialization job was found)`, then `Inserted 1 rows into agent_runs in 806.7s`, then the cancel during the `forecast_ledger` insert. A local dry run of the same agents took 3 minutes.
 - **Why:** all six feature groups are Delta tables (`stream=False`), written directly by the client with delta-rs (the `hops-deltalake` wheel, Linux only). There is no materialization job, so the hourly schedule from the earlier entry never existed. The default insert is an upsert: a Delta MERGE that opens every file of the table. Each hourly insert adds files, so after a week one row took 13 minutes. The same growth slowed the ingest job (5 min → 9 min).
 - **Decision:**
   - `write_run` inserts the four log groups with `operation="insert"` (append, no merge). Their rows are always new (a run, an AI attempt, a drift event). A rerun of the same hour adds a second copy; readers already keep the newest (`unique_runs`, `drop_duplicates(..., keep="last")`), and `ledger_since` now sorts by `issued_at` so "last" really is the newest.
-  - New `src/compact.py`: `delta_optimize()` + `delta_vacuum()` (7-day retention) on all six groups, run daily as the first step of `train.yml` (`continue-on-error`, so it never blocks training). The ingestion groups keep their upsert, since the hourly job rewrites the last 7 days.
+  - New `src/compact.py`: `delta_optimize()` + `delta_vacuum()` (7-day retention) on all six groups, run daily (now in `maintain.yml`, see the entry above). The ingestion groups keep their upsert, since the hourly job rewrites the last 7 days.
   - Removed `ensure_materialization_schedule` and `log_materialization_cron`.
 - **Alternatives:**
   - A longer job timeout: the run would still grow slower every hour and overlap the next one.

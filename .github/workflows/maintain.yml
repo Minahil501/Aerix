@@ -1,0 +1,32 @@
+name: Maintain
+
+# Keeps the feature store's Delta tables fast: bounds each transaction log (checkpoint + 1-day
+# log retention) and compacts small files. Every hourly insert adds files, and reading them
+# over HopsFS made one insert take 13 minutes (decisions.md, 25 Dec).
+on:
+  schedule:
+    - cron: "40 0 * * *" # daily 00:40 UTC (05:40 PKT), between hourly runs
+  workflow_dispatch:
+
+concurrency:
+  group: maintain
+  cancel-in-progress: false
+
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    # The first pass reads each table's whole log once; later passes take minutes.
+    timeout-minutes: 120
+    env:
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      HOPSWORKS_PROJECT: ${{ secrets.HOPSWORKS_PROJECT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.10"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen --no-dev
+      - name: Bound the logs and compact the tables
+        run: uv run --no-sync python -m src.compact

@@ -1,11 +1,15 @@
-"""Daily compaction of the feature store's Delta tables.
+"""Daily maintenance of the feature store's Delta tables: a short log, then compaction.
 
 Every insert adds files to a Delta table, and every read or merge opens all of them. After a
 week of hourly runs the agents' upsert merges took ~13 minutes per insert and the ingest job's
 merges kept growing (25 Dec, decisions.md). Compaction rewrites the small files into a few
 large ones, and vacuum deletes the files no version newer than the retention window uses.
 
-Runs in ``train.yml`` before training: ``python -m src.compact``. A group that fails is logged
+First each table's transaction log is bounded (:func:`src.delta_log.bound_log`): a
+checkpoint, and properties so delta-rs keeps checkpointing and deleting expired log files.
+
+Runs daily in ``maintain.yml`` (its own job, so a slow first pass never delays training):
+``python -m src.compact``. A group that fails is logged
 and skipped, so one table never blocks the others or the training run.
 """
 
@@ -13,10 +17,12 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
 from src.config import CONFIG
+from src.delta_log import bound_log
 from src.hopsworks_client import login
 from src.logging.setup import configure_logging, hourly_run_id
 
@@ -36,8 +42,8 @@ def group_names() -> list[str]:
     ]
 
 
-def compact(fs: Any, names: list[str]) -> dict[str, str]:
-    """Optimize and vacuum each group. Returns a short outcome per group."""
+def compact(fs: Any, names: list[str], bound: Callable[[Any], None] = bound_log) -> dict[str, str]:
+    """Bound the log, optimize and vacuum each group. Returns a short outcome per group."""
     outcome: dict[str, str] = {}
     for name in names:
         started = time.perf_counter()
@@ -46,6 +52,7 @@ def compact(fs: Any, names: list[str]) -> dict[str, str]:
             if group is None:
                 outcome[name] = "not found"
                 continue
+            bound(group)
             metrics = group.delta_optimize() or {}
             group.delta_vacuum()
             removed = metrics.get("numFilesRemoved", "?")
