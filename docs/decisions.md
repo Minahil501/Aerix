@@ -457,6 +457,12 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Why a new page instead of extending the Pipeline Monitor:** the Monitor shows GitHub job status step by step, while this page shows how data flows between all the services, including the ones outside GitHub (Hopsworks, Groq, Render, Vercel).
 - **`GH_STATUS_TOKEN`** (fine-grained token, Actions read-only) is set locally and lifts the GitHub limit from 60 to 5,000 calls an hour. Next.js reads env files only from `web/`, so the local preview passes it in from the root `.env`. It still has to be added on Vercel.
 
+### 2026-12-26: How Lighthouse is measured for the Phase 7 check
+- **Finding:** Lighthouse scores for `/` changed a lot with the load on the test laptop. The same production build scored 60 with the dev server, VS Code and browsers busy, 68–76 with the dev server stopped, and 88–94 on 25 Dec. The live Vercel site scored 61–67 from the same laptop, with accessibility, best practices and SEO all at 100.
+- **Why:** Lighthouse's mobile test scales the main-thread time it measures by 4×, so a busy CPU on the test machine inflates Total Blocking Time. The largest task had no script attributed to it, and it stayed with WebGL disabled.
+- **Tried, with no measurable change, and reverted:** turning off WebGL in the test browser; replacing the floating cards' backdrop blur with a solid background. The approved look was kept.
+- **Decision:** the acceptance check uses PageSpeed Insights, which runs Lighthouse on Google's servers, against the live URL. If it scores below 80 there, we optimise the landing page further, for example by shipping less JavaScript before the sky starts.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
