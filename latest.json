@@ -1,0 +1,1466 @@
+{
+ "generated_at": "2026-12-26T22:09:41.284673Z",
+ "run_id": "20261226T2200Z",
+ "issued_at": "2026-12-26T22:08:16.410682Z",
+ "snapshot_time": "2026-12-26T22:00:00Z",
+ "current": {
+  "aqi": 269.0,
+  "temperature_c": 10.7,
+  "humidity_pct": 89.0,
+  "precipitation_mm": 0.0,
+  "uv_index": 0.0,
+  "wind_speed_kmh": 1.5,
+  "wind_direction_deg": 7.0,
+  "pm2_5": 199.91,
+  "pm10": 256.87,
+  "no2": 11.11,
+  "o3": 87.33
+ },
+ "forecast": {
+  "aqi": {
+   "metric": "aqi",
+   "label": "AQI",
+   "unit": "US AQI",
+   "model_name": "random_forest",
+   "model_version": 1,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 308.016,
+     "lower": 255.491,
+     "upper": 495.655
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 306.396,
+     "lower": 254.291,
+     "upper": 496.546
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 307.914,
+     "lower": 254.274,
+     "upper": 491.488
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 304.479,
+     "lower": 253.997,
+     "upper": 491.836
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 311.631,
+     "lower": 258.057,
+     "upper": 494.232
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 310.741,
+     "lower": 256.533,
+     "upper": 492.959
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 299.785,
+     "lower": 251.028,
+     "upper": 499.709
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 311.106,
+     "lower": 239.719,
+     "upper": 500.0
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 314.605,
+     "lower": 186.158,
+     "upper": 450.192
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 287.594,
+     "lower": 157.321,
+     "upper": 373.568
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 273.345,
+     "lower": 163.403,
+     "upper": 346.815
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 251.667,
+     "lower": 183.629,
+     "upper": 330.04
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 237.987,
+     "lower": 178.336,
+     "upper": 325.947
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 268.136,
+     "lower": 179.315,
+     "upper": 328.855
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 274.139,
+     "lower": 180.263,
+     "upper": 337.895
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 277.446,
+     "lower": 182.98,
+     "upper": 342.073
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 275.33,
+     "lower": 186.913,
+     "upper": 348.272
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 279.181,
+     "lower": 197.685,
+     "upper": 349.607
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 292.454,
+     "lower": 207.447,
+     "upper": 356.215
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 296.52,
+     "lower": 207.226,
+     "upper": 353.719
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 297.842,
+     "lower": 208.316,
+     "upper": 334.09
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 292.7,
+     "lower": 199.962,
+     "upper": 331.486
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 299.123,
+     "lower": 202.679,
+     "upper": 328.503
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 302.465,
+     "lower": 203.022,
+     "upper": 333.08
+    }
+   ]
+  },
+  "temperature_c": {
+   "metric": "temperature_c",
+   "label": "Temperature",
+   "unit": "°C",
+   "model_name": "lightgbm",
+   "model_version": 2,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 12.897,
+     "lower": 11.742,
+     "upper": 16.184
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 12.276,
+     "lower": 11.265,
+     "upper": 15.542
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 12.078,
+     "lower": 10.885,
+     "upper": 15.151
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 11.996,
+     "lower": 10.627,
+     "upper": 15.132
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 12.589,
+     "lower": 11.698,
+     "upper": 15.725
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 13.725,
+     "lower": 12.584,
+     "upper": 17.044
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 15.813,
+     "lower": 13.377,
+     "upper": 18.017
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 16.275,
+     "lower": 14.043,
+     "upper": 18.987
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 16.775,
+     "lower": 13.697,
+     "upper": 19.875
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 17.085,
+     "lower": 14.281,
+     "upper": 20.216
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 17.544,
+     "lower": 14.345,
+     "upper": 20.486
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 16.96,
+     "lower": 13.807,
+     "upper": 20.027
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 16.706,
+     "lower": 12.991,
+     "upper": 19.377
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 15.77,
+     "lower": 12.878,
+     "upper": 18.094
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 14.46,
+     "lower": 11.342,
+     "upper": 17.017
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 13.863,
+     "lower": 10.932,
+     "upper": 16.338
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 13.475,
+     "lower": 10.59,
+     "upper": 15.534
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 13.443,
+     "lower": 10.844,
+     "upper": 15.14
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 13.178,
+     "lower": 10.838,
+     "upper": 14.979
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 12.863,
+     "lower": 10.411,
+     "upper": 14.391
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 12.81,
+     "lower": 9.94,
+     "upper": 14.039
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 12.232,
+     "lower": 9.491,
+     "upper": 14.361
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 12.091,
+     "lower": 9.249,
+     "upper": 14.445
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 11.95,
+     "lower": 9.084,
+     "upper": 14.293
+    }
+   ]
+  },
+  "precipitation_mm": {
+   "metric": "precipitation_mm",
+   "label": "Rain amount",
+   "unit": "mm",
+   "model_name": "lstm",
+   "model_version": 2,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 0.07,
+     "lower": 0.0,
+     "upper": 0.402
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 0.079,
+     "lower": 0.0,
+     "upper": 0.178
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 0.083,
+     "lower": 0.0,
+     "upper": 0.328
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 0.081,
+     "lower": 0.0,
+     "upper": 0.518
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 0.061,
+     "lower": 0.0,
+     "upper": 0.342
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 0.08,
+     "lower": 0.0,
+     "upper": 0.389
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 0.098,
+     "lower": 0.0,
+     "upper": 0.303
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 0.122,
+     "lower": 0.0,
+     "upper": 0.272
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 0.094,
+     "lower": 0.0,
+     "upper": 0.094
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 0.081,
+     "lower": 0.0,
+     "upper": 0.094
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 0.096,
+     "lower": 0.0,
+     "upper": 0.143
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 0.093,
+     "lower": 0.0,
+     "upper": 0.093
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 0.064,
+     "lower": 0.0,
+     "upper": 0.067
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 0.017,
+     "lower": 0.0,
+     "upper": 0.017
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.028
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.039
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.035
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.017
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.308
+    }
+   ]
+  },
+  "rain_probability_pct": {
+   "metric": "rain_probability_pct",
+   "label": "Rain chance",
+   "unit": "%",
+   "model_name": "lightgbm",
+   "model_version": 2,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 1.294,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 2.18,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 1.904,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 2.302,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 2.418,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 1.623,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 2.217,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 2.715,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 1.519,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 1.113,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 1.052,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 1.13,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 0.797,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 0.873,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 0.513,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 0.657,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 0.694,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 0.851,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 0.63,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 0.73,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 0.717,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 0.961,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 0.738,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 0.967,
+     "lower": null,
+     "upper": null
+    }
+   ]
+  },
+  "humidity_pct": {
+   "metric": "humidity_pct",
+   "label": "Humidity",
+   "unit": "%",
+   "model_name": "lightgbm",
+   "model_version": 2,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 96.812,
+     "lower": 89.553,
+     "upper": 100.0
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 96.484,
+     "lower": 87.418,
+     "upper": 100.0
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 96.386,
+     "lower": 89.665,
+     "upper": 100.0
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 96.619,
+     "lower": 90.385,
+     "upper": 100.0
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 95.94,
+     "lower": 88.563,
+     "upper": 100.0
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 93.527,
+     "lower": 84.053,
+     "upper": 97.805
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 89.352,
+     "lower": 78.956,
+     "upper": 95.567
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 80.393,
+     "lower": 68.966,
+     "upper": 90.717
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 73.307,
+     "lower": 60.763,
+     "upper": 85.195
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 70.841,
+     "lower": 59.793,
+     "upper": 83.026
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 69.277,
+     "lower": 59.23,
+     "upper": 82.806
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 67.237,
+     "lower": 58.754,
+     "upper": 81.684
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 69.82,
+     "lower": 61.967,
+     "upper": 83.605
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 77.167,
+     "lower": 66.508,
+     "upper": 87.735
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 77.606,
+     "lower": 68.109,
+     "upper": 86.754
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 79.328,
+     "lower": 68.638,
+     "upper": 87.978
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 81.449,
+     "lower": 70.776,
+     "upper": 89.256
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 84.263,
+     "lower": 72.832,
+     "upper": 91.684
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 85.54,
+     "lower": 74.09,
+     "upper": 93.269
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 85.347,
+     "lower": 75.349,
+     "upper": 92.872
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 86.726,
+     "lower": 77.035,
+     "upper": 93.915
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 87.504,
+     "lower": 77.938,
+     "upper": 93.832
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 89.423,
+     "lower": 78.831,
+     "upper": 93.906
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 88.365,
+     "lower": 78.636,
+     "upper": 94.026
+    }
+   ]
+  },
+  "uv_index": {
+   "metric": "uv_index",
+   "label": "UV index",
+   "unit": "UV index",
+   "model_name": "random_forest",
+   "model_version": 5,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 0.001,
+     "lower": 0.0,
+     "upper": 0.001
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 0.192,
+     "lower": 0.129,
+     "upper": 0.304
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 0.608,
+     "lower": 0.354,
+     "upper": 0.911
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 1.366,
+     "lower": 0.685,
+     "upper": 2.221
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 1.977,
+     "lower": 0.86,
+     "upper": 3.284
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 2.154,
+     "lower": 1.266,
+     "upper": 3.729
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 2.087,
+     "lower": 1.203,
+     "upper": 3.403
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 1.646,
+     "lower": 1.025,
+     "upper": 2.706
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 0.703,
+     "lower": 0.509,
+     "upper": 1.205
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 0.21,
+     "lower": 0.21,
+     "upper": 0.359
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 0.001,
+     "lower": 0.0,
+     "upper": 0.001
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 0.0,
+     "lower": 0.0,
+     "upper": 0.0
+    }
+   ]
+  },
+  "wind_speed_kmh": {
+   "metric": "wind_speed_kmh",
+   "label": "Wind speed",
+   "unit": "km/h",
+   "model_name": "ridge",
+   "model_version": 1,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 6.997,
+     "lower": 1.485,
+     "upper": 7.249
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 7.883,
+     "lower": 2.219,
+     "upper": 9.84
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 7.282,
+     "lower": 2.296,
+     "upper": 8.501
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 7.098,
+     "lower": 2.22,
+     "upper": 7.845
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 7.082,
+     "lower": 1.878,
+     "upper": 7.76
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 6.79,
+     "lower": 1.95,
+     "upper": 7.26
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 6.439,
+     "lower": 2.247,
+     "upper": 7.736
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 7.202,
+     "lower": 2.454,
+     "upper": 10.152
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 7.906,
+     "lower": 2.885,
+     "upper": 9.126
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 7.516,
+     "lower": 2.87,
+     "upper": 9.388
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 7.53,
+     "lower": 3.01,
+     "upper": 9.702
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 7.568,
+     "lower": 3.123,
+     "upper": 10.641
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 7.104,
+     "lower": 3.012,
+     "upper": 9.588
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 5.934,
+     "lower": 1.452,
+     "upper": 7.225
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 5.441,
+     "lower": 1.305,
+     "upper": 6.442
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 4.925,
+     "lower": 0.826,
+     "upper": 5.27
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 5.646,
+     "lower": 1.583,
+     "upper": 6.431
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 5.163,
+     "lower": 1.655,
+     "upper": 6.427
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 5.095,
+     "lower": 1.827,
+     "upper": 6.67
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 5.052,
+     "lower": 1.615,
+     "upper": 6.805
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 4.852,
+     "lower": 1.526,
+     "upper": 6.787
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 5.154,
+     "lower": 1.467,
+     "upper": 6.928
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 5.038,
+     "lower": 1.139,
+     "upper": 7.227
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 5.019,
+     "lower": 1.09,
+     "upper": 7.549
+    }
+   ]
+  },
+  "wind_direction_deg": {
+   "metric": "wind_direction_deg",
+   "label": "Wind direction",
+   "unit": "°",
+   "model_name": "ridge",
+   "model_version": 4,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 54.404,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 55.602,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 61.941,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 59.947,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 57.253,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 59.869,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 75.667,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 87.355,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 261.078,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 199.71,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 173.292,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 219.458,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 221.631,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 240.444,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 273.91,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 277.834,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 297.192,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 297.897,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 296.268,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 297.007,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 297.74,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 304.118,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 312.324,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 313.807,
+     "lower": null,
+     "upper": null
+    }
+   ]
+  },
+  "wind_gust_kmh": {
+   "metric": "wind_gust_kmh",
+   "label": "Wind gusts",
+   "unit": "km/h",
+   "model_name": "open_meteo_forecast",
+   "model_version": null,
+   "points": [
+    {
+     "target_time": "2026-12-26T23:00:00Z",
+     "value": 2.5,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T00:00:00Z",
+     "value": 3.2,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T01:00:00Z",
+     "value": 2.9,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T02:00:00Z",
+     "value": 5.0,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T03:00:00Z",
+     "value": 6.5,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T04:00:00Z",
+     "value": 8.3,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T05:00:00Z",
+     "value": 9.0,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T06:00:00Z",
+     "value": 9.7,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T07:00:00Z",
+     "value": 14.8,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T08:00:00Z",
+     "value": 17.3,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T09:00:00Z",
+     "value": 18.0,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T10:00:00Z",
+     "value": 17.6,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T11:00:00Z",
+     "value": 16.9,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T12:00:00Z",
+     "value": 11.5,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T13:00:00Z",
+     "value": 8.3,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T14:00:00Z",
+     "value": 7.9,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T15:00:00Z",
+     "value": 5.8,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T16:00:00Z",
+     "value": 4.0,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T17:00:00Z",
+     "value": 6.1,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T18:00:00Z",
+     "value": 10.8,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T19:00:00Z",
+     "value": 10.4,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T20:00:00Z",
+     "value": 10.8,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T21:00:00Z",
+     "value": 10.4,
+     "lower": null,
+     "upper": null
+    },
+    {
+     "target_time": "2026-12-27T22:00:00Z",
+     "value": 11.2,
+     "lower": null,
+     "upper": null
+    }
+   ]
+  }
+ },
+ "alerts": [
+  {
+   "hazard": "aqi",
+   "level": "hazardous",
+   "label": "Hazardous",
+   "severity": 3,
+   "audience": "everyone",
+   "metric": "aqi",
+   "unit": "US AQI",
+   "threshold": 301.0,
+   "comparison": ">=",
+   "peak_value": 314.61,
+   "peak_time": "2026-12-27T07:00:00Z",
+   "start_time": "2026-12-26T23:00:00Z",
+   "end_time": "2026-12-27T22:00:00Z",
+   "status": "reminder",
+   "published": true,
+   "messages": {
+    "public": "Air pollution in Lahore is now hazardous. The AQI reached 315 at 12:00 PKT on 27 Dec and will stay at or above 301 from 04:00 PKT on 27 Dec until 03:00 PKT on 28 Dec. Stay indoors, keep windows closed, and limit outdoor activity.",
+    "sensitive_groups": "The hazardous air quality affects everyone, especially sensitive groups. Expect AQI at or above 301 from 04:00 PKT on 27 Dec through 03:00 PKT on 28 Dec, peaking at 315 at 12:00 PKT on 27 Dec. Remain indoors, use air filters if possible, and avoid strenuous activity.",
+    "outdoor_workers": "Outdoor workers in Lahore face hazardous air pollution. AQI will be 315 at 12:00 PKT on 27 Dec and remain at or above 301 from 04:00 PKT on 27 Dec until 03:00 PKT on 28 Dec. Reduce exposure, take frequent breaks indoors, and wear protective masks if work must continue."
+   },
+   "wording_source": "openai/gpt-oss-120b",
+   "first_issued_at": "2026-12-20T21:39:19.737521Z"
+  }
+ ],
+ "report": {
+  "headline": "Lahore Faces Hazardous Air Pollution Amid Cool Temperatures",
+  "body": "An air‑pollution alert is in force as hazardous AQI peaks at 310 at 06:00 PKT on 27 Dec. Current temperature is 14.3 °C with AQI 488 (Hazardous). Over the next 24 hours the temperature will dip to 10.6 °C at 07:00 and rise to 18.5 °C at 13:00. AQI will stay in the hazardous range, falling to a low of 271 at 08:00 and reaching a high of 310 at 06:00. Rain chances remain minimal, between 1% at 07:00 and 4% at 12:00, with accumulation from 0.0 mm to 0.2 mm. Humidity will vary from 75% at 15:00 to 97% at 05:00. UV index stays low, from 0.0 at 18:00 to 1.9 at 12:00. Winds will be light, 4 km/h at 19:00 rising to 8 km/h at 03:00, gusting up to 21 km/h at 14:00, from the north‑east.",
+  "source": "openai/gpt-oss-120b",
+  "reason": "daily 06:00 PKT report"
+ },
+ "report_issued_at": "2026-12-26T01:07:52.148632Z",
+ "model_versions": {
+  "aqi": "random_forest v1",
+  "temperature_c": "lightgbm v2",
+  "precipitation_mm": "lstm v2",
+  "rain": "lightgbm v2",
+  "humidity_pct": "lightgbm v2",
+  "uv_index": "random_forest v5",
+  "wind_speed_kmh": "ridge v1",
+  "wind_direction_deg": "ridge v4"
+ },
+ "drift_scores": {
+  "psi_aqi": 0.7502,
+  "psi_pm2_5": 0.7613,
+  "psi_pm10": 1.3644,
+  "psi_no2": 3.2252,
+  "psi_o3": 0.9763,
+  "psi_temperature_c": 0.5322,
+  "psi_humidity_pct": 0.4776,
+  "psi_precipitation_mm": 0.4758,
+  "psi_wind_speed_kmh": 0.2711,
+  "psi_uv_index": 0.071,
+  "mae_ratio_aqi": 2.6982,
+  "mae_ratio_temperature_c": 1.0406,
+  "mae_ratio_precipitation_mm": 3.2353,
+  "mae_ratio_rain": 3.0202,
+  "mae_ratio_wind_speed_kmh": 1.229
+ },
+ "errors": [],
+ "actions": [
+  "forecast: 9 series from the newest hour 2026-12-26 22:00 UTC",
+  "alert aqi hazardous: reminder (wording: openai/gpt-oss-120b)",
+  "drift: data drift (PSI): 10 checked, over threshold: aqi 0.75, pm2_5 0.76, pm10 1.36, no2 3.23, o3 0.98, temperature_c 0.53, humidity_pct 0.48, precipitation_mm 0.48, wind_speed_kmh 0.27",
+  "drift: model drift (MAE ratio): 5 checked, over threshold: aqi 2.70, precipitation_mm 3.24, rain 3.02; skipped humidity_pct, uv_index, wind_direction_deg (too little data (31 matured forecasts, need 48))",
+  "drift: retraining already triggered at 2026-12-25 22:08 UTC (cooldown 24h); logged only"
+ ]
+}
