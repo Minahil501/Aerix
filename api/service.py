@@ -87,6 +87,12 @@ def _short(error: Exception) -> str:
     return f"{type(error).__name__}: {str(error)[:120]}"
 
 
+def family_from_description(description: str | None) -> str | None:
+    """Model family named at the start of a registry description ("ridge 24h-ahead ...")."""
+    first = (description or "").split(" ", 1)[0]
+    return first if first in CONFIG.training.families else None
+
+
 class ApiService:
     """All endpoint logic; ``reader`` is None when Hopsworks credentials are not configured."""
 
@@ -407,7 +413,9 @@ class ApiService:
                     target=target,
                     label=label,
                     unit=unit,
-                    production_family=decision.get("production_family"),
+                    production_family=family_from_description(newest.get("description"))
+                    if newest
+                    else decision.get("production_family"),
                     registry_version=newest["version"]
                     if newest
                     else decision.get("champion_version"),

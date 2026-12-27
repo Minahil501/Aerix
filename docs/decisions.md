@@ -473,6 +473,11 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **No license file was added**, because choosing a license is the owner's call.
 - **Found during the fresh-clone check:** AQICN's "nearest live station" for Lahore's coordinates is now R.K. Puram, Delhi (about 400 km), not Amritsar. `aqicn_aqi` is stored but is not a model input, so forecasts are unaffected. The report says so; whether to drop AQICN or ignore far stations is left to the owner.
 
+### 2026-12-27: `/models` takes each model's family from the registry
+- **Found:** after Train #14 promoted Ridge as wind direction v4, the console showed "Random Forest v4". `/models` took the version and scores from the live registry, but the family name from the bundled `model_comparison.json` (20 Dec), so the label went stale after every promotion.
+- **Decision:** the family is read from the newest registry version's description, which training always writes as "<family> 24h-ahead forecast of …". The bundled file is used only when the registry can't be reached.
+- **Still a snapshot (by design):** the all-families comparison table, skill vs climatology and the SHAP charts come from the files committed with the API (the 20 Dec run). Each daily training run uploads fresh copies as a GitHub artifact; committing them is a manual step.
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

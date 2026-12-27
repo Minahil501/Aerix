@@ -202,9 +202,13 @@ class FakeReader:
                         "baseline_rmse": 37.9,
                         "skill_rmse": 0.066,
                     },
-                    "description": "",
+                    "description": "random_forest 24h-ahead forecast of aqi.",
                 }
-            ]
+            ],
+            "wind_direction_deg": [
+                {"version": 3, "metrics": {"rmse": 72.9}, "description": "random_forest ..."},
+                {"version": 4, "metrics": {"rmse": 72.7}, "description": "ridge 24h-ahead ..."},
+            ],
         }
 
 
@@ -412,6 +416,14 @@ def test_models_combine_registry_and_training_results(hops) -> None:
     assert aqi["validation_mae"] == 25.2 and aqi["versions"] == [1]
     assert aqi["production_family"] == "random_forest" and aqi["skill_vs_climatology"] > 0
     assert len(body["models"]) == 8 and body["families"]
+
+
+def test_family_comes_from_the_newest_registry_version(hops) -> None:
+    # The bundled comparison says random_forest; a later run promoted ridge as v4.
+    client, _ = hops
+    body = client.get("/models").json()
+    wind = next(m for m in body["models"] if m["target"] == "wind_direction_deg")
+    assert wind["registry_version"] == 4 and wind["production_family"] == "ridge"
 
 
 def test_models_without_registry_use_the_bundled_results() -> None:
