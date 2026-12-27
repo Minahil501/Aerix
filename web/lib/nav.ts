@@ -20,7 +20,7 @@ import {
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; description: string };
 export type NavGroup = { label: string; items: NavItem[] };
-/** The public site, and the operations console for reviewers and the owner. */
+/** The public site and the operations console. */
 export type Area = "public" | "admin";
 
 export const PUBLIC_NAV: NavGroup[] = [

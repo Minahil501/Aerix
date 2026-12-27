@@ -168,7 +168,7 @@
 
 ## Phase 8 (done)
 
-- **The project report is written** (`REPORT.md`). It explains, for the internship reviewers:
+- **The project report is written** (`REPORT.md`). It explains:
   - where the data comes from and how it is cleaned
   - which models were tried and how each one did against two simple baselines
   - how the four agents work and how they performed in their first week
@@ -178,6 +178,6 @@
 - **The honest results:** every metric beats "same as yesterday". Rain barely beats "a typical day at this hour", and the report says so. In the first week, all 35 real AI calls succeeded on the main model, at under a second each. 17 health alerts and 6 reports went out, and the drift agent started retraining once a day while the air was much cleaner than in past Decembers.
 - **A small script** (`scripts/report_stats.py`) recomputes the agent numbers from the live API, so anyone can check them.
 - **The README is now for the public.** It explains what Aerix is, with links and screenshots, and how to run it at four levels: just the website, the website plus API in Docker (no keys needed), the tests, or the full pipelines. It also explains how to deploy your own copy for free.
-- **No video:** the owner decided a demo video is not part of the project.
+- **No video:** I decided a demo video is not part of the project.
 - **Fresh-clone test:** a clean copy of the project was set up using only the README, and every level worked.
 - **Found along the way:** the "nearest live AQICN station" to Lahore is now in Delhi, not Amritsar. It doesn't affect the forecasts, because that value isn't used by the models.

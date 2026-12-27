@@ -43,7 +43,13 @@ Thumbs.db
 # Dry-run outputs
 artifacts/backfill_*.csv
 
-# Owner's project documents (spec, brief, plan); kept local
+# Project documents (spec, brief, plan); kept local
 info/
 artifacts/latest.json
 artifacts/agents_summary.md
+
+# Local notes for coding assistants; not part of the project
+CLAUDE.md
+AGENTS.md
+**/AGENTS.md
+.claude/
