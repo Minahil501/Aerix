@@ -196,7 +196,7 @@
 
 | Metric | What it predicts | Model now | What it leans on most (SHAP) |
 |---|---|---|---|
-| **AQI** | US AQI for each of the next 24 hours | Random Forest v2 (since 26 Dec) | current AQI, AQI over the last 3 h, PM2.5 over the last 3 h |
+| **AQI** | US AQI for each of the next 24 hours | Random Forest v3 (since 27 Dec) | current AQI, AQI over the last 3 h, PM2.5 over the last 3 h |
 | **Temperature** | °C | LightGBM v2 | current temperature, temperature 48 h ago, month |
 | **Rain amount** | mm in that hour | LSTM v2 | time of day, PM2.5, NO₂ |
 | **Rain chance** | probability of at least 0.1 mm (a classifier, not a regression) | LightGBM v2 | how much temperature swung in 24 h, PM10 and O₃ over 24 h |
@@ -210,3 +210,22 @@
   - **Rain and wind direction** have no weather forecast to look at, so the models use clues to the current weather pattern. A big temperature swing, or pollution being washed out, hints that the air mass is changing. Sunny days with steady temperatures point to the usual wind pattern.
   - That's also why rain only just beats "a typical day at this hour". The biggest improvement would be to give the models Open-Meteo's own forecast as an input.
 - **These change over time:** daily training replaces a model whenever a new one does better, so the live list is on the console's Model Insights page.
+
+## Model Insights updates by itself (27 Dec)
+
+- **The problem:** the console's Model Insights page kept showing 20 Dec results, even after newer training runs. It also said wind direction was a Random Forest, when the live model was Ridge.
+- **Why:**
+  - The model comparison and SHAP files were copied into the API's image on 20 Dec, and the API only ever read that copy.
+  - The API worked out the model type from that old file instead of from the registry.
+- **The fix:**
+  - **The model type now comes from the registry.** Each registered version's description starts with its type ("ridge 24h-ahead forecast of …"), so the API reads it from there.
+  - **A new `training` branch.** After every successful training run, `train.yml` pushes the comparison table, baseline scores, training summary and the SHAP files for all 8 targets to a `training` branch. It's a single commit, replaced each time, just like the `data` branch for `latest.json`.
+  - **The API reads that branch first.** It falls back to the copy inside its image if GitHub can't be reached, and keeps what it read for 10 minutes.
+  - **The console's pipeline diagram** shows the new "Publish the results" step.
+- **What stays a snapshot:** the EDA charts and `REPORT.md`. They describe the data and results at the time they were written.
+- **First run (Train #19, 27 Dec):**
+  - It created the `training` branch, and the live API switched to it: `/models` now shows run `train-20261227T1344Z`, not 20 Dec.
+  - **AQI was promoted to Random Forest v3:** RMSE 40.07 → 39.92, +13.8% vs naive.
+  - The other 7 models were kept. Wind direction's new model was only 0.05% better, under the 0.1% minimum, so the current one stayed.
+- **From now on:** every daily run at 06:30 PKT, and every retraining after drift, updates the page with no manual steps.
+- **Tests:** 3 new tests, 182 in total, all passing.
