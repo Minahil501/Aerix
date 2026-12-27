@@ -54,7 +54,7 @@ const AGENTS: Stage[] = [
 ];
 const TRAIN: Stage[] = [
   { id: "train", label: "Train & compare", icon: Brain, workflow: "Train", job: "train", steps: ["Train, compare and register"], what: "Daily at 01:30 UTC and on drift: Ridge, Random Forest, LightGBM, SARIMAX and LSTM per metric, scored against the naive baseline.", reads: "weather_training_view", writes: "Model comparison, SHAP" },
-  { id: "register", label: "Register & promote", icon: CircleCheck, workflow: "Train", job: "train", steps: ["Train, compare and register", "Keep the comparison and explanations"], what: "Registers the best model per metric with its metrics and PSI bins; promotes it only if validation RMSE improves.", reads: "Trained models", writes: "Model Registry" },
+  { id: "register", label: "Register & promote", icon: CircleCheck, workflow: "Train", job: "train", steps: ["Train, compare and register", "Keep the comparison and explanations", "Publish the results"], what: "Registers the best model per metric with its metrics and PSI bins; promotes it only if validation RMSE improves. Publishes the comparison and SHAP files to the training branch for the dashboard.", reads: "Trained models", writes: "Model Registry, training branch" },
 ];
 
 type NodeState = "running" | "queued" | "success" | "failure" | "cancelled" | "skipped" | "idle";

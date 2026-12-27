@@ -470,3 +470,48 @@ def test_cache_serves_stale_while_one_background_refresh_runs() -> None:
     assert cache.get("k", load)[0] == 1  # stale value returned at once ...
     cache._pool.shutdown(wait=True)  # ... while the refresh finishes in the background
     assert cache.peek("k") == 2
+
+
+# --- training results published by train.yml (the `training` branch) -------------------------
+
+
+class _Response:
+    def __init__(self, status: int, body: object = None) -> None:
+        self.status_code = status
+        self._body = body
+
+    def json(self) -> object:
+        return self._body
+
+
+def test_published_training_results_win_over_the_bundled_copy(monkeypatch, tmp_path) -> None:
+    import api.data as data
+
+    (tmp_path / "model_comparison.json").write_text('{"run_id": "bundled"}', encoding="utf-8")
+    calls: list[str] = []
+
+    def fake_get(url: str, timeout: float) -> _Response:
+        calls.append(url)
+        return _Response(200, {"run_id": "train-new"})
+
+    monkeypatch.setattr(data.requests, "get", fake_get)
+    bundled = data.Bundled(root=tmp_path, remote="https://example.test/training/")
+    assert bundled.comparison() == {"run_id": "train-new"}
+    assert bundled.comparison() == {"run_id": "train-new"}  # from the cache
+    assert calls == ["https://example.test/training/model_comparison.json"]
+
+
+def test_unreachable_training_results_fall_back_to_the_bundled_copy(monkeypatch, tmp_path) -> None:
+    import api.data as data
+
+    (tmp_path / "shap").mkdir()
+    (tmp_path / "shap" / "aqi.json").write_text('{"family": "bundled"}', encoding="utf-8")
+
+    def failing_get(url: str, timeout: float) -> _Response:
+        raise data.requests.ConnectionError("offline")
+
+    monkeypatch.setattr(data.requests, "get", failing_get)
+    bundled = data.Bundled(root=tmp_path, remote="https://example.test/training")
+    assert bundled.shap("aqi") == {"family": "bundled"}
+    monkeypatch.setattr(data.requests, "get", lambda url, timeout: _Response(404))
+    assert data.Bundled(root=tmp_path, remote="https://x.test").shap("aqi") == {"family": "bundled"}

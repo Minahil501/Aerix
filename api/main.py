@@ -16,7 +16,7 @@ from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from api.data import HopsworksReader
+from api.data import Bundled, HopsworksReader
 from api.schemas import (
     AgentCallsResponse,
     AlertsResponse,
@@ -47,7 +47,10 @@ def default_service() -> ApiService:
     configured = secrets.hopsworks_api_key is not None and bool(secrets.hopsworks_project)
     if not configured:
         logger.warning("HOPSWORKS_API_KEY/HOPSWORKS_PROJECT not set: serving fallbacks only")
-    return ApiService(HopsworksReader() if configured else None)
+    return ApiService(
+        HopsworksReader() if configured else None,
+        bundled=Bundled(remote=CONFIG.api.training_results_url),
+    )
 
 
 def create_app(service: ApiService | None = None, warm: bool = True) -> FastAPI:

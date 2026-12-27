@@ -110,7 +110,7 @@ flowchart LR
 | **Report** | writes a short news-style report when an alert is new or worse, and every morning at 06:00 | yes |
 | **Drift** | checks whether recent data looks different from the training data (PSI), and whether forecast errors are growing (MAE ratio); if so, it starts retraining and opens a GitHub issue | no |
 
-**Every day**, `train.yml` trains five model families (Ridge, Random Forest, LightGBM, SARIMAX, LSTM) for each metric. A new model is promoted only if it beats the current one on the same recent data.
+**Every day**, `train.yml` trains five model families (Ridge, Random Forest, LightGBM, SARIMAX, LSTM) for each metric. A new model is promoted only if it beats the current one on the same recent data. The run also publishes its comparison table and SHAP explanations to the `training` branch, and the API reads them from there, so the dashboard updates without a redeploy.
 
 **AI is never a single point of failure.** Every AI call tries Groq's large model, then a smaller one, then a fixed template. A grounding check rejects any reply whose numbers don't match the forecast. So an alert or report is always published, and every attempt is logged.
 
@@ -122,7 +122,7 @@ The full design, results and lessons are in the [project report](REPORT.md).
 
 ## How good are the forecasts?
 
-Each production model is scored on the last ~15% of the data, which it never saw in training. "Skill" is how much smaller its error (RMSE) is than the naive forecast, which assumes tomorrow at this hour equals today at this hour.
+Each production model is scored on the last ~15% of the data, which it never saw in training. The table below shows the models in production on 25 Dec 2026. Training runs every day and replaces a model only when a new one does better, so the current models and scores are on the live [Model Insights](https://web-six-eta-91.vercel.app/admin/models) page. "Skill" is how much smaller its error (RMSE) is than the naive forecast, which assumes tomorrow at this hour equals today at this hour.
 
 | Metric | Model | Error (RMSE) | Skill vs naive |
 |---|---|---|---|
