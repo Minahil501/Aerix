@@ -304,6 +304,10 @@ class ApiConfig(BaseModel):
     # Published by every hourly agent run (see ingest.yml); used when Hopsworks is unavailable.
     latest_json_url: str = "https://raw.githubusercontent.com/Minahil501/Aerix/data/latest.json"
     latest_json_timeout_s: float = 10.0
+    # Published by every successful training run (see train.yml): model comparison, baseline
+    # scores and SHAP explanations. The copies bundled into the image are the fallback.
+    training_results_url: str = "https://raw.githubusercontent.com/Minahil501/Aerix/training"
+    training_results_timeout_s: float = 10.0
     default_days: int = 7
     max_days: int = 30
     # Browser origins allowed to call the API: local dev plus any Vercel deployment of the app.

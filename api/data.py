@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -148,21 +149,63 @@ def load_latest_json(
 
 
 class Bundled:
-    """Files shipped with the API: training results, SHAP explanations, EDA charts."""
+    """Training results, SHAP explanations and EDA charts.
 
-    def __init__(self, root: Path = ARTIFACTS) -> None:
+    With ``remote`` set (the ``training`` branch that every successful training run
+    publishes), the comparison and SHAP files are read from there and kept for
+    ``ttl_s``; if GitHub can't be reached, the copies shipped with the API are used.
+    EDA charts are always the shipped copies: they are a fixed analysis of the history.
+    """
+
+    def __init__(
+        self,
+        root: Path = ARTIFACTS,
+        remote: str | None = None,
+        ttl_s: float = CONFIG.api.cache_ttl_s,
+        timeout_s: float = CONFIG.api.training_results_timeout_s,
+    ) -> None:
         self.root = root
+        self.remote = remote.rstrip("/") if remote else None
+        self.ttl_s = ttl_s
+        self.timeout_s = timeout_s
+        self._fetched: dict[str, tuple[float, Any]] = {}
+        self._lock = threading.Lock()
 
     def _json(self, path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
 
-    def comparison(self) -> dict[str, Any] | None:
-        path = self.root / "model_comparison.json"
+    def _remote(self, relative: str) -> Any | None:
+        """The published copy of ``relative``, or None (not configured, missing or unreachable)."""
+        if self.remote is None:
+            return None
+        now = time.monotonic()
+        with self._lock:
+            hit = self._fetched.get(relative)
+        if hit is not None and now - hit[0] < self.ttl_s:
+            return hit[1]
+        try:
+            response = requests.get(f"{self.remote}/{relative}", timeout=self.timeout_s)
+            data = response.json() if response.status_code == 200 else None
+        except (requests.RequestException, ValueError) as error:
+            logger.warning("Training results %s unavailable: %s", relative, error)
+            data = None
+        # A miss is remembered too, so an outage costs one request per TTL, not one per call.
+        with self._lock:
+            self._fetched[relative] = (now, data)
+        return data
+
+    def _file(self, relative: str) -> Any | None:
+        published = self._remote(relative)
+        if published is not None:
+            return published
+        path = self.root / relative
         return self._json(path) if path.exists() else None
 
+    def comparison(self) -> dict[str, Any] | None:
+        return self._file("model_comparison.json")
+
     def shap(self, target: str) -> dict[str, Any] | None:
-        path = self.root / "shap" / f"{target}.json"
-        return self._json(path) if path.exists() else None
+        return self._file(f"shap/{target}.json")
 
     def eda_names(self) -> list[str]:
         return sorted(p.stem for p in (self.root / "eda").glob("*.json"))

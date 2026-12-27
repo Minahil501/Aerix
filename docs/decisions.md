@@ -473,6 +473,12 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **No license file was added**, because choosing a license is the owner's call.
 - **Found during the fresh-clone check:** AQICN's "nearest live station" for Lahore's coordinates is now R.K. Puram, Delhi (about 400 km), not Amritsar. `aqicn_aqi` is stored but is not a model input, so forecasts are unaffected. The report says so; whether to drop AQICN or ignore far stations is left to the owner.
 
+### 2026-12-27: Model Insights follows every training run
+- **Found:** after Train #14 promoted Ridge as wind direction v4, the console showed "Random Forest v4". `/models` took the version and scores from the live registry, but the family name from the bundled `model_comparison.json` (20 Dec), so the label went stale after every promotion.
+- **Decision:** the family is read from the newest registry version's description, which training always writes as "<family> 24h-ahead forecast of …". The bundled file is used only when the registry can't be reached.
+- **Follow-up (owner: "everything has to be updated"):** the all-families comparison, skill vs climatology and the SHAP charts also went stale after each run, because they were files bundled with the API (from the 20 Dec run). Now every successful `train.yml` run force-pushes a one-commit `training` branch with `model_comparison.json`, `baseline_metrics.json`, `training_summary.md` and `shap/*.json`, the same pattern as `latest.json` on `data`. The API reads them from there (kept 10 minutes) and falls back to its bundled copies if GitHub can't be reached. Vercel skips the branch, because it builds previews only for pull requests.
+- **Not changed:** the EDA charts stay a fixed analysis of the two-year history, because the written findings in this log and in REPORT.md describe exactly those charts. REPORT.md stays a dated snapshot (25 Dec).
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.
