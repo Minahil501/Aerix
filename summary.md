@@ -181,3 +181,32 @@
 - **No video:** I decided a demo video is not part of the project.
 - **Fresh-clone test:** a clean copy of the project was set up using only the README, and every level worked.
 - **Found along the way:** the "nearest live AQICN station" to Lahore is now in Delhi, not Amritsar. It doesn't affect the forecasts, because that value isn't used by the models.
+
+## The models: what each one predicts (27 Dec)
+
+- **How every model works:** a model takes one row of data for hour *t*, with 188 numbers describing the recent past in Lahore, and predicts one value for hour *t + 24*. Running the 24 newest rows through it gives a forecast for each of the next 24 hours.
+- **The 188 numbers:**
+  - **The 12 series:** AQI, temperature, humidity, rain, wind speed, wind direction (as sin and cos), UV, PM2.5, PM10, NO₂ and O₃.
+  - **For each series:** the current value, its values 1, 3, 6, 24 and 48 hours ago, how much it changed in the last 1 and 24 hours, and its 3-, 6- and 24-hour average and spread.
+  - **Calendar:** hour of day, day of week and month, encoded as sine/cosine so 23:00 sits next to 00:00.
+  - **Gap flags:** a flag for every value that was gap-filled.
+- **The LSTM is different:** instead of these summaries, it reads the last 72 hours of the raw series in order.
+- **The likely range (P10–P90)** for each metric comes from two extra small LightGBM models.
+- **Wind gusts** come straight from Open-Meteo's forecast; they're not one of my models.
+
+| Metric | What it predicts | Model now | What it leans on most (SHAP) |
+|---|---|---|---|
+| **AQI** | US AQI for each of the next 24 hours | Random Forest v2 (since 26 Dec) | current AQI, AQI over the last 3 h, PM2.5 over the last 3 h |
+| **Temperature** | °C | LightGBM v2 | current temperature, temperature 48 h ago, month |
+| **Rain amount** | mm in that hour | LSTM v2 | time of day, PM2.5, NO₂ |
+| **Rain chance** | probability of at least 0.1 mm (a classifier, not a regression) | LightGBM v2 | how much temperature swung in 24 h, PM10 and O₃ over 24 h |
+| **Humidity** | % | LightGBM v2 | current humidity, humidity 48 h ago, the 3 h average |
+| **UV index** | UV | Random Forest v5 | current UV, UV 48 h and 24 h ago |
+| **Wind speed** | km/h | Ridge v1 | hour of day, month, recent temperature |
+| **Wind direction** | sin and cos of the angle, turned back into degrees | Ridge v4 (since 25 Dec) | UV and temperature over the last 24 h |
+
+- **What this shows:**
+  - **Temperature, humidity, UV and AQI** mostly learn "what it is now, what it was at this time yesterday or the day before, and how that usually changes". That's why they're the most accurate.
+  - **Rain and wind direction** have no weather forecast to look at, so the models use clues to the current weather pattern. A big temperature swing, or pollution being washed out, hints that the air mass is changing. Sunny days with steady temperatures point to the usual wind pattern.
+  - That's also why rain only just beats "a typical day at this hour". The biggest improvement would be to give the models Open-Meteo's own forecast as an input.
+- **These change over time:** daily training replaces a model whenever a new one does better, so the live list is on the console's Model Insights page.
