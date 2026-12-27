@@ -71,7 +71,7 @@ One entry per decision: date, decision, why, alternatives.
 - **Decision:** temperature, humidity, precipitation and wind come from Open-Meteo for both backfill (historical-forecast API) and live (forecast API with `past_days`); the historical-forecast API archives the same model output the live API serves. UV comes from the Open-Meteo air-quality API (CAMS) for both.
 - **Why:** OpenWeather weather history is paid. Training on one source and forecasting from another would feed the model inputs from a different distribution than it learned (train/serve skew).
 - **Alternatives:** OpenWeather live + Open-Meteo history (skew); Open-Meteo ERA5 archive for history (lags ~1 day, and differs from the live forecast model).
-- **Approved by owner:** 2026-12-13.
+- **Decided:** 2026-12-13.
 
 ### 2026-12-13: Rain probability target = "rain ≥ 0.1 mm in the hour" (yes/no)
 - **Decision:** `rain = precipitation_mm >= 0.1` (config `rain_threshold_mm`); target `target_rain_24h`. In Phase 3 a classifier's predicted probability becomes the rain %.
@@ -207,7 +207,7 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Data impact:** pollutant hours between the last successful run and the new 2-day window could not be fetched. They are gap-filled with `is_imputed_*` flags.
 - **Also fixed:** `requests` error messages contained the full URL with the API key (GitHub masks it as `***`, local runs did not). Fetch errors are now raised as `FetchError` with the key replaced by `***`.
 
-### 2026-12-21: Alert rules decided (owner, 2026-12-21; resolves the Phase 2 open question)
+### 2026-12-21: Alert rules decided (resolves the Phase 2 open question)
 - **Wind:** alert on **gusts >= 40 km/h**, read from Open-Meteo's own hourly gust forecast (`wind_gusts_10m`). Our models forecast the hourly mean wind, which never reached 40 km/h in two years; gusts have no stored history to train on, and Open-Meteo is already an allowed source.
 - **Humid heat:** the "humidity >= 80% with >= 35 °C" rule (never met in Lahore) is replaced by the **NOAA heat index >= 41 °C** ("danger"), computed per hour from our temperature and humidity forecasts (Rothfusz regression with NOAA's adjustments; checked against the NOAA table in tests).
 - **Publishing cadence (all hazards, asked for AQI):** an alert is published at once when it is **new** or **gets worse**; while it stays at the same level it is re-published as a **reminder every 6 hours**. In between it stays listed as active (`ongoing`) with its last message and no LLM call. If the level drops, it stays listed with template wording until the next reminder, so the wording never claims a worse level than forecast.
@@ -246,7 +246,7 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Also:** `--no-register` runs now write to `artifacts/offline/` (gitignored), so a local experiment can no longer overwrite the committed results.
 
 ### 2026-12-22: Data drift is measured against the same season, not the whole year (deviation from the spec)
-- **Decision (owner, 2026-12-22):** PSI compares the last 7 days with the training rows from the same calendar weeks (±15 days) of each earlier year in the training window. The bins are still the decile edges saved at training time (`psi_bins.json` of the production model). Threshold PSI > 0.2, as in the spec.
+- **Decision:** PSI compares the last 7 days with the training rows from the same calendar weeks (±15 days) of each earlier year in the training window. The bins are still the decile edges saved at training time (`psi_bins.json` of the production model). Threshold PSI > 0.2, as in the spec.
 - **Why:** against the whole training year, every winter week looks like drift. On the local data (week to 18 Dec 2026), temperature PSI was 5.74 against the whole year but 0.78 against the same weeks; humidity 2.27 vs 0.75, UV 0.75 vs 0.00. A whole-year reference would flag drift every hour, so the log would mean nothing.
 - **Bins are right-closed** (a value equal to an edge goes in the lower bin), so rain's single edge (0 mm) separates dry from wet hours. Empty bins get a share of 0.0001 so the log term stays finite.
 - **Alternatives:** the whole year (the spec as written; always on in winter); a higher threshold (hides real shifts); de-seasonalised features (more code, harder to explain).
@@ -259,23 +259,24 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 ### 2026-12-22: What happens on drift
 - **Rows:** one `drift_log` row per feature or metric over its threshold (event id `<run_id>:<type>:<name>`). Every score, including the ones under threshold, is also kept in the run state (`drift_scores` in `agent_runs` and `latest.json`).
 - **Action:** if no drift-triggered retraining happened in the last 24 hours (read from `drift_log`), the agent POSTs `workflow_dispatch` to `train.yml` with `reason=drift` and opens one GitHub issue listing the drift → `retrain_triggered`. If the dispatch fails but the issue opens → `notified`. In the cooldown, with no token, or in a dry run → `logged`. A failed GitHub call is recorded in `errors`; it never stops the run.
-- **Why an issue:** it notifies the owner by email at no cost and keeps a history next to the code. At most one issue a day, because issues are opened only when retraining is triggered.
+- **Why an issue:** it notifies me by email at no cost and keeps a history next to the code. At most one issue a day, because issues are opened only when retraining is triggered.
 - **Retraining is safe to trigger often:** `train.yml` registers a new version only if it beats the current one on the same validation window.
 
 ### 2026-12-22: `GH_DISPATCH_TOKEN` is a fine-grained personal token
-- **Decision (owner):** a fine-grained token (`aerix-drift-dispatch`) for this repository only, with Actions read/write, Issues read/write and Contents read-only. It is stored as a GitHub Secret and in the local `.env`. It is checked by `scripts/check_keys.py`, and a test dispatch of `train.yml` returned HTTP 204.
+- **Decision:** a fine-grained token (`aerix-drift-dispatch`) for this repository only, with Actions read/write, Issues read/write and Contents read-only. It is stored as a GitHub Secret and in the local `.env`. It is checked by `scripts/check_keys.py`, and a test dispatch of `train.yml` returned HTTP 204.
 - **Alternative considered:** the workflow's built-in `GITHUB_TOKEN`, which can also start `workflow_dispatch` runs and needs no expiry date. The spec's personal token was kept so drift can also be tested from a local run.
 
 ### 2026-12-22: First live drift check (dry run, 21 Dec, 19:00 UTC)
 - **Data drift:** AQI (PSI 4.52), PM2.5 (4.38), PM10 (4.84), NO2 (2.77), O3 (2.18) and humidity (0.68) are over 0.2 against December 2024 and 2025. Temperature, wind, UV and rain are not. December 2026 is much cleaner than December 2025: median AQI is about 210–285 against 414. This is a real shift in the data, and probably also reflects the OpenWeather pollution data since its outage. Retraining will therefore be triggered about once a day until the models have learned the new level.
 - **Model drift:** skipped (22 matured forecasts, 48 needed), because hourly runs only became reliable on 21 Dec.
 
-### 2026-12-22: Drift retraining stays automatic (owner)
-- **Decision (owner, 2026-12-22):** keep "data drift starts retraining" as the spec says (option A), even though the cleaner December 2026 air will trigger it about once a day. The alternative (data drift only notifies; only model drift retrains) was offered and declined.
+### 2026-12-22: Drift retraining stays automatic
+- **Decision:** keep "data drift starts retraining" as the spec says, even though the cleaner December 2026 air will trigger it about once a day.
+- **Alternative considered:** data drift only notifies, and only model drift retrains. I kept the spec's rule because retraining is safe to run often: nothing is promoted unless it wins.
 - **Verified on GitHub (Ingest #34, 21 Dec 20:05 UTC):** 6 `drift_log` rows (AQI 4.51, PM2.5 4.37, PM10 4.83, NO2 2.77, O3 2.18, humidity 0.68; all `retrain_triggered`), Train #5 started with `reason=drift`, and issue #14 opened. Temperature (0.13), wind (0.06), UV (0.00) and rain (0.00) stayed under 0.2.
 
-### 2026-12-22: The API is hosted on Render, not Hugging Face (owner)
-- **Decision (owner):** Render free web service (Docker runtime, `api/Dockerfile`, build context = repo root, Frankfurt region near Hopsworks' EU cluster).
+### 2026-12-22: The API is hosted on Render, not Hugging Face
+- **Decision:** Render free web service (Docker runtime, `api/Dockerfile`, build context = repo root, Frankfurt region near Hopsworks' EU cluster).
 - **Consequence:** Render redeploys by itself on every push to `main`, so the spec's "GitHub Action that syncs `api/` to the Space" is not needed (it exists only because a Space is a separate git repo). `api/Dockerfile` still works on Hugging Face Spaces (UID 1000, `PORT`), so switching later is possible.
 - **Free-tier limits:** 512 MB RAM (the API uses about 160 MB) and the service sleeps after about 15 idle minutes; the first request after that waits for a cold start. The dashboard shows `meta.fetched_at`, and the API serves the cache and `latest.json` while Hopsworks warms up.
 
@@ -384,20 +385,20 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - Polling GitHub from the browser: every visitor would use up the unauthenticated limit.
 
 ### 2026-12-25: Public site and operations console are separate
-- **Decision (owner):** the dashboard has two areas, each with its own sidebar.
+- **Decision:** the dashboard has two areas, each with its own sidebar.
   - **Public:** Today, Forecast, Alerts, AI Weather Reports, Lahore Patterns (the EDA charts) and About.
   - **Operations console** under `/admin`: System Health, Pipeline Monitor, Agent Activity, Drift Monitoring, Model Insights (models, SHAP) and Data & Feature Store. Its subtitle reads "Operations Console" in teal.
-- **Open, not locked:** the brief requires the public dashboard URL to show drift events, failed agent calls and SHAP, so reviewers must reach the console without a password.
+- **Open, not locked:** the brief requires the public dashboard URL to show drift events, failed agent calls and SHAP, so the console has to be reachable without a password.
   - It is linked only from the public footer.
   - It is kept out of search engines (`robots: noindex`).
 - **Public pipeline indicator:** the public top bar shows "Updating forecast" only while the hourly Ingest run really runs. The console shows the full status (run, job, last result).
 - **Old addresses redirect:** `/system`, `/insights`, `/analytics`, `/drift`, `/pipeline`, `/agents` and `/data` go to their new pages.
 - **Alternatives:**
-  - A password (Vercel env var): reviewers would need it from the README.
-  - A hidden link: easy to miss in grading.
+  - A password (Vercel env var): anyone evaluating the project would need it from the README.
+  - A hidden link: too easy to miss.
 
 ### 2026-12-25: Today shows conditions and advice; each agent gets its own console page
-- **Owner's request:** weather visuals that show the conditions, a dashboard of readings and recommendations, the charts on their own page, a page per agent, and an easy switch to the console.
+- **Goal:** weather visuals that show the conditions, a dashboard of readings and recommendations, the charts on their own page, a page per agent, and an easy switch to the console.
 - **Weather scene (Today):** an animated sky drawn in CSS/SVG, with no photos or stock art. Every layer follows a reading:
   - haze: AQI
   - sun glow: UV
@@ -416,7 +417,7 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Found:** some hours have two `agent_runs` rows with the same `run_id` (a re-run of that hour). The API now keeps the newer copy.
 
 ### 2026-12-25: A landing page, a new logo and a lighter public side
-- **Owner's request:** less text on the public pages, simple visual steps a non-technical reader can follow, a landing page with an animated 3D weather hero and a "Get started" button, and a more distinctive logo.
+- **Goal:** less text on the public pages, simple visual steps a non-technical reader can follow, a landing page with an animated 3D weather hero and a "Get started" button, and a more distinctive logo.
 - **Public pages:** each agent page opens with a one-line tagline and an animated 3-step flow (icon, number, moving dot along an arrow), not paragraphs. Long explanations moved to a new console page, "How it works" (`/admin/how-it-works`). Alert thresholds are shown as tiles, and Patterns tips are one line each.
 - **Landing (`/`):** replaces the redirect to `/today`. The sky is a single WebGL fragment shader: two perspective cloud layers flying towards the viewer, lit by a low sun, with a small mouse tilt. A Lahore skyline drawn from simple SVG shapes sits in front, and the live AQI, temperature, rain chance and wind show on glass cards. Why a shader: real 3D depth with no library and about 4 KB of code. three.js would add more than 150 KB.
 - **Performance:** a first version scored 64 on Lighthouse (mobile), because the shader compiled during page load and blocked the main thread for 1.7 s. Fixes:
@@ -425,11 +426,11 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - draw at 55% resolution and 30 fps;
   - show the headline without a fade-in (it is the LCP element).
   The score is now 88–94 (spec: ≥ 80). Under reduced motion, a single still frame is drawn. Without WebGL, a CSS gradient stays visible.
-- **Logo:** after comparing four concepts, the owner chose "Orbit sun": a glowing sun with a tilted ring of moving air, like a small planet. The back half of the ring is drawn behind the sun and the front half in front of it. It is also the favicon (`app/icon.svg`, `favicon.ico`). An earlier A-shaped peak mark was rejected.
+- **Logo:** after comparing four concepts, I chose "Orbit sun": a glowing sun with a tilted ring of moving air, like a small planet. The back half of the ring is drawn behind the sun and the front half in front of it. It is also the favicon (`app/icon.svg`, `favicon.ico`). An earlier A-shaped peak mark was rejected.
 - **Alternatives:** a video background (heavy, and not live); three.js (bundle size); a CSS-only parallax (no real depth).
 
 ### 2026-12-25: AI cores for the agents, KPIs first, full-width pages
-- **Agents look like they work:** the owner chose "AI cores" over robot characters and a factory line. Each agent is a glowing sphere in its own colour (Forecast cyan, Alert amber, Report violet, Drift green), with three tilted orbit rings and energy beams carrying packets between what the agent reads and what it writes. The visuals are pure CSS, so they render on the server. A small client wrapper polls the GitHub status and sets CSS variables, so the cores spin slowly on standby and fast while the hourly `agents` job runs; the console flow also lights up each step in turn. The visuals appear on:
+- **Agents look like they work:** I chose "AI cores" over robot characters and a factory line. Each agent is a glowing sphere in its own colour (Forecast cyan, Alert amber, Report violet, Drift green), with three tilted orbit rings and energy beams carrying packets between what the agent reads and what it writes. The visuals are pure CSS, so they render on the server. A small client wrapper polls the GitHub status and sets CSS variables, so the cores spin slowly on standby and fast while the hourly `agents` job runs; the console flow also lights up each step in turn. The visuals appear on:
   - the public agent pages, About and Today
   - every console agent page
   - Agent Activity, which shows the whole hourly run as a chain of cores
@@ -447,7 +448,7 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
   - The GitHub status needs `GH_STATUS_TOKEN`, because the unauthenticated limit is 60 calls an hour.
 
 ### 2026-12-25: A live workflow diagram in the console
-- **Owner's request:** a workflow diagram on the console side.
+- **Goal:** a workflow diagram on the console side.
 - **Built:** `/admin/workflow`, one SVG picture of the whole system:
   - sources → hourly ingest → Feature Store → the four agents (with Groq) → logs and `latest.json` → API → dashboard → people
   - the daily loop: Feature Store → training → Model Registry → agents
@@ -464,19 +465,19 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Decision:** the acceptance check uses PageSpeed Insights, which runs Lighthouse on Google's servers, against the live URL. If it scores below 80 there, we optimise the landing page further, for example by shipping less JavaScript before the sky starts.
 - **Result:** PageSpeed Insights gave the live `/` **82** for mobile performance (26 Dec), so the criterion passes and no further optimisation is needed now.
 
-### 2026-12-26: Phase 8: no demo video; report and README audiences
-- **Decision (owner, 26 Dec):** the demo video is not part of the project. It was removed from the Phase 8 deliverables in `CLAUDE.md`.
-- **`REPORT.md`** is written for the internship reviewers. It uses the name Aerix, mentions the brief's name AgentWeather once, and takes every number from the live system (API, registry, logs; read on 25 Dec, ~20:00 UTC). It states the weak spots plainly: rain barely beats climatology, AQI stayed on v1 through the smog-season drift, and the precipitation drift ratio sits on a tiny base.
+### 2026-12-26: Phase 8: report, README, no demo video
+- **Decision:** no demo video. The live site and the README screenshots show the system better than a recording would.
+- **`REPORT.md`** uses the name Aerix, mentions the brief's name AgentWeather once, and takes every number from the live system (API, registry, logs; read on 25 Dec, ~20:00 UTC). It states the weak spots plainly: rain barely beats climatology, AQI stayed on v1 through the smog-season drift, and the precipitation drift ratio sits on a tiny base.
 - **`scripts/report_stats.py`** recomputes the agent statistics from the API, so the report's numbers can be checked or refreshed. Latency percentiles use the nearest-rank method, so the report quotes the script's numbers.
-- **README** is written for the public. It starts with what the system does and live links, then offers four setup levels, from "dashboard only, no keys" to "real pipelines". A fresh clone was set up from the README alone (see `PROGRESS.md`).
-- **Screenshots** are JPEG (110–180 KB each), well under the 500 KB large-file check. They were taken from the live site with headless Chrome. A 390 px phone capture was left out, because headless Chrome clips windows that narrow; mobile layout was already checked in Phase 7.
-- **No license file was added**, because choosing a license is the owner's call.
-- **Found during the fresh-clone check:** AQICN's "nearest live station" for Lahore's coordinates is now R.K. Puram, Delhi (about 400 km), not Amritsar. `aqicn_aqi` is stored but is not a model input, so forecasts are unaffected. The report says so; whether to drop AQICN or ignore far stations is left to the owner.
+- **README** is aimed at someone who finds the repo: what the system does and the live links first, then four setup levels, from "dashboard only, no keys" to "real pipelines". I set up a fresh clone from the README alone to check it (see `PROGRESS.md`).
+- **Screenshots** are JPEG (110–180 KB each), well under the 500 KB large-file check, taken from the live site with headless Chrome. I left out a 390 px phone capture, because headless Chrome clips windows that narrow; the mobile layout was already checked in Phase 7.
+- **No license file for now.**
+- **Found during the fresh-clone check:** AQICN's "nearest live station" for Lahore's coordinates is now R.K. Puram, Delhi (about 400 km), not Amritsar. `aqicn_aqi` is stored but is not a model input, so forecasts are unaffected. I kept it as it is, and the report explains it.
 
 ### 2026-12-27: Model Insights follows every training run
 - **Found:** after Train #14 promoted Ridge as wind direction v4, the console showed "Random Forest v4". `/models` took the version and scores from the live registry, but the family name from the bundled `model_comparison.json` (20 Dec), so the label went stale after every promotion.
 - **Decision:** the family is read from the newest registry version's description, which training always writes as "<family> 24h-ahead forecast of …". The bundled file is used only when the registry can't be reached.
-- **Follow-up (owner: "everything has to be updated"):** the all-families comparison, skill vs climatology and the SHAP charts also went stale after each run, because they were files bundled with the API (from the 20 Dec run). Now every successful `train.yml` run force-pushes a one-commit `training` branch with `model_comparison.json`, `baseline_metrics.json`, `training_summary.md` and `shap/*.json`, the same pattern as `latest.json` on `data`. The API reads them from there (kept 10 minutes) and falls back to its bundled copies if GitHub can't be reached. Vercel skips the branch, because it builds previews only for pull requests.
+- **Follow-up:** everything on the dashboard should stay current. The all-families comparison, skill vs climatology and the SHAP charts also went stale after each run, because they were files bundled with the API (from the 20 Dec run). Now every successful `train.yml` run force-pushes a one-commit `training` branch with `model_comparison.json`, `baseline_metrics.json`, `training_summary.md` and `shap/*.json`, the same pattern as `latest.json` on `data`. The API reads them from there (kept 10 minutes) and falls back to its bundled copies if GitHub can't be reached. Vercel skips the branch, because it builds previews only for pull requests.
 - **Not changed:** the EDA charts stay a fixed analysis of the two-year history, because the written findings in this log and in REPORT.md describe exactly those charts. REPORT.md stays a dated snapshot (25 Dec).
 
 ### Resolved: alert rules that never or always fire

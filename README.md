@@ -18,7 +18,7 @@ Every hour, Aerix:
 
 Everything runs unattended on free tiers. There are no servers to maintain.
 
-> Built for the 10Pearls SHINE Internship (Cohort 10). The brief calls the project *AgentWeather*.
+> I built this as my project for the 10Pearls SHINE Internship (Cohort 10), where it was briefed as *AgentWeather*.
 
 ---
 
@@ -57,7 +57,7 @@ For anyone in Lahore.
 
 ### Operations console
 
-For the people who run the system. It is open to everyone, with no login, so reviewers can inspect every decision.
+For running and checking the system. It's open, with no login, so anyone can see every decision the agents make.
 
 | Page | What's on it |
 |---|---|

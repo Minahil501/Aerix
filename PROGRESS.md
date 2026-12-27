@@ -21,7 +21,7 @@
 - [x] `ci.yml` (ruff + pytest + docker build)
 - [x] Accounts: GitHub ✅ · OpenWeather ✅ · AQICN ✅ · Hopsworks ✅ (project `aerix`) · Groq ✅ · Docker Desktop ✅
 - [x] `.env` filled locally
-- [x] GitHub Secrets added (confirmed by owner 2026-11-30)
+- [x] GitHub Secrets added (2026-11-30)
 - [x] Slimmer pipelines image rebuilt and verified (2.3 GB, down from 6.2 GB; 2026-12-13)
 - [x] `check_keys.py` all ✅ (2026-11-30)
 - [x] CI green on the Phase 0 PR (#1, merged)
@@ -60,12 +60,12 @@
 - [x] Champion/challenger on the same validation window; a rerun without improvement does not promote (tested + real run)
 - [x] SHAP global + latest-forecast explanations in `artifacts/shap/` (permutation importance for the LSTM)
 - [x] `train.yml`: daily cron + `workflow_dispatch` with `reason`
-- [x] `train.yml` green on GitHub (confirmed by owner 2026-12-21)
+- [x] `train.yml` green on GitHub (2026-12-21)
 - [x] Follow-up: climatology reference in the comparison; `--no-register` runs write to `artifacts/offline/`
 
 ## Phase 4 checklist
 
-- [x] Alert rules decided by the owner: gusts >= 40 km/h (Open-Meteo forecast), heat index >= 41 °C, publish when new/worse + reminder every 6h
+- [x] Alert rules decided: gusts >= 40 km/h (Open-Meteo forecast), heat index >= 41 °C, publish when new/worse + reminder every 6h
 - [x] `src/logging/writers.py`: batch inserts with `run_id` into `forecast_ledger`, `agent_call_log`, `agent_runs` (`drift_log` writer ready; first rows in Phase 5)
 - [x] `state.py` (Pydantic), `graph.py` (LangGraph: Forecast -> Alert -> Report? -> Drift), Forecast, Alert, Report agents
 - [x] `llm.py::call_llm`: gpt-oss-120b -> gpt-oss-20b -> template, grounding check, every attempt logged
@@ -111,7 +111,7 @@
 
 ## Phase 7 checklist
 
-Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The owner then asked for a revamp, so the site has two areas: a plain-language **public** site and an operations **console**.
+Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). After that I revamped it, so the site now has two areas: a plain-language **public** site and an operations **console**.
 
 - [x] `web/`: Next.js 16 (App Router), TypeScript, Tailwind 4, shadcn/ui, Recharts; dark theme
 - [x] `/` landing page: animated WebGL sky over a Lahore skyline, live readings, "Get started"
@@ -139,7 +139,7 @@ Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The o
 - [x] Accept: deployed on Vercel at https://web-six-eta-91.vercel.app (project root `web`). All 18 pages return 200 in 0.45–1.0 s with live API data and no section errors (checked 26 Dec).
 - [x] Accept: every dashboard item in section 2 is visible (see the final requirements below)
 - [x] Accept: works on mobile (checked at 390 px: landing, Today, Forecast, Alerts)
-- [x] Accept: Lighthouse performance ≥ 80 on `/`: **82** (mobile) in PageSpeed Insights, which runs Lighthouse on Google's servers, against the live site (run by the owner, 26 Dec). Laptop runs varied from 60 to 94 with machine load; see `docs/decisions.md`.
+- [x] Accept: Lighthouse performance ≥ 80 on `/`: **82** (mobile) in PageSpeed Insights, which runs Lighthouse on Google's servers, against the live site (26 Dec). Laptop runs varied from 60 to 94 with machine load; see `docs/decisions.md`.
 - [x] Accept: `docker compose up` runs api + web locally (26 Dec, after moving Docker Desktop's disk image to D:):
   - `docker compose build api web`, then `up -d`: the API was healthy in about 13 s
   - the API container reads live from Hopsworks (`meta.source = hopsworks` on `/forecast/latest`, `/runs`, `/system`)
@@ -148,9 +148,9 @@ Built on `feat/phase-7-web` and merged as PR #25 (main `5acf6e1`, 26 Dec). The o
 
 ## Phase 8 checklist
 
-Built on `docs/phase-8-report`. The owner dropped the demo video (26 Dec).
+Built on `docs/phase-8-report`. I dropped the demo video from the scope (26 Dec).
 
-- [x] `REPORT.md` for the reviewers, with live numbers (read 25 Dec, ~20:00 UTC):
+- [x] `REPORT.md`, with live numbers (read 25 Dec, ~20:00 UTC):
   - data sources and coverage, fusion, US EPA AQI, imputation with measured gap rates, features and targets (no leakage)
   - all five families against the naive and climatology baselines; the eight production models; P10–P90 coverage; SHAP drivers
   - agents: design, alert rules, LLM chain and grounding
@@ -166,7 +166,7 @@ Built on `docs/phase-8-report`. The owner dropped the demo video (26 Dec).
   - C. `uv sync --all-extras` (1 min), `ruff check`, `ruff format --check`: pass; `pytest`: all tests pass
   - D. `scripts/check_keys.py`: ✅ for all 7 services; `docker compose --profile jobs build`; `src.agents.run --dry-run --no-wait` in the pipelines container: read Hopsworks, forecast all 9 series, re-worded the AQI alert with `gpt-oss-120b`, ran both drift checks and respected the cooldown, with no errors and no writes. The clone and its copy of `.env` were deleted afterwards.
 - [x] Accept: every requirement in section 2 is ticked below
-- [ ] Accept: CI green on the Phase 8 PR (after the owner pushes)
+- [x] Accept: CI green on the Phase 8 PR (#27) and on `main` after the merge
 
 ## Final requirements (section 2)
 

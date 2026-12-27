@@ -2,7 +2,7 @@
 
 **24-hour forecasts of six weather and air-quality metrics for Lahore, with an agent layer that writes alerts and reports and watches for drift.**
 
-10Pearls SHINE Internship, Cohort 10. The brief calls the project *AgentWeather*; the system is named **Aerix**.
+My project for the 10Pearls SHINE Internship (Cohort 10). The project brief calls it *AgentWeather*; I named the system **Aerix**.
 
 | | |
 |---|---|
@@ -12,7 +12,7 @@
 | Code | https://github.com/Minahil501/Aerix |
 | Decision log | [docs/decisions.md](docs/decisions.md) (one entry per decision, with the reasons and the alternatives) |
 
-All numbers in this report come from the live system: the API, the Hopsworks Model Registry, and the logs of every run. They were read on 25 Dec 2026 at about 20:00 UTC unless a section says otherwise. The agents have run every hour since 20 Dec 2026.
+All numbers in this report come from the live system: the API, the Hopsworks Model Registry and the run logs. I read them on 25 Dec 2026 at about 20:00 UTC unless a section says otherwise. The agents have run every hour since 20 Dec 2026.
 
 ---
 
@@ -76,9 +76,9 @@ flowchart LR
 
 ## 2. Data sources and coverage
 
-Every source was checked against its live API before it was used. Two findings changed the plan in the brief.
+I tested every source against its live API before writing any code for it. Two findings changed the plan from the brief.
 
-1. **AQICN has no live station in Lahore.** On 30 Nov, a lookup at Lahore's coordinates returned the nearest live station, Golden Temple in **Amritsar, India**, about 50 km away across the border. The only Lahore station (US Embassy) last reported in February 2025. Using AQICN for "Lahore AQI", as the brief suggests, would have shown Amritsar's air.
+1. **AQICN has no live station in Lahore.** On 30 Nov, a lookup at Lahore's coordinates returned the nearest live station, Golden Temple in **Amritsar, India**, about 50 km away across the border. The only Lahore station (US Embassy) last reported in February 2025. Using AQICN for "Lahore AQI", as the brief suggests, would have meant showing Amritsar's air.
 2. **OpenWeather's weather history is paid.** The One Call 3.0 and history endpoints return 401 on the free plan.
 
 The sources used are:
@@ -91,9 +91,9 @@ The sources used are:
 | OpenWeather current weather | none | kept as extra live-only features (`ow_*`) |
 | AQICN | live only | the nearest live station's AQI, stored as an extra regional column (not a model input) |
 
-**Why Open-Meteo for weather in both training and serving:** its historical-forecast API archives the same model output that its live API serves. Training on one source and forecasting from another would give the models inputs from a distribution they never learned (train/serve skew).
+**Why I use Open-Meteo for weather in both training and serving:** its historical-forecast API archives the same model output that its live API serves. If I trained on one source and forecast from another, the models would get inputs from a distribution they never learned (train/serve skew).
 
-**AQICN's nearest station moves.** It was Amritsar when checked on 30 Nov. On 26 Dec, the same query returned **R.K. Puram, Delhi** (about 400 km away), presumably because Amritsar had stopped reporting. The column is stored but is not a model input (section 5), so forecasts are unaffected. It is a loose regional reference at best.
+**AQICN's nearest station moves.** It was Amritsar when checked on 30 Nov. On 26 Dec, the same query returned **R.K. Puram, Delhi** (about 400 km away), most likely because the Amritsar station had stopped reporting. The column is stored but is not a model input (section 5), so forecasts are unaffected. It is a loose regional reference at best.
 
 **Backfill:** two years (730 days) of hourly history. At the time of the EDA this was 17,640 hourly rows, with no missing hours after fusion.
 
@@ -117,7 +117,7 @@ All sources are aligned onto one complete hourly UTC index (`src/ingestion/fuse.
 | O₃ | 8-hour mean | needs 6 of 8 hours; µg/m³ → ppb with molar mass 48.00 |
 | NO₂ | 1-hour | µg/m³ → ppb with molar mass 46.01 |
 
-Concentrations are truncated as EPA specifies, each sub-index is rounded, and the AQI is the maximum sub-index, capped at 500. **The AQI is left empty unless every sub-index exists.** Testing found that the first hour of a series showed AQI 9 (NO₂ only) while PM2.5 was 318 µg/m³, because NowCast had no history yet.
+Concentrations are truncated as EPA specifies, each sub-index is rounded, and the AQI is the maximum sub-index, capped at 500. **The AQI is left empty unless every sub-index exists.** I added this after a test showed the first hour of a series with AQI 9 (NO₂ only) while PM2.5 was 318 µg/m³, because NowCast had no history yet.
 
 OpenWeather's own 1–5 index is not the US EPA scale. It is stored in `weather_raw` only.
 
@@ -187,10 +187,10 @@ Eight targets cover the six metrics: AQI, temperature, precipitation amount, rai
 
 Two references are scored next to the models:
 
-- **Naive baseline** (the brief's): the value 24 hours earlier.
-- **Hour-of-day climatology** (added): the training average for that hour of the day.
+- **Naive baseline** (required by the brief): the value 24 hours earlier.
+- **Hour-of-day climatology** (my addition): the training average for that hour of the day.
 
-Climatology was added because the naive baseline made rain look strong.
+I added climatology because the naive baseline made rain look much better than it is.
 
 Predictions are clipped to physical ranges. Wind direction is scored with the **angular error** (359° vs 1° is 2°).
 
@@ -230,7 +230,9 @@ Each production model is the one stored in the Hopsworks Model Registry (`aerix_
 
 Skill = 1 − RMSE / reference RMSE.
 
-**All six metrics beat the naive baseline.** The honest reading:
+The table is the registry on 25 Dec. Daily retraining has since promoted a new AQI Random Forest (v2, 26 Dec) and a Ridge model for wind direction (v4, 25 Dec). The live table is on the console's Model Insights page.
+
+**All six metrics beat the naive baseline.** What the numbers actually say:
 
 - **Temperature, UV, humidity and AQI** are well ahead of climatology (+43% to +80%), so the models learn real day-to-day changes, not just the daily cycle.
 - **Rain has almost no skill beyond "a typical day at this hour"** (+1.6% and +3.3% vs climatology). The +25–28% against the naive baseline only reflects that "rain at this hour yesterday" is a poor guess. Rain 24 hours ahead is driven by weather systems that our inputs don't contain.
@@ -259,7 +261,7 @@ Global importance (mean |SHAP| over 300 validation rows) and the top 5 drivers o
 | Wind direction | 24-hour mean temperature, current direction (sin), month (cos) |
 | Precipitation (LSTM, permutation) | month (cos), NO₂, PM2.5 |
 
-The rain drivers are a useful sanity check. Temperature variability and the build-up of pollutants are signs of a coming change in air mass, which is what the model can see 24 hours ahead.
+The rain drivers make physical sense. Temperature variability and the build-up of pollutants are signs of a coming change in air mass, which is what the model can see 24 hours ahead.
 
 ---
 
@@ -296,7 +298,7 @@ The rules apply to the **point forecast** for the next 24 hours, which avoids co
 | Humid heat | NOAA heat index ≥ 41 °C (replaces "humidity ≥ 80% with ≥ 35 °C") | same |
 | Wind | – | **gusts** ≥ 40 km/h from Open-Meteo's gust forecast (replaces mean wind ≥ 40) |
 
-The rain "heavy amount" of 7 mm in 3 hours is the 90th percentile of wet 3-hour totals in Lahore. The two replaced rules never fired in two years of data (section 6), so the owner decided on these replacements on 21 Dec.
+The rain "heavy amount" of 7 mm in 3 hours is the 90th percentile of wet 3-hour totals in Lahore. The two replaced rules never fired in two years of data (section 6), so I replaced them on 21 Dec.
 
 **Publishing cadence:**
 
@@ -359,7 +361,7 @@ Example (published 25 Dec 15:07 UTC, all three audiences from one LLM call):
 - Newest data-drift scores (PSI, threshold 0.2): NO₂ 3.09, PM10 1.27, AQI 1.05, PM2.5 0.98, O₃ 0.91, humidity 0.53, temperature 0.36. Wind, UV and rain are below the threshold.
 - Newest model-drift ratios (7-day MAE ÷ validation MAE, threshold 1.5): AQI 2.59, precipitation 2.65, rain 2.41, wind speed 1.25, temperature 0.80.
 
-Why so much drift is the main finding of the agent layer; see section 10.
+Section 10 explains why there was so much drift.
 
 ### 8.5 Tests of the required behaviour
 
@@ -396,7 +398,7 @@ The full entries, with dates, are in [docs/decisions.md](docs/decisions.md).
 | 8 | Every hourly ingest failed from 16 Dec | OpenWeather's pollution history API began timing out (HTTP 504) for anything older than about 3 days | fetch pollutants for the newest 2 days only, and take older hours from stored rows. Also found: error messages contained the API key, so keys are now masked as `***` |
 | 9 | A rerun on identical data promoted a new LSTM | the network's weights were created before the seed was set | seed before the weights are created; a test trains twice and requires identical output |
 | 10 | Precipitation bands covered only 56% of hours | 94% of hours are dry, and the lower bound was 0.0000006 mm, so a true 0 fell outside | bounds within 0.01 of the physical floor snap to it: 95% coverage |
-| 11 | Three alert rules never fired in two years | the brief's starting values don't fit Lahore | wind gusts from Open-Meteo, the NOAA heat index (owner's decision) |
+| 11 | Three alert rules never fired in two years | the brief's starting values don't fit Lahore | wind gusts from Open-Meteo, and the NOAA heat index |
 | 12 | PSI flagged drift every winter hour | the training reference was the whole year | compare the last 7 days with the same calendar weeks (± 15 days) of earlier years |
 | 13 | An ongoing alert said "AQI 318 at 11:00" while the forecast peak was 331 at 00:00 | wording was written only when an alert was published | re-word ongoing alerts when their facts change, without re-publishing them |
 | 14 | The dashboard showed a run 6 hours old | Hopsworks offline reads lagged behind the writes | the API serves the newer of Hopsworks and `latest.json` |
@@ -410,20 +412,20 @@ The full entries, with dates, are in [docs/decisions.md](docs/decisions.md).
 
 ## 10. What the drift agent found
 
-From 21 Dec, data drift fired every hour on all pollutants and humidity. This is real, not a bug:
+From 21 Dec, data drift fired every hour on all pollutants and humidity. I checked whether this was a bug, and it isn't:
 
 - December 2026 is much cleaner than the Decembers in the training data. The median AQI is about 210–285, against 414 in December 2025. The newest PSI for NO₂ (3.09) is the largest shift.
-- Part of the shift may come from OpenWeather's pollution data since its history outage (issue 8 in section 9), which we can't separate from a real change in the air.
+- Part of the shift may come from OpenWeather's pollution data since its history outage (issue 8 in section 9), which I can't separate from a real change in the air.
 
 The agent behaved as designed. It logged every event, started retraining once a day (the 24-hour cooldown), and opened one GitHub issue per retraining. Model drift followed for AQI (ratio 2.59), because the models were trained on dirtier winters and over-forecast the cleaner air.
 
-**What retraining could and couldn't do:**
+**What retraining could and couldn't fix:**
 
 - The daily retrains moved the training window forward, and the promotion rule accepted small improvements. UV is now on v5, wind direction on v3, temperature, humidity, precipitation and rain on v2.
-- **AQI stayed on v1.** The validation window is the last ~15% of history, so it still contains September–December, and a challenger has to win across all of it, not just on the last week. Promotion is deliberately cautious, and it doesn't adapt quickly to a regime shift.
+- **AQI stayed on v1 until 26 Dec.** The validation window is the last ~15% of history, so it still contains September–December, and a challenger has to win across all of it, not just the last week. I made promotion cautious on purpose, and the cost is slow adaptation to a regime shift. A new Random Forest (v2, +13.5% vs naive on its window) was finally promoted on 26 Dec.
 - The precipitation ratio (2.65) comes from a very small base: a validation MAE of 0.086 mm. A few hours of light drizzle are enough to cross 1.5.
 
-The owner was offered "data drift only notifies; only model drift retrains" and kept the brief's rule, under which data drift starts retraining. Retraining is safe to start often, because a model is only promoted if it wins.
+I considered letting data drift only notify, with only model drift starting a retrain. I kept the brief's rule, under which data drift starts retraining, because retraining is safe to run often: a model is only promoted if it wins.
 
 ---
 
@@ -438,11 +440,11 @@ The owner was offered "data drift only notifies; only model drift retrains" and 
 - **One city.** Coordinates and thresholds live in `src/config.py`, but only Lahore was tested.
 - **Free-tier limits.** Render sleeps after 15 idle minutes (the dashboard's cache hides this). Hopsworks offline reads lag the writes (`latest.json` covers this). GitHub's schedule needs an outside trigger.
 
-**Possible extras** (listed in the brief; not built): Urdu public alerts, an "Ask the agent" chat (`POST /ask`), and a chart of fallback-tier success and latency over time.
+**Possible extras** (listed in the brief; I haven't built them): Urdu public alerts, an "Ask the agent" chat (`POST /ask`), and a chart of fallback-tier success and latency over time.
 
 ---
 
-## 12. Brief requirements: where to find them
+## 12. Where each requirement is
 
 | Requirement | Where |
 |---|---|
