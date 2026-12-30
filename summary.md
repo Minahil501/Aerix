@@ -229,3 +229,42 @@
   - The other 7 models were kept. Wind direction's new model was only 0.05% better, under the 0.1% minimum, so the current one stayed.
 - **From now on:** every daily run at 06:30 PKT, and every retraining after drift, updates the page with no manual steps.
 - **Tests:** 3 new tests, 182 in total, all passing.
+
+## How training works and how changes go live (30 Dec)
+
+### Training: a Python program, not a notebook
+
+- **Where it runs:** the training code is a normal Python program in `src/training/` (`run.py` is the main file). GitHub Actions runs it on one of its free Linux servers, following the steps in `.github/workflows/train.yml`. The only notebook is `notebooks/eda.ipynb`, which I used for exploring the data; the pipeline never uses it.
+- **When it runs:**
+  1. **Daily** at 06:30 PKT (`cron: "30 1 * * *"`).
+  2. **On drift:** the drift agent uses `GH_DISPATCH_TOKEN` to start Train with the reason `drift`.
+  3. **By hand:** "Run workflow" on the Actions tab.
+- **What one run does** (about 9 minutes):
+  1. **Setup:** GitHub starts a fresh Linux machine, downloads the repo and installs the Python packages with `uv`.
+  2. **Loads the data** from the Hopsworks feature view `weather_training_view`: every hour of history, with 188 input columns and the answer 24 hours later.
+  3. **Splits by time:** the oldest 85% of hours for learning, the newest 15% held back for testing, with a 24-hour gap between them so nothing leaks from the test period into training.
+  4. **Trains every model type for every metric:** Ridge, Random Forest, LightGBM, SARIMAX and LSTM.
+  5. **Scores them** on the held-back hours, next to the two simple baselines ("same as yesterday" and "a typical day at this hour").
+  6. **Champion vs challenger:** for each metric, the best new model is compared with the production model in the Hopsworks Model Registry, on the same test hours. It replaces it only if it is at least 0.1% better.
+  7. **Builds the uncertainty bands:** extra LightGBM models give the P10–P90 range around each forecast.
+  8. **Explains the models:** SHAP works out which inputs each production model relies on most.
+  9. **Publishes the results:** winning models go into the Model Registry; the comparison table and SHAP files go to the `training` branch, which the Model Insights page reads.
+- **How new models get used:** the hourly agents job in `ingest.yml` loads the current production model for each metric from the registry. A model promoted in the morning makes the forecasts from the next hourly run onwards, with nothing to deploy.
+
+### How a commit reaches Render and Vercel
+
+- **Render (the API): `render.yaml`.** Render calls it a Blueprint. It tells Render to watch `main`, build the API from `api/Dockerfile`, check `/health` before switching over, and use the free plan. I connected Render to the repo once in Phase 6. Since then, Render's GitHub connection sees every new commit on `main`, builds the Docker image and switches traffic to the new version. No GitHub Actions workflow is involved.
+- **Vercel (the website): no YAML file.** The settings are in the Vercel dashboard (root directory `web`, the `NEXT_PUBLIC_API_URL` variable). Vercel's GitHub connection works the same way: a commit on `main` gives a live deployment, a pull request gives a preview URL, and the `data` and `training` branches are skipped.
+- **Data doesn't need a deployment:** hourly forecasts go to the `data` branch (`latest.json`), training results to the `training` branch, and forecasts, alerts and logs to Hopsworks. The API reads all of these while it runs, so only code changes trigger a rebuild.
+- **`ci.yml` only checks, it doesn't deploy:** ruff, pytest, web lint and the Docker builds run on every PR and on every push to `main`. Render and Vercel deploy whatever lands on `main` without waiting for CI, so I merge only after CI passes.
+
+```
+I merge a PR into main
+   ├─► GitHub Actions: ci.yml checks it (tests, lint, Docker builds)
+   ├─► Render sees the commit (render.yaml) → builds api/Dockerfile → new API live
+   └─► Vercel sees the commit → builds web/ → new website live
+
+Every hour:  cron-job.org → ingest.yml → new data + forecasts → Hopsworks + data branch
+Every day:   train.yml → new models → Model Registry + training branch
+On drift:    drift agent → starts train.yml
+```
