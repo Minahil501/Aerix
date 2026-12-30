@@ -6,7 +6,7 @@
 [![Ingest](https://github.com/Minahil501/Aerix/actions/workflows/ingest.yml/badge.svg)](https://github.com/Minahil501/Aerix/actions/workflows/ingest.yml)
 [![Train](https://github.com/Minahil501/Aerix/actions/workflows/train.yml/badge.svg)](https://github.com/Minahil501/Aerix/actions/workflows/train.yml)
 
-**[Open the dashboard](https://web-six-eta-91.vercel.app)** · [Operations console](https://web-six-eta-91.vercel.app/admin/system) · [API docs](https://aerix-api-ndng.onrender.com/docs) · [Project report](REPORT.md)
+**[Open the dashboard](https://web-six-eta-91.vercel.app)** · [Operations console](https://web-six-eta-91.vercel.app/admin/system) · [API docs](https://aerix-api-ndng.onrender.com/docs) · [Project report](REPORT.md) ([PDF](Aerix%20Project%20Report.pdf))
 
 ![Aerix landing page](docs/screenshots/landing.jpg)
 
@@ -328,6 +328,7 @@ docs/decisions.md    every design decision, with the reasons and the alternative
 | File | For |
 |---|---|
 | [REPORT.md](REPORT.md) | the project report: data, models, results, agent performance, issues and fixes |
+| [Aerix Project Report.pdf](Aerix%20Project%20Report.pdf) | a shorter 10-page version of the report, with the numbers as of 30 Dec 2026 |
 | [docs/decisions.md](docs/decisions.md) | the decision log, one entry per decision |
 | [PROGRESS.md](PROGRESS.md) | phase-by-phase checklist |
 | [summary.md](summary.md) | a plain-language summary of each phase |
