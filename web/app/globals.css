@@ -154,21 +154,6 @@
   @keyframes flow {
     to { stroke-dashoffset: -20; }
   }
-  --animate-fly: fly var(--fly, 50s) linear infinite;
-  --animate-glide: glide 7s ease-in-out infinite;
-  --animate-flap: flap var(--flap, 0.6s) ease-in-out infinite;
-  @keyframes fly {
-    from { transform: translateX(-12vw); }
-    to { transform: translateX(112vw); }
-  }
-  @keyframes glide {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-  }
-  @keyframes flap {
-    0%, 100% { transform: scaleY(1); }
-    50% { transform: scaleY(-0.55); }
-  }
   @keyframes pulse-ring {
     0% { transform: scale(0.8); opacity: 0.7; }
     80%, 100% { transform: scale(2.2); opacity: 0; }
@@ -278,6 +263,5 @@
   .animate-flow, .animate-pulse-ring, .animate-spin, .animate-pulse,
   .animate-drift, .animate-twinkle, .animate-streak, .animate-rain,
   .animate-travel-x, .animate-travel-y, .animate-step-glow, .animate-float, .animate-rise,
-  .animate-orbit, .animate-core-pulse, .animate-beam-x, .animate-beam-y,
-  .animate-fly, .animate-glide, .animate-flap { animation: none !important; }
+  .animate-orbit, .animate-core-pulse, .animate-beam-x, .animate-beam-y { animation: none !important; }
 }
