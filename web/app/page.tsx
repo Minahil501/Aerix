@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Crows } from "@/components/landing/crows";
 import { SkyCanvas } from "@/components/landing/sky-canvas";
 import { Skyline } from "@/components/landing/skyline";
 import { LogoMark, Wordmark } from "@/components/layout/logo";
@@ -24,6 +25,7 @@ export default function Landing() {
       <div className="absolute inset-0 -z-20 bg-[linear-gradient(to_bottom,#0a1229_0%,#24356b_50%,#c9774f_78%,#0b1120_100%)]" />
       <SkyCanvas className="absolute inset-0 -z-20 size-full" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_40%,rgb(5_9_22/0.55),transparent_65%)]" />
+      <Crows className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" />
       <Skyline className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[26vh] min-h-36 w-full" />
 
       <header className="flex items-center justify-between px-5 py-5 sm:px-10">
