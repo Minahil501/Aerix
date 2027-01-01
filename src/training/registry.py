@@ -3,6 +3,10 @@
 Each target has one registry model, ``<prefix><target>`` (e.g. ``aerix_aqi``). A new version
 is created only when a challenger beats the current production version (the latest one) on
 the *same* validation window, so the latest version is always the production model.
+
+A version can exist without its files if the upload broke half-way (1 Jan 2027: Hopsworks closed
+the connection during ``model.save``). ``register`` deletes such a version, and readers skip
+any version whose files cannot be downloaded, so one broken upload never stops the forecasts.
 """
 
 from __future__ import annotations
@@ -128,18 +132,46 @@ class ModelRegistry:
         self.registry = project.get_model_registry()
         self.feature_view = feature_view
 
-    def latest(self, target: str) -> Any | None:
-        """The production (latest) version of a target's model, or None if never registered."""
+    def versions(self, target: str) -> list[Any]:
+        """Every registered version of a target's model, newest first ([] if never registered)."""
         try:
             versions = self.registry.get_models(model_name(target))
         except Exception as error:  # Hopsworks raises when the name does not exist yet
             logger.info("No registered model %s yet (%s)", model_name(target), type(error).__name__)
-            return None
-        return max(versions, key=lambda m: m.version) if versions else None
+            return []
+        return sorted(versions or [], key=lambda m: m.version, reverse=True)
+
+    def latest(self, target: str) -> Any | None:
+        """The production (latest) version of a target's model, or None if never registered."""
+        versions = self.versions(target)
+        return versions[0] if versions else None
+
+    def newest_usable(self, target: str) -> tuple[Any, Path] | None:
+        """The newest version whose files download, with its local directory.
+
+        A version whose download fails (e.g. a half-saved upload) is skipped with a warning and
+        the previous one is tried, so the forecast keeps running on the last working model.
+        """
+        for model in self.versions(target):
+            try:
+                return model, self.download_dir(model)
+            except Exception as error:  # noqa: BLE001 - any failure: try the previous version
+                logger.warning(
+                    "Skipping %s v%s: its files could not be downloaded (%s)",
+                    model_name(target),
+                    model.version,
+                    str(error).splitlines()[0][:200] if str(error) else type(error).__name__,
+                )
+        return None
 
     def download_dir(self, model: Any) -> Path:
         """Download a registered version's bundle into a new temporary directory."""
-        return Path(model.download(local_path=tempfile.mkdtemp(prefix="aerix-model-")))
+        target_dir = tempfile.mkdtemp(prefix="aerix-model-")
+        try:
+            return Path(model.download(local_path=target_dir))
+        except Exception:
+            shutil.rmtree(target_dir, ignore_errors=True)
+            raise
 
     def download(self, model: Any) -> tuple[Forecaster, IntervalModel | None, dict[str, Any]]:
         """Download a registered version and load its bundle."""
@@ -153,12 +185,35 @@ class ModelRegistry:
             f"RMSE {meta.score.rmse:.3f}, MAE {meta.score.mae:.3f}, "
             f"skill vs naive {'n/a' if meta.skill_rmse is None else f'{meta.skill_rmse:+.1%}'}."
         )
+        before = {m.version for m in self.versions(meta.target)}
         model = self.registry.python.create_model(
             name=model_name(meta.target),
             metrics=registry_metrics(meta),
             description=description,
             feature_view=self.feature_view,
         )
-        model.save(str(directory))
+        try:
+            model.save(str(directory))
+        except Exception:
+            self._remove_new_versions(meta.target, before)
+            raise
         logger.info("Registered %s version %s", model_name(meta.target), model.version)
         return int(model.version)
+
+    def _remove_new_versions(self, target: str, before: set[int]) -> None:
+        """Delete versions created by a failed upload, so a version without files never serves."""
+        for model in self.versions(target):
+            if model.version in before:
+                continue
+            try:
+                model.delete()
+                logger.warning(
+                    "Deleted %s v%s: its upload failed", model_name(target), model.version
+                )
+            except Exception as error:  # noqa: BLE001 - readers skip it anyway (newest_usable)
+                logger.warning(
+                    "Could not delete half-saved %s v%s (%s)",
+                    model_name(target),
+                    model.version,
+                    type(error).__name__,
+                )
