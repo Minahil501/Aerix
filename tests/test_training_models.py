@@ -326,14 +326,29 @@ def test_skill_vs_baseline() -> None:
 
 
 class _FakeModel:
-    def __init__(self, name: str, version: int, directory: Path | None = None) -> None:
+    def __init__(
+        self,
+        name: str,
+        version: int,
+        directory: Path | None = None,
+        registry: _FakeRegistry | None = None,
+    ) -> None:
         self.name, self.version, self.directory = name, version, directory
+        self.registry = registry
 
     def save(self, path: str) -> None:
+        if self.registry is not None and self.registry.fail_upload:
+            raise ConnectionError("Remote end closed connection without response")
         self.directory = Path(path)
 
     def download(self, local_path: str | None = None) -> str:
+        if self.directory is None:  # a version whose upload never finished
+            raise RuntimeError("Metadata operation error: Path not found")
         return str(self.directory)
+
+    def delete(self) -> None:
+        assert self.registry is not None
+        self.registry.models[self.name].remove(self)
 
 
 class _FakeRegistry:
@@ -341,12 +356,13 @@ class _FakeRegistry:
         self.models: dict[str, list[_FakeModel]] = {}
         self.python = SimpleNamespace(create_model=self._create)
         self.created: list[dict] = []
+        self.fail_upload = False
 
     def _create(
         self, name: str, metrics: dict, description: str, feature_view: object
     ) -> _FakeModel:
         self.created.append({"name": name, "metrics": metrics})
-        model = _FakeModel(name, len(self.models.get(name, [])) + 1)
+        model = _FakeModel(name, len(self.models.get(name, [])) + 1, registry=self)
         self.models.setdefault(name, []).append(model)
         return model
 
@@ -434,3 +450,75 @@ def test_climatology_predicts_the_training_mean_for_each_hour(frame: pd.DataFram
     target_hour = (frame["timestamp"] + pd.Timedelta(hours=24)).dt.hour
     expected = frame.loc[train].groupby(target_hour.loc[train])["target_temperature_c_24h"].mean()
     np.testing.assert_allclose(prediction, expected.loc[target_hour].to_numpy())
+
+
+def _wind_direction_meta(frame: pd.DataFrame, tmp_path: Path) -> tuple[BundleMetadata, Path]:
+    """A small real bundle (Ridge, wind direction) and its metadata, for registry tests."""
+    train, validation = _rows(frame)
+    forecaster = train_family("ridge", frame, train, feature_columns(frame), MODEL_TARGETS)[
+        "wind_direction_deg"
+    ]
+    score = run_module.score_forecaster(forecaster, frame, validation)
+    meta = BundleMetadata(
+        target="wind_direction_deg",
+        family="ridge",
+        features=forecaster.features,
+        run_id="r",
+        reason="test",
+        train_start="a",
+        train_end="b",
+        validation_start="c",
+        validation_end="d",
+        score=score,
+        baseline_rmse=90.0,
+        skill_rmse=skill(score.rmse, 90.0),
+        interval_coverage=None,
+    )
+    return meta, write_bundle(tmp_path / "bundle", forecaster, None, {"aqi": [1.0]}, meta)
+
+
+def test_a_failed_upload_leaves_no_version_behind(frame: pd.DataFrame, tmp_path: Path) -> None:
+    """1 Jan 2027: the connection dropped during model.save and left a version without files."""
+    fake = _FakeRegistry()
+    registry = ModelRegistry(SimpleNamespace(get_model_registry=lambda: fake))
+    meta, bundle = _wind_direction_meta(frame, tmp_path)
+    assert registry.register(meta, bundle) == 1
+
+    fake.fail_upload = True
+    with pytest.raises(ConnectionError):
+        registry.register(meta, bundle)
+    assert [m.version for m in registry.versions("wind_direction_deg")] == [1]
+
+
+def test_readers_skip_a_version_without_files(frame: pd.DataFrame, tmp_path: Path) -> None:
+    """The Forecast Agent and training use the newest version that downloads, not a broken one."""
+    from src.agents.store import RegistryModels
+
+    fake = _FakeRegistry()
+    project = SimpleNamespace(get_model_registry=lambda: fake)
+    registry = ModelRegistry(project)
+    meta, bundle = _wind_direction_meta(frame, tmp_path)
+    registry.register(meta, bundle)
+    name = fake.created[0]["name"]
+    fake.models[name].append(_FakeModel(name, 2, registry=fake))  # registered, no files
+
+    assert registry.latest("wind_direction_deg").version == 2
+    usable = registry.newest_usable("wind_direction_deg")
+    assert usable is not None and usable[0].version == 1
+
+    loaded = RegistryModels(project)("wind_direction_deg")
+    assert loaded is not None and loaded.version == 1
+
+    _, validation = _rows(frame)
+    champion, forecaster, score = run_module._champion(
+        registry, TARGETS_BY_NAME["wind_direction_deg"], frame, validation
+    )
+    assert champion.version == 1 and forecaster is not None and score is not None
+
+
+def test_no_usable_version_means_no_model(tmp_path: Path) -> None:
+    fake = _FakeRegistry()
+    registry = ModelRegistry(SimpleNamespace(get_model_registry=lambda: fake))
+    assert registry.newest_usable("aqi") is None  # never registered
+    fake.models["aerix_aqi"] = [_FakeModel("aerix_aqi", 1, registry=fake)]  # only a broken one
+    assert registry.newest_usable("aqi") is None

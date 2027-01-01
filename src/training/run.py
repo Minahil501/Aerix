@@ -168,20 +168,32 @@ def score_forecaster(
 def _champion(
     registry: ModelRegistry | None, target: ModelTarget, frame: pd.DataFrame, rows: pd.Index
 ) -> tuple[Any, Forecaster | None, TargetScore | None]:
-    """The production model and its score on today's validation rows (None if unusable)."""
+    """The production model and its score on today's validation rows (None if unusable).
+
+    The production model is the newest version whose files download; a version left without
+    files by a broken upload is skipped (see ``registry.newest_usable``).
+    """
     if registry is None:
         return None, None, None
-    model = registry.latest(target.name)
-    if model is None:
-        return None, None, None
-    try:
-        forecaster, _, _ = registry.download(model)
-        return model, forecaster, score_forecaster(forecaster, frame, rows)
-    except Exception:
-        logger.exception(
-            "Could not evaluate %s v%s; treating as no champion", model.name, model.version
-        )
-        return model, None, None
+    for model in registry.versions(target.name):
+        try:
+            forecaster, _, _ = registry.download(model)
+        except Exception as error:  # noqa: BLE001 - a half-saved version: try the previous one
+            logger.warning(
+                "Skipping %s v%s: its files could not be downloaded (%s)",
+                model.name,
+                model.version,
+                type(error).__name__,
+            )
+            continue
+        try:
+            return model, forecaster, score_forecaster(forecaster, frame, rows)
+        except Exception:
+            logger.exception(
+                "Could not evaluate %s v%s; treating as no champion", model.name, model.version
+            )
+            return model, None, None
+    return None, None, None
 
 
 # --- pipeline --------------------------------------------------------------------------------

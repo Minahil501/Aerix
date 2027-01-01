@@ -480,6 +480,15 @@ Validation 2026-08-29 17:00 → 2026-12-17 19:00 UTC (2,643 h), 14,949 training 
 - **Follow-up:** everything on the dashboard should stay current. The all-families comparison, skill vs climatology and the SHAP charts also went stale after each run, because they were files bundled with the API (from the 20 Dec run). Now every successful `train.yml` run force-pushes a one-commit `training` branch with `model_comparison.json`, `baseline_metrics.json`, `training_summary.md` and `shap/*.json`, the same pattern as `latest.json` on `data`. The API reads them from there (kept 10 minutes) and falls back to its bundled copies if GitHub can't be reached. Vercel skips the branch, because it builds previews only for pull requests.
 - **Not changed:** the EDA charts stay a fixed analysis of the two-year history, because the written findings in this log and in REPORT.md describe exactly those charts. REPORT.md stays a dated snapshot (25 Dec).
 
+### 2027-01-01: A broken model upload must not stop the forecasts
+- **Found:** from 09:05 UTC every hourly agents job failed with "No forecast was produced". The daily Train run #30 (08:41 UTC) promoted a LightGBM model for AQI, but Hopsworks closed the connection during the upload (`Remote end closed connection without response`). The registry kept a version 4 with no files. The Forecast Agent always loaded the newest version, so its download failed ("Path not found") every hour. The next day's training would have failed the same way when loading the champion.
+- **Earlier the same week (30 Dec):** a few runs failed because Hopsworks' file system couldn't read some files for a few hours (`Generic HdfsObjectStore error`). A read-only check of all six tables found every file readable again shortly after, so nothing was damaged and the runs recovered by themselves.
+- **Fix now:** I deleted the empty AQI v4, so v3 was production again.
+- **Decision (so it can't happen again):**
+  - `ModelRegistry.register` deletes any version created by an upload that fails, then re-raises.
+  - The Forecast Agent (`RegistryModels`) and training's champion lookup use the newest version whose files actually download, and skip a broken one with a warning.
+- **Alternatives:** retrying the upload (the connection may stay down, and a half-created version would still be left behind); promoting by a "ready" tag on the version (more moving parts for the same result).
+
 ### Resolved: alert rules that never or always fire
 Decided on 2026-12-21; see "Alert rules decided" above. Original findings (Phase 2):
 - **Wind ≥ 40 km/h:** never reached. The strongest hourly mean wind in 2 years is 28.6 km/h (99.9th percentile 22.6). Hourly means hide gusts from storms and dust storms. Options: (a) add Open-Meteo `wind_gusts_10m` and alert on gusts ≥ 40 km/h; (b) lower the mean-wind rule to about 25 km/h.

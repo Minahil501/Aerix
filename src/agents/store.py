@@ -66,10 +66,10 @@ class RegistryModels:
         return self._loaded[target]
 
     def _load(self, target: str) -> LoadedModel | None:
-        model = self.registry.latest(target)
-        if model is None:
+        usable = self.registry.newest_usable(target)
+        if usable is None:
             return None
-        directory = self.registry.download_dir(model)
+        model, directory = usable
         forecaster, intervals, meta = load_bundle(directory)
         return LoadedModel(
             forecaster, intervals, int(model.version), meta, load_psi_bins(directory)
