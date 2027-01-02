@@ -1,0 +1,99 @@
+{
+  "model": "naive_24h",
+  "description": "Forecast for t + 24h = observed value at t (persistence).",
+  "generated_at": "2027-01-02T08:03:17.645620Z",
+  "horizon_h": 24,
+  "split_gap_h": 24,
+  "train": {
+    "start": "2024-12-13T20:00:00Z",
+    "end": "2026-09-09T23:00:00Z",
+    "rows": 15244
+  },
+  "validation": {
+    "start": "2026-09-11T00:00:00Z",
+    "end": "2027-01-01T06:00:00Z",
+    "rows": 2695
+  },
+  "scores": [
+    {
+      "metric": "aqi",
+      "target": "aqi",
+      "unit": "US AQI",
+      "n": 2695,
+      "rmse": 48.29164645032427,
+      "mae": 31.068645640074212,
+      "r2": 0.6707612782696841,
+      "imputed_share": 0.044897959183673466
+    },
+    {
+      "metric": "temperature",
+      "target": "temperature_c",
+      "unit": "°C",
+      "n": 2695,
+      "rmse": 1.3863474253135357,
+      "mae": 0.9712059369202225,
+      "r2": 0.9564509079481639,
+      "imputed_share": 0.0
+    },
+    {
+      "metric": "precipitation",
+      "target": "precipitation_mm",
+      "unit": "mm/h",
+      "n": 2695,
+      "rmse": 0.509614427350725,
+      "mae": 0.0836734693877551,
+      "r2": -0.9829820808302041,
+      "imputed_share": 0.0
+    },
+    {
+      "metric": "precipitation",
+      "target": "rain",
+      "unit": "probability 0-1",
+      "n": 2695,
+      "rmse": 0.31239098283970157,
+      "mae": 0.09758812615955473,
+      "r2": -0.7474975345167651,
+      "imputed_share": 0.0
+    },
+    {
+      "metric": "humidity",
+      "target": "humidity_pct",
+      "unit": "%",
+      "n": 2695,
+      "rmse": 7.50371583893378,
+      "mae": 5.4063079777365495,
+      "r2": 0.7585377409806306,
+      "imputed_share": 0.0
+    },
+    {
+      "metric": "uv",
+      "target": "uv_index",
+      "unit": "UV index",
+      "n": 2695,
+      "rmse": 0.34721393104922615,
+      "mae": 0.11500927643784788,
+      "r2": 0.9468576089929448,
+      "imputed_share": 0.0
+    },
+    {
+      "metric": "wind",
+      "target": "wind_speed_kmh",
+      "unit": "km/h",
+      "n": 2695,
+      "rmse": 3.12464558287062,
+      "mae": 2.2936178107606677,
+      "r2": -0.6416058837456553,
+      "imputed_share": 0.0
+    },
+    {
+      "metric": "wind",
+      "target": "wind_direction_deg",
+      "unit": "°",
+      "n": 2695,
+      "rmse": 78.6917991780908,
+      "mae": 61.29350649350649,
+      "r2": null,
+      "imputed_share": 0.0
+    }
+  ]
+}

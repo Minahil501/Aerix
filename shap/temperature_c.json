@@ -1,0 +1,883 @@
+{
+ "target": "temperature_c",
+ "family": "lightgbm",
+ "method": "shap_tree",
+ "units": "temperature_c",
+ "note": null,
+ "global_importance": [
+  {
+   "feature": "temperature_c",
+   "importance": 4.284917202035465
+  },
+  {
+   "feature": "temperature_c_lag_48h",
+   "importance": 0.7683135035436813
+  },
+  {
+   "feature": "month_cos",
+   "importance": 0.4025137818842533
+  },
+  {
+   "feature": "temperature_c_roll_mean_3h",
+   "importance": 0.3809317429771957
+  },
+  {
+   "feature": "temperature_c_lag_24h",
+   "importance": 0.23426473559123465
+  },
+  {
+   "feature": "uv_index_roll_mean_6h",
+   "importance": 0.1800053479662031
+  },
+  {
+   "feature": "uv_index_roll_mean_24h",
+   "importance": 0.17600105676776967
+  },
+  {
+   "feature": "humidity_pct_roll_mean_24h",
+   "importance": 0.09375072055651142
+  },
+  {
+   "feature": "uv_index_roll_std_24h",
+   "importance": 0.0915199604161359
+  },
+  {
+   "feature": "o3_roll_mean_24h",
+   "importance": 0.07710580424254455
+  },
+  {
+   "feature": "aqi_lag_48h",
+   "importance": 0.06340185106542756
+  },
+  {
+   "feature": "wind_dir_sin_roll_std_24h",
+   "importance": 0.06323747912533963
+  },
+  {
+   "feature": "wind_dir_cos_roll_mean_6h",
+   "importance": 0.05725918322966455
+  },
+  {
+   "feature": "temperature_c_roll_std_24h",
+   "importance": 0.051584826074388475
+  },
+  {
+   "feature": "pm2_5_lag_48h",
+   "importance": 0.05129898925722436
+  },
+  {
+   "feature": "hour_sin",
+   "importance": 0.046574164133229075
+  },
+  {
+   "feature": "uv_index_roll_mean_3h",
+   "importance": 0.04028438876493934
+  },
+  {
+   "feature": "hour",
+   "importance": 0.03993114562069517
+  },
+  {
+   "feature": "pm10_roll_std_24h",
+   "importance": 0.037768600459815664
+  },
+  {
+   "feature": "wind_speed_kmh_roll_mean_24h",
+   "importance": 0.03670682468331124
+  }
+ ],
+ "latest": [
+  {
+   "issued_for": "2027-01-01T07:00:00+00:00",
+   "target_time": "2027-01-02T07:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 16.1,
+     "shap": -5.9103902838139994
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 13.4,
+     "shap": -1.3529505408923894
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 14.200000000000001,
+     "shap": -0.6614137181628755
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4970330284016226
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.55625,
+     "shap": -0.17798343995214222
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T08:00:00+00:00",
+   "target_time": "2027-01-02T08:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 16.8,
+     "shap": -5.660858094701691
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 14.1,
+     "shap": -1.2949310675902064
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 15.833333333333334,
+     "shap": -0.5576554412862861
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.5036614320753308
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5729166666666666,
+     "shap": -0.18109232485643229
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T09:00:00+00:00",
+   "target_time": "2027-01-02T09:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 17.2,
+     "shap": -5.4322714985815646
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 14.7,
+     "shap": -0.9741232726863591
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 16.7,
+     "shap": -0.5589064552728941
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.5026369473285434
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5854166666666667,
+     "shap": -0.18167744053050813
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T10:00:00+00:00",
+   "target_time": "2027-01-02T10:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 17.2,
+     "shap": -5.432243627325266
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 14.7,
+     "shap": -0.9708303367602451
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 17.066666666666666,
+     "shap": -0.5542010763432172
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4916330963883214
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5916666666666667,
+     "shap": -0.18719532868254019
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T11:00:00+00:00",
+   "target_time": "2027-01-02T11:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 16.5,
+     "shap": -5.710131008417456
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 14.0,
+     "shap": -1.2980214067382259
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 16.96666666666667,
+     "shap": -0.5432452944472893
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.48014098526713656
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5916666666666667,
+     "shap": -0.18995310292012793
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T12:00:00+00:00",
+   "target_time": "2027-01-02T12:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 14.8,
+     "shap": -7.523373952434067
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 12.6,
+     "shap": -1.3841413102162274
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 16.166666666666668,
+     "shap": -0.5359147330242928
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.44682555672478913
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5916666666666667,
+     "shap": -0.18651078590545958
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T13:00:00+00:00",
+   "target_time": "2027-01-02T13:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 13.6,
+     "shap": -8.091809370209965
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 11.5,
+     "shap": -1.3751509855728279
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 14.966666666666667,
+     "shap": -0.536811909758081
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.43139662355413444
+    },
+    {
+     "feature": "uv_index_roll_mean_24h",
+     "value": 0.5916666666666667,
+     "shap": -0.18796656486904437
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T14:00:00+00:00",
+   "target_time": "2027-01-02T14:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 12.9,
+     "shap": -8.660218560839072
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 10.8,
+     "shap": -1.4966437878370134
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 13.766666666666666,
+     "shap": -0.6268586887016344
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.43108661322672953
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 12.1,
+     "shap": -0.31754192310472307
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T15:00:00+00:00",
+   "target_time": "2027-01-02T15:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 12.3,
+     "shap": -9.12987224959861
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 10.4,
+     "shap": -1.5512326431525385
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 12.933333333333332,
+     "shap": -0.6264800464742676
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 11.5,
+     "shap": -0.47078069160256175
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.43215824042550866
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T16:00:00+00:00",
+   "target_time": "2027-01-02T16:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 11.5,
+     "shap": -9.328924355479973
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 10.0,
+     "shap": -1.6150136125600634
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 10.7,
+     "shap": -0.7313983450226476
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 12.233333333333334,
+     "shap": -0.6607091514182309
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4264709050723243
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T17:00:00+00:00",
+   "target_time": "2027-01-02T17:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 11.0,
+     "shap": -9.884342170889136
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 10.3,
+     "shap": -1.558621827185624
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 10.0,
+     "shap": -0.7765874813159946
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 11.6,
+     "shap": -0.6833673647021596
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.42379720347224586
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T18:00:00+00:00",
+   "target_time": "2027-01-02T18:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.9,
+     "shap": -9.875392489271071
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 10.6,
+     "shap": -1.5329112999514776
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 9.9,
+     "shap": -0.7766004761358434
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 11.133333333333333,
+     "shap": -0.6816027066766942
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.42280833267536216
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T19:00:00+00:00",
+   "target_time": "2027-01-02T19:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.6,
+     "shap": -10.087805413519876
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 10.5,
+     "shap": -1.6368428678678684
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 8.9,
+     "shap": -0.9917516478918013
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.833333333333334,
+     "shap": -0.6826838198322166
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.42203118280010643
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T20:00:00+00:00",
+   "target_time": "2027-01-02T20:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.2,
+     "shap": -10.161638545600153
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 9.5,
+     "shap": -1.7332295106299584
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 8.3,
+     "shap": -1.0397479091050157
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.566666666666666,
+     "shap": -0.6827115938818843
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.424781090197024
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T21:00:00+00:00",
+   "target_time": "2027-01-02T21:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.0,
+     "shap": -10.493707172278308
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 9.4,
+     "shap": -1.7258236996789798
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 8.0,
+     "shap": -1.045414804319372
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.266666666666666,
+     "shap": -0.6827115938818843
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4260759084325961
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T22:00:00+00:00",
+   "target_time": "2027-01-02T22:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.4,
+     "shap": -10.161316485236378
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 8.0,
+     "shap": -1.7270018981331197
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 7.9,
+     "shap": -1.0454489807666147
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.200000000000001,
+     "shap": -0.6827067461173819
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.42374130057846676
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-01T23:00:00+00:00",
+   "target_time": "2027-01-02T23:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.7,
+     "shap": -10.083747981911133
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 7.5,
+     "shap": -1.695047660834856
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 7.6,
+     "shap": -1.0746549044233027
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.366666666666667,
+     "shap": -0.6835109085470863
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.42311385783725863
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-02T00:00:00+00:00",
+   "target_time": "2027-01-03T00:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.6,
+     "shap": -10.141416877877566
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 7.4,
+     "shap": -1.7267190287498615
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 7.4,
+     "shap": -1.086197103853212
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.566666666666666,
+     "shap": -0.6826922738768915
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4225416186373471
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-02T01:00:00+00:00",
+   "target_time": "2027-01-03T01:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.5,
+     "shap": -10.1405784752973
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 6.7,
+     "shap": -1.7245407374730886
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 6.7,
+     "shap": -1.084566374476187
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.6,
+     "shap": -0.6826921881336768
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.42437516012071574
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-02T02:00:00+00:00",
+   "target_time": "2027-01-03T02:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 10.7,
+     "shap": -10.082575693549197
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 6.4,
+     "shap": -1.6777613404504206
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 6.2,
+     "shap": -1.0835783078977237
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.6,
+     "shap": -0.6827284567097238
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4176183178998974
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-02T03:00:00+00:00",
+   "target_time": "2027-01-03T03:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 11.1,
+     "shap": -9.993823152866646
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 7.2,
+     "shap": -1.697036656947016
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 7.0,
+     "shap": -1.0838943152200162
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 10.766666666666666,
+     "shap": -0.6837029674045607
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4466334667934624
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-02T04:00:00+00:00",
+   "target_time": "2027-01-03T04:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 11.7,
+     "shap": -9.344470619334489
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 9.0,
+     "shap": -1.6760124350480359
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 9.0,
+     "shap": -1.0297014201511607
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 11.166666666666666,
+     "shap": -0.687393051557552
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.43940460348771887
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-02T05:00:00+00:00",
+   "target_time": "2027-01-03T05:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 12.6,
+     "shap": -8.95915970571482
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 11.2,
+     "shap": -1.5363401732990665
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 11.799999999999999,
+     "shap": -0.6289682209219716
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4323050365665749
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 11.9,
+     "shap": -0.3958413152032025
+    }
+   ]
+  },
+  {
+   "issued_for": "2027-01-02T06:00:00+00:00",
+   "target_time": "2027-01-03T06:00:00+00:00",
+   "output": "target_temperature_c_24h",
+   "base_value": 24.61259781081495,
+   "top": [
+    {
+     "feature": "temperature_c",
+     "value": 13.4,
+     "shap": -8.457878797259236
+    },
+    {
+     "feature": "temperature_c_lag_48h",
+     "value": 13.8,
+     "shap": -1.2726842134315148
+    },
+    {
+     "feature": "temperature_c_roll_mean_3h",
+     "value": 12.566666666666665,
+     "shap": -0.6461237599144839
+    },
+    {
+     "feature": "month_cos",
+     "value": 0.8660254037844387,
+     "shap": -0.4201700020826548
+    },
+    {
+     "feature": "temperature_c_lag_24h",
+     "value": 14.6,
+     "shap": 0.21792225211727007
+    }
+   ]
+  }
+ ]
+}
